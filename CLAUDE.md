@@ -63,7 +63,8 @@ Money comes from Google AdSense. Owner: Ali (GitHub `6977980-hash`).
 ## Content sync (how pages get into WordPress)
 
 - `content/pages/*.md` with front matter (`title`, `slug`, `description`, `template`, `status`,
-  `review`). Parsed by `inc/content-sync.php` (Markdown via bundled Parsedown).
+  `review`, plus `parent`, `next`, `related`, `checked`, `item`, `front_page`; see the header of
+  `inc/content-sync.php`). Place the tool and ad 2 with `<!-- qm:tool -->` / `<!-- qm:ad -->`. Parsed by `inc/content-sync.php` (Markdown via bundled Parsedown).
 - Runs once per theme **Version** in `style.css`: **bump the version whenever content changes**,
   otherwise the live site keeps the old text. Also runs on theme activation and with
   `wp qm content-sync --force`.

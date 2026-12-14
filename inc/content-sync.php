@@ -13,7 +13,14 @@
  *   template     page template file, e.g. templates/page-misura.php (optional)
  *   status       publish (default) | draft
  *   review       pending | approved (Italian proofreading status, stored in _qm_review)
- *   menu_order   integer (optional)
+ *   menu_order   integer (optional; order in menus, hub lists and the home page)
+ *   parent       slug of the hub page this page belongs to (breadcrumbs + hub list). Stored as
+ *                meta, not post_parent, so URLs stay flat (/misure-letto-matrimoniale/).
+ *   next         slug of the "Prossima domanda" page (optional)
+ *   related      comma-separated slugs for "Misure correlate" (optional)
+ *   checked      date the facts were last checked, YYYY-MM-DD (optional)
+ *   item         tool item type for the "Ci sta?" tool, e.g. bed (Phase 2, optional)
+ *   front_page   true = this page is the static home page (sets Settings > Reading)
  *
  * @package QuantoMisura
  */
@@ -149,6 +156,11 @@ function qm_content_sync() {
 				'_qm_hash'        => $hash,
 				'_qm_description' => $meta['description'] ?? '',
 				'_qm_review'      => $meta['review'] ?? 'pending',
+				'_qm_parent'      => sanitize_title( $meta['parent'] ?? '' ),
+				'_qm_next'        => sanitize_title( $meta['next'] ?? '' ),
+				'_qm_related'     => implode( ',', qm_slug_list( $meta['related'] ?? '' ) ),
+				'_qm_checked'     => qm_valid_date( $meta['checked'] ?? '' ),
+				'_qm_item'        => sanitize_key( $meta['item'] ?? '' ),
 			),
 		);
 
@@ -166,6 +178,20 @@ function qm_content_sync() {
 		} else {
 			++$report[ $key ];
 		}
+	}
+
+	// The static home page comes from Git too (front_page: true), so nobody has to set it in wp-admin.
+	foreach ( $files as $file ) {
+		$parsed = qm_parse_front_matter( qm_read_any_file( $file ) );
+		if ( null === $parsed || ! qm_is_true( $parsed['meta']['front_page'] ?? '' ) ) {
+			continue;
+		}
+		$home = get_page_by_path( sanitize_title( $parsed['meta']['slug'] ?? '' ), OBJECT, 'page' );
+		if ( $home instanceof WP_Post && 'publish' === $home->post_status ) {
+			update_option( 'show_on_front', 'page' );
+			update_option( 'page_on_front', $home->ID );
+		}
+		break;
 	}
 
 	kses_init_filters();
@@ -208,6 +234,41 @@ function qm_read_any_file( $file ) {
 	}
 	$contents = file_get_contents( $file ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local file.
 	return false === $contents ? '' : $contents;
+}
+
+/**
+ * Comma-separated slugs -> clean list (empty items dropped, duplicates removed).
+ *
+ * @param string $value Raw front matter value.
+ * @return array<int,string>
+ */
+function qm_slug_list( $value ) {
+	$slugs = array_map( 'sanitize_title', explode( ',', $value ) );
+	return array_values( array_unique( array_filter( $slugs ) ) );
+}
+
+/**
+ * A YYYY-MM-DD date that really exists, else ''.
+ *
+ * @param string $value Raw front matter value.
+ * @return string
+ */
+function qm_valid_date( $value ) {
+	$value = trim( $value );
+	if ( ! preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $value, $m ) ) {
+		return '';
+	}
+	return checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ? $value : '';
+}
+
+/**
+ * Front matter boolean.
+ *
+ * @param string $value Raw front matter value.
+ * @return bool
+ */
+function qm_is_true( $value ) {
+	return in_array( strtolower( trim( $value ) ), array( 'true', 'yes', '1', 'si', 'sì' ), true );
 }
 
 /**
