@@ -6,4 +6,3 @@ playwright-report/
 .wp-env.override.json
 *.log
 .DS_Store
-dist/

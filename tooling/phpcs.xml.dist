@@ -2,11 +2,12 @@
 <ruleset name="QuantoMisura">
 	<description>WordPress coding standards for the QuantoMisura theme.</description>
 
-	<file>.</file>
+	<!-- Run from tooling/: lint the theme in the repo root. -->
+	<file>..</file>
 	<exclude-pattern>/vendor/*</exclude-pattern>
 	<exclude-pattern>/node_modules/*</exclude-pattern>
 	<exclude-pattern>/inc/lib/*</exclude-pattern>
-	<exclude-pattern>/tests/*</exclude-pattern>
+	<exclude-pattern>/tooling/*</exclude-pattern>
 	<exclude-pattern>*.js</exclude-pattern>
 	<exclude-pattern>*.css</exclude-pattern>
 

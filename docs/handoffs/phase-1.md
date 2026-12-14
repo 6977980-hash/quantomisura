@@ -21,9 +21,9 @@ Rule from Ali: every phase runs in its own thread; each thread ends by writing
 - `.htaccess` in the theme is a **whitelist**: only `assets/*.{css,js,mjs,svg,webp,avif,png,jpg,
   gif,ico,woff2}`, `style.css`, `screenshot.png` are served; everything else 403. If Phase 1 adds
   a new public file type (e.g. a `screenshot.png`, fonts are not allowed anyway), extend the
-  whitelist and the test in `tests/e2e/server.spec.js`.
+  whitelist and the test in `tooling/tests/e2e/server.spec.js`.
 - Content sync: `content/pages/*.md` is empty on purpose (no live pages yet). The e2e uses
-  `tests/fixtures/content/pages/prova-sincronizzazione.md` via a test-only mu-plugin filter
+  `tooling/tests/fixtures/content/pages/prova-sincronizzazione.md` via a test-only mu-plugin filter
   `qm_content_dir`. **Sync runs once per theme Version** → bump `style.css` Version whenever
   content or templates that sync depends on change. Removed Markdown → page goes to draft.
 - Front matter `template:` must be a file path that exists in the theme
@@ -31,18 +31,18 @@ Rule from Ali: every phase runs in its own thread; each thread ends by writing
   Phase 1 templates need a `Template Name:` header so WordPress accepts them.
 
 ## Deploy (changed after Phase 0 merge)
-- First Hostinger deploy of `main` failed: Hostinger saw `composer.json` and ran
+- First Hostinger deploy of `main` failed: Hostinger saw `composer.json` in the root and ran
   `composer install`, which fails there (`proc_open` not available).
-- Fix: CI job `Publish deploy branch` (push to `main`, after static + e2e pass) force-pushes a
-  theme-only bundle (`tests/bin/build-deploy.sh` whitelist) to branch `deploy`.
-  Ali must switch Hostinger Git branch from `main` to `deploy`. Check he did.
+- Ali wants Hostinger to keep deploying `main` (like his other sites). So **all dev tooling moved
+  to `tooling/`** (composer, package.json, configs, tests). CI fails if composer/package files
+  appear in the root again. Paths below are relative to `tooling/`.
 
 ## CI / local commands
-- `npm run check` (php -l, PHPCS WordPress-Extra, tsc --checkJs), `npm test`, `npm run e2e`.
+- Run in `tooling/`: `npm run check` (php -l, PHPCS WordPress-Extra, tsc --checkJs), `npm test`, `npm run e2e`.
 - CI jobs: `Lint, types and unit tests` → `WordPress e2e (wp-env, Playwright, links, Lighthouse)`.
 - Lighthouse asserts: perf/a11y/best-practices ≥ 0.95, SEO = 1, CLS ≤ 0.05, LCP ≤ 2000 ms,
   on `/` and `/prova-sincronizzazione/`. Phase 0 scores: 99–100, LCP 0.6 s, CLS 0.
-- Playwright smoke checks every page in `PAGES` (tests/e2e/smoke.spec.js) for 200, no console
+- Playwright smoke checks every page in `PAGES` (tooling/tests/e2e/smoke.spec.js) for 200, no console
   errors/warnings, no PHP notices, lang it-IT, no jQuery/emoji/block CSS, security headers,
   html-validate (recommended; a few core-markup rules off). Add new templates' URLs there.
 - Cloud container note: Docker Hub rate-limits; start dockerd with

@@ -16,7 +16,8 @@ function phpFiles(dir) {
 }
 
 let failed = 0;
-const files = phpFiles('.');
+// Run from tooling/: lint the whole repo (theme + test helpers).
+const files = phpFiles('..');
 for (const file of files) {
   try {
     execFileSync('php', ['-d', 'display_errors=1', '-l', file], { stdio: 'pipe' });
