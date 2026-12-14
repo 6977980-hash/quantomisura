@@ -1,6 +1,6 @@
 <?php
 /**
- * Breadcrumbs: Home > hub > page. (BreadcrumbList JSON-LD comes in Phase 3.)
+ * Breadcrumbs: Home > hub > page. The BreadcrumbList JSON-LD (inc/schema.php) uses the same trail.
  *
  * @package QuantoMisura
  */

@@ -9,7 +9,11 @@
  * Front matter (simple "key: value" lines between --- markers):
  *   title        required
  *   slug         required, lowercase-with-dashes
- *   description  meta description (stored in _qm_description)
+ *   description  meta description (stored in _qm_description), max 155 characters
+ *   seo_title    <title> text before " | QuantoMisura" when it must differ from the H1 (optional;
+ *                the whole <title> stays within 60 characters, a unit test enforces it)
+ *   image        OG/schema image, theme-relative path under assets/img/ (optional), e.g. the
+ *                page's size chart assets/img/charts/letto-matrimoniale.webp
  *   template     page template file, e.g. templates/page-misura.php (optional)
  *   status       publish (default) | draft
  *   review       pending | approved (Italian proofreading status, stored in _qm_review)
@@ -161,6 +165,8 @@ function qm_content_sync() {
 				'_qm_related'     => implode( ',', qm_slug_list( $meta['related'] ?? '' ) ),
 				'_qm_checked'     => qm_valid_date( $meta['checked'] ?? '' ),
 				'_qm_item'        => sanitize_key( $meta['item'] ?? '' ),
+				'_qm_seo_title'   => $meta['seo_title'] ?? '',
+				'_qm_image'       => qm_valid_image_path( $meta['image'] ?? '' ),
 			),
 		);
 
@@ -259,6 +265,20 @@ function qm_valid_date( $value ) {
 		return '';
 	}
 	return checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ? $value : '';
+}
+
+/**
+ * Theme-relative image path under assets/img/ ('' when invalid or the file is missing).
+ *
+ * @param string $value Raw front matter value.
+ * @return string
+ */
+function qm_valid_image_path( $value ) {
+	$value = ltrim( trim( $value ), '/' );
+	if ( str_contains( $value, '..' ) || ! preg_match( '#^assets/img/[a-z0-9/_-]+\.(webp|png|jpe?g)$#', $value ) ) {
+		return '';
+	}
+	return is_readable( QM_DIR . '/' . $value ) ? $value : '';
 }
 
 /**

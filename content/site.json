@@ -1,0 +1,12 @@
+{
+  "_readme": "Site identity for SEO tags and JSON-LD (inc/seo.php, inc/schema.php). author.name stays empty until Ali gives the real person who writes/checks the pages (no fake authors). While it is empty, articles name the Organization as author. author.page = slug of the page about that person (e.g. chi-siamo). same_as = official profile URLs (only real ones).",
+  "name": "QuantoMisura",
+  "logo": "assets/img/logo.png",
+  "same_as": [],
+  "author": {
+    "name": "",
+    "job_title": "",
+    "page": "chi-siamo",
+    "same_as": []
+  }
+}
