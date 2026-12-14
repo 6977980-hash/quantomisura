@@ -7,8 +7,13 @@ Money comes from Google AdSense. Owner: Ali (GitHub `6977980-hash`).
 
 ## How this repo deploys (important)
 
-- This repo IS the WordPress theme. Hostinger Git auto-deploys branch `main` into
-  `public_html/wp-content/themes/quantomisura`. **Anything merged to `main` goes live.**
+- This repo IS the WordPress theme. After CI passes on `main`, the `deploy` job copies only the
+  runtime files (`tests/bin/build-deploy.sh`) to branch **`deploy`**, and Hostinger Git
+  auto-deploys `deploy` into `public_html/wp-content/themes/quantomisura`.
+  **Anything merged to `main` goes live** a few minutes later. Never push to `deploy` by hand.
+- Why: Hostinger runs `composer install` when it sees `composer.json` and fails (no `proc_open`).
+  So `composer.json`, `package.json`, docs and tests must never be on the deployed branch. If you
+  add a new runtime file or folder, add it to the whitelist in `tests/bin/build-deploy.sh`.
 - Never push or commit directly to `main`. Work on `dev` (or a feature branch), open a PR, and
   merge only when every CI check is green.
 - **Ali's standing rule (2026-12-15): merge every PR yourself** (merge commit) as soon as all CI

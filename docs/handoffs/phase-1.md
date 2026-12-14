@@ -30,6 +30,13 @@ Rule from Ali: every phase runs in its own thread; each thread ends by writing
   (e.g. `templates/page-misura.php`); otherwise the page gets the default template.
   Phase 1 templates need a `Template Name:` header so WordPress accepts them.
 
+## Deploy (changed after Phase 0 merge)
+- First Hostinger deploy of `main` failed: Hostinger saw `composer.json` and ran
+  `composer install`, which fails there (`proc_open` not available).
+- Fix: CI job `Publish deploy branch` (push to `main`, after static + e2e pass) force-pushes a
+  theme-only bundle (`tests/bin/build-deploy.sh` whitelist) to branch `deploy`.
+  Ali must switch Hostinger Git branch from `main` to `deploy`. Check he did.
+
 ## CI / local commands
 - `npm run check` (php -l, PHPCS WordPress-Extra, tsc --checkJs), `npm test`, `npm run e2e`.
 - CI jobs: `Lint, types and unit tests` → `WordPress e2e (wp-env, Playwright, links, Lighthouse)`.
