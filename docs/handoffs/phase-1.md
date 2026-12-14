@@ -5,11 +5,16 @@ Rule from Ali: every phase runs in its own thread; each thread ends by writing
 `docs/handoffs/phase-<next>.md`. Do not start Phase 1 until Ali says "go" in the new thread.
 
 ## State right now
-- PR #1 `dev` → `main` (Phase 0) — https://github.com/6977980-hash/quantomisura/pull/1 —
-  CI green, **merged by Claude on Ali's instruction** (2026-12-15). Theme files are on Hostinger.
+- Phase 0 is **done and live**. PR #1 (theme + CI) and PR #2 (tooling moved to `tooling/`,
+  Lighthouse warm-up) are merged to `main`. Hostinger deployed `main` successfully and Ali
+  **activated the QuantoMisura theme** (2026-12-15).
+- Live check (2026-12-15): https://quantomisura.com/ returns 200 with the theme (`lang="it-IT"`,
+  security headers, LiteSpeed cache hit, `noindex` because "Discourage search engines" is ON).
+  On LiteSpeed the theme `.htaccess` works: `CLAUDE.md`, `docs/`, `tooling/`, `functions.php` → 403,
+  `style.css` → 200. Hostinger also adds its own `content-security-policy: upgrade-insecure-requests`.
 - **Standing rule from Ali (2026-12-15): "auto merge ho jo b pr bny"** — Claude merges every PR
-  itself (merge commit, keeps `dev` and `main` in sync) as soon as all CI checks are green and
-  there is no conflict. Never merge red or pending CI.
+  itself (merge commit) as soon as all CI checks are green and there is no conflict.
+  Never merge red or pending CI.
 - Theme v0.1.0: `functions.php` loads `inc/helpers.php`, `setup.php`, `seo.php` (meta
   description only), `sitemap.php` (pages only), `content-sync.php`, and stubs `schema.php`,
   `ads.php` (`QM_ADS_ENABLED` false), `tool.php`. Only template: `index.php` (fallback,
@@ -30,12 +35,14 @@ Rule from Ali: every phase runs in its own thread; each thread ends by writing
   (e.g. `templates/page-misura.php`); otherwise the page gets the default template.
   Phase 1 templates need a `Template Name:` header so WordPress accepts them.
 
-## Deploy (changed after Phase 0 merge)
+## Deploy (decided)
 - First Hostinger deploy of `main` failed: Hostinger saw `composer.json` in the root and ran
   `composer install`, which fails there (`proc_open` not available).
 - Ali wants Hostinger to keep deploying `main` (like his other sites). So **all dev tooling moved
   to `tooling/`** (composer, package.json, configs, tests). CI fails if composer/package files
-  appear in the root again. Paths below are relative to `tooling/`.
+  appear in the root again. A separate `deploy` branch was proposed and **rejected by Ali**;
+  do not bring it back. Paths below are relative to `tooling/`.
+- This handoff update sits on `dev` only (1 commit ahead of `main`); the Phase 1 PR carries it.
 
 ## CI / local commands
 - Run in `tooling/`: `npm run check` (php -l, PHPCS WordPress-Extra, tsc --checkJs), `npm test`, `npm run e2e`.
@@ -45,6 +52,8 @@ Rule from Ali: every phase runs in its own thread; each thread ends by writing
 - Playwright smoke checks every page in `PAGES` (tooling/tests/e2e/smoke.spec.js) for 200, no console
   errors/warnings, no PHP notices, lang it-IT, no jQuery/emoji/block CSS, security headers,
   html-validate (recommended; a few core-markup rules off). Add new templates' URLs there.
+- Lighthouse: `tooling/tests/bin/warm-up.js` hits each URL 3× first and LHCI takes 3 runs;
+  a single cold run once scored 0.92. Thresholds unchanged.
 - Cloud container note: Docker Hub rate-limits; start dockerd with
   `--registry-mirror=https://mirror.gcr.io`. wp-env's image build fails in the Claude cloud
   container (apk TLS through the proxy), so Phase 0 verified locally with plain
@@ -60,8 +69,8 @@ Rule from Ali: every phase runs in its own thread; each thread ends by writing
 
 ## Open items for Ali
 - Repo is **public** — Claude recommends making it private. Ali has not answered.
-- PR #1 is merged. Still to do: protect `main` (require PR + both CI checks), activate the theme in
-  wp-admin, confirm a plain page loads with no errors.
+- Branch protection on `main` (require status checks **Lint, types and unit tests** and
+  **WordPress e2e**, approvals OFF so Claude can merge): asked, not confirmed yet. Ask Ali.
 
 ## Phase 1 scope (SPEC §3, §10)
 Design system (CSS custom properties: colours, spacing, type scale with system fonts only),
