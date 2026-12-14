@@ -96,7 +96,9 @@ function qm_markdown_to_html( $markdown ) {
 /**
  * Upsert all pages from the content folder.
  *
- * @return array{created: int, updated: int, unchanged: int, drafted: int, errors: array<int,string>}
+ * Fires "qm_content_synced" with the report (IndexNow pings the changed pages).
+ *
+ * @return array{created: int, updated: int, unchanged: int, drafted: int, errors: array<int,string>, changed: array<int,int>}
  */
 function qm_content_sync() {
 	$report = array(
@@ -105,6 +107,7 @@ function qm_content_sync() {
 		'unchanged' => 0,
 		'drafted'   => 0,
 		'errors'    => array(),
+		'changed'   => array(),
 	);
 
 	$files = glob( trailingslashit( qm_content_dir() ) . '*.md' );
@@ -186,6 +189,7 @@ function qm_content_sync() {
 			$report['errors'][] = $source . ': ' . $result->get_error_message();
 		} else {
 			++$report[ $key ];
+			$report['changed'][] = (int) $result;
 		}
 	}
 
@@ -227,6 +231,8 @@ function qm_content_sync() {
 			++$report['drafted'];
 		}
 	}
+
+	do_action( 'qm_content_synced', $report );
 
 	return $report;
 }

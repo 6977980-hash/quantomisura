@@ -165,6 +165,7 @@ select.qm-input{appearance:auto}
 .qm-prose .qm-ad__label,.qm-ad__label{margin:0;padding:var(--s-1) var(--s-3);font-size:var(--t-xs);line-height:1.5;color:var(--c-muted);text-align:center;letter-spacing:.04em}
 .qm-ad__unit{flex:1;display:block;width:100%}
 .qm-ad--sidebar{min-height:var(--ad-side-h);margin:0;position:sticky;top:var(--s-4)}
+.qm-ad[data-qm-ad="in-content"]:has(ins[data-ad-status="unfilled"]){display:none}
 
 /* ---------- Cards, chips, boxes ---------- */
 .qm-section{margin-top:var(--s-7)}
@@ -205,7 +206,8 @@ select.qm-input{appearance:auto}
 .qm-footer__nav li{margin:0;break-inside:avoid}
 .qm-footer__nav a{display:inline-block;padding:var(--s-2) 0;color:var(--c-text)}
 .qm-footer__copy{margin:0;font-size:var(--t-xs)}
-@media (min-width:64em){.qm-footer__in{grid-template-columns:1fr auto}.qm-footer__copy{grid-column:1 / -1}}
+.qm-footer__privacy{justify-self:start;min-height:44px;margin:0;padding:var(--s-2) 0;font:inherit;color:var(--c-text);text-decoration:underline;background:none;border:0;cursor:pointer}
+@media (min-width:64em){.qm-footer__in{grid-template-columns:1fr auto}.qm-footer__copy,.qm-footer__privacy{grid-column:1 / -1}}
 
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 @media print{.qm-header,.qm-footer,.qm-ad,.qm-aside,.qm-nav,.qm-crumbs{display:none}body{font-size:12pt}}
