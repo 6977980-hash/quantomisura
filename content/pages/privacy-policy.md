@@ -31,7 +31,7 @@ Il sito non ha registrazione, commenti o newsletter.
 | Statistiche di visita con Google Analytics | Consenso (art. 6.1.a GDPR) |
 | Pubblicità con Google AdSense, personalizzata o non personalizzata | Consenso, dove richiesto (art. 6.1.a GDPR) |
 
-Puoi dare, negare o ritirare il consenso in qualsiasi momento dal banner dei cookie o dal link per le preferenze sulla privacy in fondo alle pagine.
+Puoi dare, negare o ritirare il consenso in qualsiasi momento dal banner dei cookie o dal pulsante «Preferenze privacy» in fondo a ogni pagina.
 
 ## Chi riceve i dati
 

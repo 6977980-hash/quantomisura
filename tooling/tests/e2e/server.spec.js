@@ -24,6 +24,9 @@ const BLOCKED = [
   '/inc/content-sync.php',
   '/inc/lib/Parsedown.php',
   '/inc/template.php',
+  '/inc/ads.php',
+  '/inc/indexnow.php',
+  '/tooling/tests/e2e/mu-plugins/qm-test-ads.php',
   '/parts/header.php',
   '/templates/page-misura.php',
   '/front-page.php',
@@ -33,7 +36,7 @@ const BLOCKED = [
   '/content/site.json',
 ];
 
-const ALLOWED = ['/style.css', '/assets/css/main.css', '/assets/js/calc.js', '/assets/js/tool.js', '/assets/img/favicon.svg', '/assets/img/logo.png'];
+const ALLOWED = ['/style.css', '/assets/css/main.css', '/assets/js/calc.js', '/assets/js/tool.js', '/assets/js/ads.js', '/assets/img/favicon.svg', '/assets/img/logo.png'];
 
 test.describe('theme .htaccess', () => {
   for (const path of BLOCKED) {
@@ -64,4 +67,14 @@ test('XML-RPC is disabled and the users REST endpoint is hidden', async ({ reque
   expect(methods).not.toContain('pingback.ping');
   expect(methods).not.toContain('wp.getUsersBlogs');
   expect(await (await call('wp.getUsersBlogs')).text()).toContain('<name>faultCode</name>');
+});
+
+test('IndexNow key file is served at the site root, other .txt names are not', async ({ request }) => {
+  const key = '0123456789abcdef0123456789abcdef'; // set by tests/bin/env-setup.js
+  const ok = await request.get(`/${key}.txt`);
+  expect(ok.status()).toBe(200);
+  expect(ok.headers()['content-type']).toContain('text/plain');
+  expect(await ok.text()).toBe(key);
+  const wrong = await request.get('/ffffffffffffffffffffffffffffffff.txt');
+  expect(wrong.status()).toBe(404);
 });
