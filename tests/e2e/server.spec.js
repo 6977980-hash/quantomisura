@@ -1,0 +1,59 @@
+// @ts-check
+import { test, expect } from '@playwright/test';
+
+const THEME = '/wp-content/themes/quantomisura';
+
+const BLOCKED = [
+  '/',
+  '/CLAUDE.md',
+  '/README.md',
+  '/docs/SPEC.md',
+  '/docs/handoffs/phase-0.md',
+  '/tests/unit/calc.test.js',
+  '/content/pages/.gitkeep',
+  '/package.json',
+  '/package-lock.json',
+  '/composer.json',
+  '/composer.lock',
+  '/phpcs.xml.dist',
+  '/.wp-env.json',
+  '/.github/workflows/ci.yml',
+  '/.htaccess',
+  '/functions.php',
+  '/inc/content-sync.php',
+  '/inc/lib/Parsedown.php',
+  '/data/items/example.json',
+];
+
+const ALLOWED = ['/style.css', '/assets/css/main.css', '/assets/js/calc.js'];
+
+test.describe('theme .htaccess', () => {
+  for (const path of BLOCKED) {
+    test(`blocks ${path}`, async ({ request }) => {
+      const response = await request.get(THEME + path, { maxRedirects: 0 });
+      expect(response.status(), `${path} must not be public`).toBe(403);
+    });
+  }
+
+  for (const path of ALLOWED) {
+    test(`serves ${path}`, async ({ request }) => {
+      const response = await request.get(THEME + path);
+      expect(response.status()).toBe(200);
+    });
+  }
+});
+
+test('XML-RPC is disabled and the users REST endpoint is hidden', async ({ request }) => {
+  const users = await request.get('/wp-json/wp/v2/users');
+  expect(users.status()).toBe(404);
+  /** @param {string} method */
+  const call = (method) =>
+    request.post('/xmlrpc.php', {
+      data: `<?xml version="1.0"?><methodCall><methodName>${method}</methodName><params><param><value>a</value></param><param><value>b</value></param></params></methodCall>`,
+      headers: { 'content-type': 'text/xml' },
+    });
+  const methods = await (await call('system.listMethods')).text();
+  expect(methods).not.toContain('pingback.ping');
+  expect(methods).not.toContain('wp.getUsersBlogs');
+  expect(await (await call('wp.getUsersBlogs')).text()).toContain('<name>faultCode</name>');
+});

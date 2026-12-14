@@ -1,0 +1,15 @@
+{
+  "name": "quantomisura/theme",
+  "description": "Dev tools for the QuantoMisura WordPress theme (PHPCS). Nothing here runs on the server.",
+  "type": "wordpress-theme",
+  "license": "proprietary",
+  "require-dev": {
+    "wp-coding-standards/wpcs": "^3.1",
+    "dealerdirect/phpcodesniffer-composer-installer": "^1.0"
+  },
+  "config": {
+    "allow-plugins": {
+      "dealerdirect/phpcodesniffer-composer-installer": true
+    }
+  }
+}

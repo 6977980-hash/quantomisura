@@ -1,0 +1,24 @@
+# QuantoMisura theme folder: only public assets are served.
+# Everything else (docs, tests, content, data JSON, package files, PHP, dotfiles) is denied.
+# Works on Apache (wp-env) and LiteSpeed (Hostinger). Tested in tests/e2e/htaccess.spec.js.
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+	RewriteEngine On
+	RewriteRule ^(assets/.+\.(css|js|mjs|svg|webp|avif|png|jpe?g|gif|ico|woff2)|style\.css|screenshot\.png)$ - [L]
+	RewriteRule ^ - [F]
+</IfModule>
+
+# Fallback if mod_rewrite is missing: still block the sensitive file types.
+<IfModule !mod_rewrite.c>
+	<FilesMatch "\.(md|json|lock|xml|dist|yml|yaml|sh|log|txt|php)$">
+		<IfModule mod_authz_core.c>
+			Require all denied
+		</IfModule>
+		<IfModule !mod_authz_core.c>
+			Order allow,deny
+			Deny from all
+		</IfModule>
+	</FilesMatch>
+</IfModule>
