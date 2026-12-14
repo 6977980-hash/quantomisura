@@ -11,6 +11,8 @@ Money comes from Google AdSense. Owner: Ali (GitHub `6977980-hash`).
   `public_html/wp-content/themes/quantomisura`. **Anything merged to `main` goes live.**
 - Never push or commit directly to `main`. Work on `dev` (or a feature branch), open a PR, and
   merge only when every CI check is green.
+- **Ali's standing rule (2026-12-15): merge every PR yourself** (merge commit) as soon as all CI
+  checks are green and there is no conflict. Never merge with red or pending checks.
 - Hostinger does not run any build. Everything the site needs must be committed as plain files
   (PHP, CSS, JS, JSON, SVG). No `node_modules`, no build output that is not committed.
 - Files that must never be served publicly (`*.md`, `/docs`, `/tests`, `/content`, `/.github`,

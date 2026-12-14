@@ -5,8 +5,11 @@ Rule from Ali: every phase runs in its own thread; each thread ends by writing
 `docs/handoffs/phase-<next>.md`. Do not start Phase 1 until Ali says "go" in the new thread.
 
 ## State right now
-- PR #1 `dev` → `main` (Phase 0) — https://github.com/6977980-hash/quantomisura/pull/1.
-  Check whether Ali merged it. Merging = deploy to Hostinger (theme folder only).
+- PR #1 `dev` → `main` (Phase 0) — https://github.com/6977980-hash/quantomisura/pull/1 —
+  CI green, **merged by Claude on Ali's instruction** (2026-12-15). Theme files are on Hostinger.
+- **Standing rule from Ali (2026-12-15): "auto merge ho jo b pr bny"** — Claude merges every PR
+  itself (merge commit, keeps `dev` and `main` in sync) as soon as all CI checks are green and
+  there is no conflict. Never merge red or pending CI.
 - Theme v0.1.0: `functions.php` loads `inc/helpers.php`, `setup.php`, `seo.php` (meta
   description only), `sitemap.php` (pages only), `content-sync.php`, and stubs `schema.php`,
   `ads.php` (`QM_ADS_ENABLED` false), `tool.php`. Only template: `index.php` (fallback,
@@ -50,7 +53,7 @@ Rule from Ali: every phase runs in its own thread; each thread ends by writing
 
 ## Open items for Ali
 - Repo is **public** — Claude recommends making it private. Ali has not answered.
-- After merging PR #1: protect `main` (require PR + both CI checks), activate the theme in
+- PR #1 is merged. Still to do: protect `main` (require PR + both CI checks), activate the theme in
   wp-admin, confirm a plain page loads with no errors.
 
 ## Phase 1 scope (SPEC §3, §10)
