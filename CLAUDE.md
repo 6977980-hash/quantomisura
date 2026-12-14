@@ -9,12 +9,17 @@ Money comes from Google AdSense. Owner: Ali (GitHub `6977980-hash`).
 
 - This repo IS the WordPress theme. Hostinger Git auto-deploys branch `main` into
   `public_html/wp-content/themes/quantomisura`. **Anything merged to `main` goes live.**
+- **All dev tooling lives in `tooling/`** (composer, npm, PHPCS, tsconfig, Playwright, Lighthouse,
+  wp-env, tests). Never put `composer.json` or `package.json` in the repo root: Hostinger then
+  runs `composer install` / npm on deploy and the deploy fails (no `proc_open`). CI enforces it.
 - Never push or commit directly to `main`. Work on `dev` (or a feature branch), open a PR, and
   merge only when every CI check is green.
+- **Ali's standing rule (2026-12-15): merge every PR yourself** (merge commit) as soon as all CI
+  checks are green and there is no conflict. Never merge with red or pending checks.
 - Hostinger does not run any build. Everything the site needs must be committed as plain files
   (PHP, CSS, JS, JSON, SVG). No `node_modules`, no build output that is not committed.
-- Files that must never be served publicly (`*.md`, `/docs`, `/tests`, `/content`, `/.github`,
-  `package*.json`) are blocked by the theme's `.htaccess`. Keep that file working.
+- The theme `.htaccess` is a whitelist: only `assets/*` files and `style.css` are public;
+  `/docs`, `/tooling`, `/content`, `/data`, `/.github`, `*.md`, PHP files get 403. Keep it working.
 
 ## Working with Ali
 
@@ -45,13 +50,13 @@ Money comes from Google AdSense. Owner: Ali (GitHub `6977980-hash`).
   Never tell Ali to edit those pages in wp-admin; edits there get overwritten.
 - **Zero errors:** no PHP warnings/notices, no browser console errors, no broken links, valid HTML.
 
-## Commands
+## Commands (run inside `tooling/`)
 
-- `npm test` — unit tests (node:test, `tests/unit/`)
+- First time: `cd tooling && composer install && npm ci`.
+- `npm test` — unit tests (node:test, `tooling/tests/unit/`)
 - `npm run check` — PHP lint, PHPCS (WordPress-Extra), JS type check (`tsc --checkJs`).
-  Needs `composer install` once (PHPCS lives in `vendor/`, never committed or deployed).
 - `npm run e2e` — WordPress in Docker (wp-env on :8888, theme active, content synced from
-  `tests/fixtures/content/`) + Playwright (mobile + desktop, HTML validation, `.htaccess` block
+  `tooling/tests/fixtures/content/`) + Playwright (mobile + desktop, HTML validation, `.htaccess`
   checks) + linkinator + Lighthouse CI (mobile). Stop with `npm run env:stop`.
 - CI (`.github/workflows/ci.yml`) runs `static` then `e2e` on every PR to `main`/`dev`.
 

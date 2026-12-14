@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCm, formatCm } from '../../assets/js/calc.js';
+import { parseCm, formatCm } from '../../../assets/js/calc.js';
 
 test('parseCm accepts whole numbers and both decimal separators', () => {
   assert.equal(parseCm('160'), 160);

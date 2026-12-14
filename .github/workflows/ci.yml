@@ -1,5 +1,8 @@
 name: CI
 
+# All dev tooling lives in tooling/ so the repo root stays a plain WordPress theme.
+# (Hostinger deploys `main` and runs composer/npm if it finds composer.json/package.json in the root.)
+
 on:
   pull_request:
     branches: [main, dev]
@@ -14,6 +17,10 @@ concurrency:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: tooling
+
 jobs:
   static:
     name: Lint, types and unit tests
@@ -21,6 +28,13 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+
+      - name: Repo root must not trigger Hostinger installs
+        working-directory: .
+        run: |
+          for f in composer.json composer.lock package.json package-lock.json; do
+            if [ -e "$f" ]; then echo "::error::$f must not be in the repo root (Hostinger would run an install on deploy). Keep it in tooling/."; exit 1; fi
+          done
 
       - uses: shivammathur/setup-php@v2
         with:
@@ -32,6 +46,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: tooling/package-lock.json
 
       - run: composer install --no-interaction --no-progress
       - run: npm ci
@@ -52,6 +67,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: tooling/package-lock.json
 
       - run: npm ci
       - run: npx playwright install --with-deps chromium
@@ -81,6 +97,6 @@ jobs:
         with:
           name: e2e-reports
           path: |
-            test-results/
-            .lighthouseci/
+            tooling/test-results/
+            tooling/.lighthouseci/
           retention-days: 7

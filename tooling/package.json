@@ -19,7 +19,7 @@
     "e2e": "npm run env:start && npm run env:setup && npm run e2e:playwright && npm run e2e:links && npm run e2e:lighthouse",
     "e2e:playwright": "playwright test",
     "e2e:links": "linkinator http://localhost:8888/ http://localhost:8888/prova-sincronizzazione/ --recurse --skip \"^(?!http://localhost:8888)\" --skip \"/wp-admin\" --skip \"/wp-login\" --verbosity error",
-    "e2e:lighthouse": "lhci autorun"
+    "e2e:lighthouse": "node tests/bin/warm-up.js && lhci autorun"
   },
   "devDependencies": {
     "@lhci/cli": "^0.15.0",
