@@ -60,6 +60,9 @@ Money comes from Google AdSense. Owner: Ali (GitHub `6977980-hash`).
 - `npm run e2e` — WordPress in Docker (wp-env on :8888, theme active, content synced from
   `tooling/tests/fixtures/content/`) + Playwright (mobile + desktop, HTML validation, `.htaccess`
   checks) + linkinator + Lighthouse CI (mobile). Stop with `npm run env:stop`.
+- `npm run e2e:content` — after `e2e`: switches wp-env to the real `content/pages` and runs
+  `tests/e2e/content.spec.js` + linkinator + Lighthouse on real pages (CI runs it too).
+- `npm run charts` — regenerate the size-chart WebP images (`assets/img/charts/`) from `data/items`.
 - CI (`.github/workflows/ci.yml`) runs `static` then `e2e` on every PR to `main`/`dev`.
 
 ## Content sync (how pages get into WordPress)

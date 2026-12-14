@@ -111,6 +111,8 @@ hr{border:0;border-top:1px solid var(--c-line);margin:var(--s-6) 0}
 /* ---------- Tables ---------- */
 .qm-table{overflow-x:auto;margin:0 0 var(--s-5);border:1px solid var(--c-line);border-radius:var(--r)}
 .qm-table table{margin:0}
+.qm-chart{margin:0 0 var(--s-5)}
+.qm-chart img{display:block;width:100%;border:1px solid var(--c-line);border-radius:var(--r)}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:var(--t-sm)}
 th,td{padding:var(--s-3) var(--s-3);text-align:left;vertical-align:top;border-bottom:1px solid var(--c-line)}
 th{background:var(--c-surface);color:var(--c-ink);font-weight:700;white-space:nowrap}

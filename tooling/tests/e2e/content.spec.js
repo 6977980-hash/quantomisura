@@ -1,0 +1,93 @@
+// @ts-check
+// Real content (content/pages) rendered by WordPress: every published page loads clean, is
+// valid HTML, and misura pages show their chart, tool, ads, FAQ schema and sources.
+// Runs only with QM_CONTENT=real after tests/bin/env-content.js (npm run e2e:content).
+import { test, expect } from '@playwright/test';
+import { readFileSync, readdirSync } from 'node:fs';
+import { htmlvalidate, PHP_ERROR } from './lib/html.js';
+
+const dir = new URL('../../../content/pages/', import.meta.url);
+const pages = readdirSync(dir)
+  .filter((f) => f.endsWith('.md'))
+  .map((f) => {
+    const head = readFileSync(new URL(f, dir), 'utf8').split('\n---')[0];
+    /** @param {string} key */
+    const get = (key) => head.match(new RegExp(`^${key}:\\s*(.*)$`, 'm'))?.[1].trim() ?? '';
+    return { slug: get('slug'), title: get('title'), template: get('template'), status: get('status') || 'publish', home: get('front_page') === 'true' };
+  })
+  .filter((p) => p.status === 'publish');
+
+for (const p of pages) {
+  const path = p.home ? '/' : `/${p.slug}/`;
+  test(`${path} (real content) loads clean`, async ({ page }) => {
+    /** @type {string[]} */
+    const problems = [];
+    page.on('console', (msg) => {
+      if (msg.type() === 'error' || msg.type() === 'warning') problems.push(`console ${msg.type()}: ${msg.text()}`);
+    });
+    page.on('pageerror', (err) => problems.push(`page error: ${err.message}`));
+    page.on('requestfailed', (req) => problems.push(`request failed: ${req.url()}`));
+
+    const response = await page.goto(path, { waitUntil: 'load' });
+    expect(response?.status(), 'HTTP status').toBe(200);
+    const html = (await response?.text()) ?? '';
+    expect(html, 'PHP warnings/notices in output').not.toMatch(PHP_ERROR);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('h1')).toHaveText(p.title);
+
+    const report = await htmlvalidate.validateString(html);
+    const messages = report.results.flatMap((r) => r.messages.map((m) => `${m.ruleId} (line ${m.line}): ${m.message}`));
+    expect(messages, 'HTML validation').toEqual([]);
+
+    // No horizontal scroll on any viewport.
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow, 'horizontal overflow (px)').toBeLessThanOrEqual(0);
+
+    if (p.template === 'templates/page-misura.php') {
+      const chart = page.locator('.qm-chart img');
+      await expect(chart).toHaveCount(1);
+      await chart.scrollIntoViewIfNeeded();
+      await expect.poll(() => chart.evaluate((img) => /** @type {HTMLImageElement} */ (img).naturalWidth)).toBe(1200);
+      await expect(chart).toHaveAttribute('alt', /.{30,}/);
+      await expect(page.locator('#ci-sta')).toHaveCount(1);
+      await expect(page.locator('.qm-ad')).not.toHaveCount(0);
+      await expect(page.locator('.qm-sources time')).toHaveCount(1);
+      await expect(page.locator('.qm-next__link')).toHaveCount(1);
+      const graph = await page.locator('script[type="application/ld+json"]').first().textContent();
+      expect(graph ?? '', 'FAQPage schema').toContain('"FAQPage"');
+      expect(graph ?? '').toContain('"Article"');
+      // The chart sits after the table and before the tool (SPEC §3 order).
+      const order = await page.evaluate(() => {
+        const at = (/** @type {string} */ sel) => {
+          const el = document.querySelector(sel);
+          return el ? el.getBoundingClientRect().top + window.scrollY : -1;
+        };
+        return [at('.qm-prose table'), at('.qm-chart'), at('#ci-sta')];
+      });
+      expect(order[0]).toBeGreaterThan(0);
+      expect(order[1]).toBeGreaterThan(order[0]);
+      expect(order[2]).toBeGreaterThan(order[1]);
+    }
+
+    if (p.template === 'templates/page-legal.php') {
+      await expect(page.locator('.qm-ad')).toHaveCount(0);
+      await expect(page.locator('#ci-sta')).toHaveCount(0);
+    }
+
+    expect(problems).toEqual([]);
+  });
+}
+
+test('footer lists the legal and trust pages', async ({ page }) => {
+  await page.goto('/');
+  const links = page.locator('.qm-footer__nav a');
+  for (const name of ['Chi siamo', 'Metodologia e fonti', 'Contatti', 'Privacy policy', 'Cookie policy', 'Termini e condizioni', 'Disclaimer']) {
+    await expect(links.filter({ hasText: name })).toHaveCount(1);
+  }
+});
+
+test('hubs list their pages and the header shows the four categories', async ({ page }) => {
+  await page.goto('/camera-da-letto/');
+  await expect(page.locator('.qm-nav__link')).toHaveText(['Camera da letto', 'Bagno', 'Porte e finestre', 'Soggiorno']);
+  await expect(page.locator('#tutte-le-misure ~ .qm-cards .qm-card')).toHaveCount(6);
+});

@@ -243,6 +243,37 @@ function qm_assemble_misura( $html, $tool, $ad_tool, $ad_mid ) {
 }
 
 /**
+ * Size-chart figure of a misura page (front matter image + image_alt): replaces the
+ * <!-- qm:chart --> marker, else goes right after the first table. Width/height attributes
+ * reserve the space (no layout shift); the image is lazy-loaded (below the answer box).
+ *
+ * @param string $html    Page content HTML.
+ * @param int    $post_id Page ID.
+ * @return string
+ */
+function qm_insert_chart( $html, $post_id ) {
+	$path = (string) get_post_meta( $post_id, '_qm_image', true );
+	$alt  = (string) get_post_meta( $post_id, '_qm_image_alt', true );
+	$file = QM_DIR . '/' . $path;
+	$size = '' !== $path && '' !== $alt && is_readable( $file ) ? wp_getimagesize( $file ) : false;
+	if ( ! $size ) {
+		return (string) preg_replace( '#(?:<p>\s*)?<!--\s*qm:chart\s*-->(?:\s*</p>)?#', '', $html );
+	}
+	$figure = sprintf(
+		'<figure class="qm-chart"><img src="%1$s" width="%2$d" height="%3$d" alt="%4$s" loading="lazy" decoding="async"></figure>',
+		esc_url( qm_asset_url( $path ) ),
+		(int) $size[0],
+		(int) $size[1],
+		esc_attr( $alt )
+	);
+	if ( preg_match( qm_marker_pattern( 'chart' ), $html ) ) {
+		return (string) preg_replace( qm_marker_pattern( 'chart' ), qm_preg_literal( $figure ), $html, 1 );
+	}
+	$pos = strpos( $html, '</table></section>' );
+	return false === $pos ? $html : substr_replace( $html, '</table></section>' . $figure, $pos, strlen( '</table></section>' ) );
+}
+
+/**
  * Escape a replacement string for preg_replace (no backreferences).
  *
  * @param string $text Replacement text.

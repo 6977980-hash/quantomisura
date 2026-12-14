@@ -20,7 +20,7 @@ get_template_part( 'parts/header' );
 		while ( have_posts() ) :
 			the_post();
 			$qm_body = qm_assemble_misura(
-				qm_get_content(),
+				qm_insert_chart( qm_get_content(), (int) get_the_ID() ),
 				qm_tool( (string) get_post_meta( get_the_ID(), '_qm_item', true ) ),
 				qm_ad_slot( 'after-tool' ),
 				qm_ad_slot( 'in-content' )
