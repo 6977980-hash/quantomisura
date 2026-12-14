@@ -30,9 +30,10 @@ const BLOCKED = [
   '/data/items/example.json',
   '/data/items/bed.json',
   '/content/sources.json',
+  '/content/site.json',
 ];
 
-const ALLOWED = ['/style.css', '/assets/css/main.css', '/assets/js/calc.js', '/assets/js/tool.js', '/assets/img/favicon.svg'];
+const ALLOWED = ['/style.css', '/assets/css/main.css', '/assets/js/calc.js', '/assets/js/tool.js', '/assets/img/favicon.svg', '/assets/img/logo.png'];
 
 test.describe('theme .htaccess', () => {
   for (const path of BLOCKED) {

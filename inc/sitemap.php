@@ -1,6 +1,6 @@
 <?php
 /**
- * Core sitemap tweaks: pages only (no users, no taxonomies). Fine-tuning comes in Phase 3.
+ * Core sitemap (wp-sitemap.xml): pages only (no posts, users or taxonomies), with lastmod.
  *
  * @package QuantoMisura
  */
@@ -29,3 +29,16 @@ function qm_sitemap_post_types( $post_types ) {
 	return array_intersect_key( $post_types, array( 'page' => true ) );
 }
 add_filter( 'wp_sitemaps_post_types', 'qm_sitemap_post_types' );
+
+/**
+ * Add lastmod to each page entry (front matter "checked" when newer than the post).
+ *
+ * @param array<string,string> $entry Sitemap entry.
+ * @param WP_Post              $post  Page.
+ * @return array<string,string>
+ */
+function qm_sitemap_entry( $entry, $post ) {
+	$entry['lastmod'] = qm_modified_iso( $post->ID );
+	return $entry;
+}
+add_filter( 'wp_sitemaps_posts_entry', 'qm_sitemap_entry', 10, 2 );
