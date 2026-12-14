@@ -23,10 +23,14 @@ const BLOCKED = [
   '/functions.php',
   '/inc/content-sync.php',
   '/inc/lib/Parsedown.php',
+  '/inc/template.php',
+  '/parts/header.php',
+  '/templates/page-misura.php',
+  '/front-page.php',
   '/data/items/example.json',
 ];
 
-const ALLOWED = ['/style.css', '/assets/css/main.css', '/assets/js/calc.js'];
+const ALLOWED = ['/style.css', '/assets/css/main.css', '/assets/js/calc.js', '/assets/img/favicon.svg'];
 
 test.describe('theme .htaccess', () => {
   for (const path of BLOCKED) {

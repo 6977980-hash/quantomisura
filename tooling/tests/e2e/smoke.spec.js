@@ -2,7 +2,14 @@
 import { test, expect } from '@playwright/test';
 import { HtmlValidate } from 'html-validate';
 
-const PAGES = ['/', '/prova-sincronizzazione/'];
+const PAGES = [
+  '/',
+  '/prova-sincronizzazione/',
+  '/camera-da-letto/',
+  '/misura-esempio-letto/',
+  '/misura-esempio-armadio/',
+  '/privacy-esempio/',
+];
 
 // Text WordPress prints when PHP emits warnings/notices with WP_DEBUG_DISPLAY on.
 const PHP_ERROR = /(Fatal error|Warning|Notice|Deprecated|Parse error)<\/b>:|PHP (Warning|Notice|Deprecated|Fatal)/;

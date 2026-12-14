@@ -18,3 +18,4 @@ require_once QM_DIR . '/inc/sitemap.php';
 require_once QM_DIR . '/inc/content-sync.php';
 require_once QM_DIR . '/inc/ads.php';
 require_once QM_DIR . '/inc/tool.php';
+require_once QM_DIR . '/inc/template.php';
