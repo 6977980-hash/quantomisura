@@ -1,0 +1,33 @@
+{
+  "name": "quantomisura-theme",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WordPress theme for quantomisura.com",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test \"tests/unit/**/*.test.js\"",
+    "check": "npm run check:php && npm run check:phpcs && npm run check:js",
+    "check:php": "node tests/bin/php-lint.js",
+    "check:phpcs": "vendor/bin/phpcs",
+    "check:js": "tsc -p tsconfig.json",
+    "env:start": "wp-env start",
+    "env:stop": "wp-env stop",
+    "env:setup": "node tests/bin/env-setup.js",
+    "e2e": "npm run env:start && npm run env:setup && npm run e2e:playwright && npm run e2e:links && npm run e2e:lighthouse",
+    "e2e:playwright": "playwright test",
+    "e2e:links": "linkinator http://localhost:8888/ http://localhost:8888/prova-sincronizzazione/ --recurse --skip \"^(?!http://localhost:8888)\" --skip \"/wp-admin\" --skip \"/wp-login\" --verbosity error",
+    "e2e:lighthouse": "lhci autorun"
+  },
+  "devDependencies": {
+    "@lhci/cli": "^0.15.0",
+    "@playwright/test": "^1.57.0",
+    "@types/node": "^22.0.0",
+    "@wordpress/env": "^10.0.0",
+    "html-validate": "^9.0.0",
+    "linkinator": "^6.0.0",
+    "typescript": "^5.6.0"
+  }
+}

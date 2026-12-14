@@ -1,0 +1,16 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/wp-env.json",
+  "core": null,
+  "phpVersion": "8.2",
+  "themes": ["."],
+  "mappings": {
+    "wp-content/mu-plugins/qm-test-fixtures.php": "./tests/e2e/mu-plugins/qm-test-fixtures.php",
+    "wp-content/qm-fixtures": "./tests/fixtures/content"
+  },
+  "config": {
+    "WP_DEBUG": true,
+    "WP_DEBUG_DISPLAY": true,
+    "WP_DEBUG_LOG": true,
+    "SCRIPT_DEBUG": false
+  }
+}

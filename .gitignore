@@ -1,0 +1,8 @@
+node_modules/
+vendor/
+.lighthouseci/
+test-results/
+playwright-report/
+.wp-env.override.json
+*.log
+.DS_Store

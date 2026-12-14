@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    name: Lint, types and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer:v2
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: composer install --no-interaction --no-progress
+      - run: npm ci
+      - name: PHP lint, PHPCS, JS type check
+        run: npm run check
+      - name: Unit tests
+        run: npm test
+
+  e2e:
+    name: WordPress e2e (wp-env, Playwright, links, Lighthouse)
+    runs-on: ubuntu-latest
+    needs: static
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+
+      - name: Start WordPress (wp-env) and prepare the site
+        run: npm run env:start && npm run env:setup
+
+      - name: Playwright smoke tests (mobile + desktop)
+        run: npm run e2e:playwright
+
+      - name: Internal link check
+        run: npm run e2e:links
+
+      - name: Lighthouse CI (mobile)
+        run: npm run e2e:lighthouse
+
+      - name: WordPress debug log must be empty
+        if: always()
+        run: |
+          log=$(npx wp-env run cli sh -c 'cat wp-content/debug.log 2>/dev/null || true' 2>/dev/null)
+          if echo "$log" | grep -E 'PHP (Fatal|Parse|Warning|Notice|Deprecated)'; then exit 1; fi
+          echo "debug.log clean"
+
+      - name: Upload reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-reports
+          path: |
+            test-results/
+            .lighthouseci/
+          retention-days: 7

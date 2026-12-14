@@ -45,8 +45,21 @@ Money comes from Google AdSense. Owner: Ali (GitHub `6977980-hash`).
   Never tell Ali to edit those pages in wp-admin; edits there get overwritten.
 - **Zero errors:** no PHP warnings/notices, no browser console errors, no broken links, valid HTML.
 
-## Commands (once Phase 0 is done)
+## Commands
 
-- `npm test` — calculation unit tests (node:test)
-- `npm run check` — PHP lint, PHPCS, JS type check (tsc --checkJs), HTML/links checks
-- `npm run e2e` — WordPress in Docker (wp-env) + Playwright + Lighthouse CI
+- `npm test` — unit tests (node:test, `tests/unit/`)
+- `npm run check` — PHP lint, PHPCS (WordPress-Extra), JS type check (`tsc --checkJs`).
+  Needs `composer install` once (PHPCS lives in `vendor/`, never committed or deployed).
+- `npm run e2e` — WordPress in Docker (wp-env on :8888, theme active, content synced from
+  `tests/fixtures/content/`) + Playwright (mobile + desktop, HTML validation, `.htaccess` block
+  checks) + linkinator + Lighthouse CI (mobile). Stop with `npm run env:stop`.
+- CI (`.github/workflows/ci.yml`) runs `static` then `e2e` on every PR to `main`/`dev`.
+
+## Content sync (how pages get into WordPress)
+
+- `content/pages/*.md` with front matter (`title`, `slug`, `description`, `template`, `status`,
+  `review`). Parsed by `inc/content-sync.php` (Markdown via bundled Parsedown).
+- Runs once per theme **Version** in `style.css`: **bump the version whenever content changes**,
+  otherwise the live site keeps the old text. Also runs on theme activation and with
+  `wp qm content-sync --force`.
+- Removing a Markdown file moves its page to draft (never deletes).
