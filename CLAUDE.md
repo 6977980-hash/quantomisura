@@ -26,7 +26,9 @@ Money comes from Google AdSense. Owner: Ali (GitHub `6977980-hash`).
 - Ali writes Roman Urdu/English. Reply in Roman Urdu/English, short and clear.
 - When explaining, use English words for Italian terms; show the Italian keyword only in quotes
   or brackets, e.g. double bed ("misure letto matrimoniale"). The site itself is 100% Italian.
-- Work one approved phase at a time (see SPEC "Phases"). Do not start a new phase without Ali's go.
+- Work one phase at a time (see SPEC "Phases").
+- **Ali's standing rule (2026-12-14): the next phase starts automatically.** When a phase's PR is
+  merged and its `phase-<N+1>.md` handoff is pushed, the next phase starts without asking Ali for a go.
 - After each phase: say what changed, the PR link, and what Ali must check or click.
 - **One phase = one thread.** Start by reading `docs/handoffs/phase-<N>.md`. Before the thread
   ends, write `docs/handoffs/phase-<N+1>.md` (state now, what was decided, open items, next scope,

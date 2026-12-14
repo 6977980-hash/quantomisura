@@ -28,9 +28,11 @@ const BLOCKED = [
   '/templates/page-misura.php',
   '/front-page.php',
   '/data/items/example.json',
+  '/data/items/bed.json',
+  '/content/sources.json',
 ];
 
-const ALLOWED = ['/style.css', '/assets/css/main.css', '/assets/js/calc.js', '/assets/img/favicon.svg'];
+const ALLOWED = ['/style.css', '/assets/css/main.css', '/assets/js/calc.js', '/assets/js/tool.js', '/assets/img/favicon.svg'];
 
 test.describe('theme .htaccess', () => {
   for (const path of BLOCKED) {

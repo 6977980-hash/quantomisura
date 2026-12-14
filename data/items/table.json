@@ -1,0 +1,23 @@
+{
+  "type": "table",
+  "label": "Tavolo da pranzo",
+  "people": [4, 6, 8],
+  "shapes": {
+    "rettangolare": {
+      "label": "Rettangolare",
+      "sizes": { "4": [120, 80], "6": [160, 90], "8": [200, 100] },
+      "source": "arredamento-tavolo"
+    },
+    "quadrato": {
+      "label": "Quadrato",
+      "sizes": { "4": [90, 90], "6": [120, 120] },
+      "source": "arredamento-tavolo"
+    },
+    "rotondo": {
+      "label": "Rotondo",
+      "sizes": { "4": [90, 90], "6": [120, 120], "8": [150, 150] },
+      "source": "arredamento-tavolo"
+    }
+  },
+  "clearance": { "ok": 90, "warn": 80, "source": "pfister-tavoli" }
+}

@@ -1,0 +1,176 @@
+// Fit rules of the "Ci sta?" tool, tested with the real item data from data/items/*.json.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  levelFor,
+  worstLevel,
+  checkBed,
+  largestComfortableBed,
+  bedroomArea,
+  matchMattress,
+  fitShowerTrays,
+  fitDoors,
+  checkTable,
+} from '../../../assets/js/calc.js';
+
+/** @param {string} name */
+const item = (name) => JSON.parse(readFileSync(new URL(`../../../data/items/${name}.json`, import.meta.url), 'utf8'));
+const bed = item('bed');
+const mattress = item('mattress');
+const shower = item('shower');
+const door = item('door');
+const table = item('table');
+const bedCfg = { frame: bed.frame, thresholds: bed.thresholds, legal: bed.legal };
+/** @param {string} id */
+const bedSize = (id) => bed.sizes.find((/** @type {{id: string}} */ s) => s.id === id);
+const matr = bedSize('matrimoniale'); // 160 x 190 -> footprint 170 x 205 with the default frame
+
+test('levelFor: exact thresholds are inclusive', () => {
+  const t = { ok: 60, warn: 50 };
+  assert.equal(levelFor(60, t), 'ok');
+  assert.equal(levelFor(59.9, t), 'warn');
+  assert.equal(levelFor(50, t), 'warn');
+  assert.equal(levelFor(49.9, t), 'bad');
+  assert.equal(levelFor(0, t), 'bad');
+  assert.equal(levelFor(-10, t), 'bad');
+  assert.equal(levelFor(1e9, t), 'ok');
+});
+
+test('worstLevel', () => {
+  assert.equal(worstLevel([]), 'ok');
+  assert.equal(worstLevel(['ok', 'warn']), 'warn');
+  assert.equal(worstLevel(['ok', 'bad', 'warn']), 'bad');
+});
+
+test('bed, headboard only: comfortable room', () => {
+  // 170 wide + 2 x 60 = 290; 205 long + 70 = 275.
+  const r = checkBed({ roomWidth: 290, roomDepth: 275, placement: 'testata', bed: matr }, bedCfg);
+  assert.equal(r.fits, true);
+  assert.equal(r.level, 'ok');
+  assert.deepEqual(r.footprint, { width: 170, length: 205 });
+  assert.deepEqual(r.clearances.map((c) => [c.side, c.cm, c.level]), [
+    ['sinistra', 60, 'ok'],
+    ['destra', 60, 'ok'],
+    ['piedi', 70, 'ok'],
+  ]);
+});
+
+test('bed, headboard only: tight and too tight', () => {
+  const tight = checkBed({ roomWidth: 270, roomDepth: 275, placement: 'testata', bed: matr }, bedCfg);
+  assert.equal(tight.level, 'warn'); // 50 per side
+  const bad = checkBed({ roomWidth: 260, roomDepth: 275, placement: 'testata', bed: matr }, bedCfg);
+  assert.equal(bad.fits, true);
+  assert.equal(bad.level, 'bad'); // 45 per side
+  const foot = checkBed({ roomWidth: 300, roomDepth: 254, placement: 'testata', bed: matr }, bedCfg);
+  assert.equal(foot.clearances[2].level, 'bad'); // 49 at the foot
+});
+
+test('bed: exact fit has zero clearance and is bad; one cm less does not fit', () => {
+  const exact = checkBed({ roomWidth: 170, roomDepth: 205, placement: 'testata', bed: matr }, bedCfg);
+  assert.equal(exact.fits, true);
+  assert.equal(exact.level, 'bad');
+  const no = checkBed({ roomWidth: 169, roomDepth: 205, placement: 'testata', bed: matr }, bedCfg);
+  assert.equal(no.fits, false);
+  assert.equal(no.level, 'bad');
+});
+
+test('bed against one side wall: one free side gets all the width', () => {
+  const r = checkBed({ roomWidth: 230, roomDepth: 280, placement: 'lato', bed: matr }, bedCfg);
+  assert.deepEqual(r.clearances.map((c) => [c.side, c.cm]), [['lato', 60], ['piedi', 75]]);
+  assert.equal(r.level, 'ok');
+});
+
+test('bed in the centre: space split on four sides', () => {
+  const r = checkBed({ roomWidth: 290, roomDepth: 345, placement: 'centro', bed: matr }, bedCfg);
+  assert.deepEqual(r.clearances.map((c) => [c.side, c.cm]), [['sinistra', 60], ['destra', 60], ['piedi', 70], ['testata', 70]]);
+  assert.equal(r.level, 'ok');
+});
+
+test('bed: the real footprint replaces the estimate; decimals are kept', () => {
+  const r = checkBed({ roomWidth: 306.5, roomDepth: 300, placement: 'testata', bed: matr, real: { width: 186, length: 227 } }, bedCfg);
+  assert.deepEqual(r.footprint, { width: 186, length: 227 });
+  assert.equal(r.clearances[0].cm, 60.3);
+  assert.equal(r.clearances[2].cm, 73);
+  assert.equal(r.level, 'ok');
+});
+
+test('largest comfortable bed', () => {
+  const room = { roomWidth: 290, roomDepth: 275, placement: /** @type {'testata'} */ ('testata') };
+  assert.equal(largestComfortableBed(room, bed.sizes, bedCfg)?.id, 'matrimoniale');
+  const big = { ...room, roomWidth: 400, roomDepth: 400 };
+  assert.equal(largestComfortableBed(big, bed.sizes, bedCfg)?.id, 'king-size');
+  const small = { ...room, roomWidth: 210, roomDepth: 275 };
+  assert.equal(largestComfortableBed(small, bed.sizes, bedCfg)?.id, 'singolo');
+  const tiny = { ...room, roomWidth: 100, roomDepth: 100 };
+  assert.equal(largestComfortableBed(tiny, bed.sizes, bedCfg), null);
+});
+
+test('bedroom area vs D.M. 5 luglio 1975', () => {
+  assert.deepEqual(bedroomArea(300, 300, 80, bed.legal), { area: 9, belowOne: false, belowTwo: false });
+  assert.deepEqual(bedroomArea(299, 300, 80, bed.legal), { area: 8.97, belowOne: true, belowTwo: false });
+  assert.deepEqual(bedroomArea(350, 350, 160, bed.legal), { area: 12.25, belowOne: false, belowTwo: true });
+  assert.deepEqual(bedroomArea(350, 400, 160, bed.legal), { area: 14, belowOne: false, belowTwo: false });
+  assert.equal(bedroomArea(350, 350, 140, bed.legal).belowTwo, false); // a 140 bed does not count as two people
+});
+
+test('mattress: exact frame, loose frame, too small, decimals', () => {
+  const exact = matchMattress({ frameWidth: 160, frameLength: 190 }, mattress.sizes, mattress.tolerance.cm);
+  assert.equal(exact[0].size.id, '160x190');
+  assert.equal(exact[0].level, 'ok');
+  assert.equal(exact[0].gapWidth, 0);
+  const inner = matchMattress({ frameWidth: 162.5, frameLength: 202 }, mattress.sizes, mattress.tolerance.cm);
+  assert.equal(inner[0].size.id, '160x200');
+  assert.equal(inner[0].gapWidth, 2.5);
+  const loose = matchMattress({ frameWidth: 170, frameLength: 190 }, mattress.sizes, mattress.tolerance.cm);
+  assert.equal(loose[0].size.id, '160x190');
+  assert.equal(loose[0].level, 'warn');
+  assert.deepEqual(matchMattress({ frameWidth: 70, frameLength: 190 }, mattress.sizes, 5), []);
+  assert.deepEqual(matchMattress({ frameWidth: 0, frameLength: 0 }, mattress.sizes, 5), []);
+});
+
+test('shower tray: largest first, rotation, exact fit, nothing fits', () => {
+  const r = fitShowerTrays({ nicheWidth: 120, nicheDepth: 80 }, shower.sizes);
+  assert.equal(r[0].size.id, '80x120');
+  assert.equal(r[0].rotated, true);
+  assert.equal(r[0].gapWidth, 0);
+  assert.equal(r[0].gapDepth, 0);
+  const sq = fitShowerTrays({ nicheWidth: 85.5, nicheDepth: 85.5 }, shower.sizes);
+  assert.equal(sq[0].size.id, '80x80');
+  assert.equal(sq[0].rotated, false);
+  assert.equal(sq[0].gapWidth, 5.5);
+  assert.deepEqual(fitShowerTrays({ nicheWidth: 60, nicheDepth: 200 }, shower.sizes), []);
+  assert.equal(fitShowerTrays({ nicheWidth: 1e4, nicheDepth: 1e4 }, shower.sizes).length, shower.sizes.length);
+});
+
+test('door: needs the opening allowance; widest first', () => {
+  const r = fitDoors({ openingWidth: 90, openingHeight: 215 }, door.sizes, door.opening);
+  assert.deepEqual(r.map((f) => f.size.id), ['80x210', '70x210', '60x210']);
+  assert.equal(r[0].needWidth, 90);
+  assert.equal(r[0].needHeight, 215);
+  assert.deepEqual(fitDoors({ openingWidth: 89.9, openingHeight: 215 }, door.sizes, door.opening).map((f) => f.size.id), ['70x210', '60x210']);
+  assert.deepEqual(fitDoors({ openingWidth: 200, openingHeight: 214 }, door.sizes, door.opening), []);
+  assert.deepEqual(fitDoors({ openingWidth: 0, openingHeight: 0 }, door.sizes, door.opening), []);
+});
+
+test('table: suggested size and clearance with the long side on the long wall', () => {
+  // 4 people rectangular 120 x 80; room 300 x 260 -> (300-120)/2 = 90, (260-80)/2 = 90.
+  const ok = checkTable({ people: 4, shape: 'rettangolare', roomWidth: 260, roomLength: 300 }, table);
+  assert.deepEqual(ok.table, [120, 80]);
+  assert.equal(ok.clearance, 90);
+  assert.equal(ok.level, 'ok');
+  const warn = checkTable({ people: 4, shape: 'rettangolare', roomWidth: 240, roomLength: 300 }, table);
+  assert.equal(warn.clearance, 80);
+  assert.equal(warn.level, 'warn');
+  const bad = checkTable({ people: 8, shape: 'rotondo', roomWidth: 300, roomLength: 300 }, table);
+  assert.equal(bad.clearance, 75);
+  assert.equal(bad.level, 'bad');
+  const none = checkTable({ people: 6, shape: 'rettangolare', roomWidth: 85, roomLength: 400 }, table);
+  assert.equal(none.fits, false);
+});
+
+test('table: unsupported shape / people count', () => {
+  assert.equal(checkTable({ people: 8, shape: 'quadrato', roomWidth: 500, roomLength: 500 }, table).supported, false);
+  assert.equal(checkTable({ people: 5, shape: 'rettangolare', roomWidth: 500, roomLength: 500 }, table).supported, false);
+  assert.equal(checkTable({ people: 4, shape: 'ovale', roomWidth: 500, roomLength: 500 }, table).supported, false);
+});

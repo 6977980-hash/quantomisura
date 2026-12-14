@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * Pure measurement helpers for the "Ci sta?" tool. No DOM access here (unit-tested in Node).
- * Phase 0 ships the number helpers; the fit rules arrive in Phase 2.
+ * Number helpers plus the fit rules for bed, mattress, shower tray, door and table.
  */
 
 /**
@@ -43,4 +43,275 @@ export function formatCm(cm, options = {}) {
     useGrouping: true,
   }).format(cm);
   return options.unit === false ? text : `${text} cm`;
+}
+
+/* ---------------------------------------------------------------------------
+ * Fit rules (Phase 2). Every number comes from data/items/*.json (sources in
+ * content/sources.json); these functions only do the maths.
+ * ------------------------------------------------------------------------ */
+
+/** @typedef {'ok' | 'warn' | 'bad'} Level */
+/** @typedef {{ ok: number, warn: number }} Threshold */
+/** @typedef {{ id: string, label?: string, width: number, length: number }} BedSize */
+
+/**
+ * Level of a clearance against a threshold. Negative = does not fit at all (still 'bad').
+ *
+ * @param {number} cm Free space in cm.
+ * @param {Threshold} t Threshold (green from t.ok, yellow from t.warn).
+ * @returns {Level}
+ */
+export function levelFor(cm, t) {
+  if (cm >= t.ok) return 'ok';
+  if (cm >= t.warn) return 'warn';
+  return 'bad';
+}
+
+/**
+ * Worst of several levels.
+ *
+ * @param {Level[]} levels
+ * @returns {Level}
+ */
+export function worstLevel(levels) {
+  if (levels.includes('bad')) return 'bad';
+  if (levels.includes('warn')) return 'warn';
+  return 'ok';
+}
+
+/** Round to one decimal (avoids 59.99999 from float maths). @param {number} n */
+const r1 = (n) => Math.round(n * 10) / 10;
+
+/**
+ * @typedef {object} BedConfig
+ * @property {{ extraWidth: number, extraLength: number }} frame
+ * @property {{ side: Threshold, foot: Threshold }} thresholds
+ * @property {{ minAreaOne: number, minAreaTwo: number, twoPeopleMinWidth: number }} legal
+ */
+
+/**
+ * @typedef {'testata' | 'lato' | 'centro'} BedPlacement
+ * testata = headboard against the wall, both long sides free;
+ * lato = headboard and one long side against walls;
+ * centro = no wall: free space split evenly on all four sides.
+ */
+
+/**
+ * @typedef {object} Clearance
+ * @property {'sinistra' | 'destra' | 'lato' | 'piedi' | 'testata'} side
+ * @property {number} cm
+ * @property {Level} level
+ */
+
+/**
+ * @typedef {object} BedResult
+ * @property {boolean} fits Footprint physically fits in the room.
+ * @property {Level} level Overall level (bad when it does not fit).
+ * @property {{ width: number, length: number }} footprint Bed footprint used (cm).
+ * @property {Clearance[]} clearances Free space on each side that must stay free.
+ */
+
+/**
+ * Does a bed fit a room, and how much space is left around it?
+ * The room is measured as wall width (headboard wall) × depth (headboard wall to the opposite wall).
+ *
+ * @param {object} input
+ * @param {number} input.roomWidth Width of the headboard wall (cm).
+ * @param {number} input.roomDepth Room depth from the headboard wall (cm).
+ * @param {BedPlacement} input.placement
+ * @param {BedSize} input.bed Mattress size of the bed.
+ * @param {{ width: number, length: number } | null} [input.real] Real footprint, if the user knows it.
+ * @param {BedConfig} cfg
+ * @returns {BedResult}
+ */
+export function checkBed(input, cfg) {
+  const footprint = input.real
+    ? { width: input.real.width, length: input.real.length }
+    : { width: input.bed.width + cfg.frame.extraWidth, length: input.bed.length + cfg.frame.extraLength };
+  const freeWidth = input.roomWidth - footprint.width;
+  const freeDepth = input.roomDepth - footprint.length;
+  const fits = freeWidth >= 0 && freeDepth >= 0;
+  const side = cfg.thresholds.side;
+  const foot = cfg.thresholds.foot;
+
+  /** @type {Clearance[]} */
+  const clearances = [];
+  if (input.placement === 'lato') {
+    clearances.push({ side: 'lato', cm: r1(freeWidth), level: levelFor(freeWidth, side) });
+    clearances.push({ side: 'piedi', cm: r1(freeDepth), level: levelFor(freeDepth, foot) });
+  } else if (input.placement === 'centro') {
+    const w = freeWidth / 2;
+    const d = freeDepth / 2;
+    clearances.push({ side: 'sinistra', cm: r1(w), level: levelFor(w, side) });
+    clearances.push({ side: 'destra', cm: r1(w), level: levelFor(w, side) });
+    clearances.push({ side: 'piedi', cm: r1(d), level: levelFor(d, foot) });
+    clearances.push({ side: 'testata', cm: r1(d), level: levelFor(d, side) });
+  } else {
+    const w = freeWidth / 2;
+    clearances.push({ side: 'sinistra', cm: r1(w), level: levelFor(w, side) });
+    clearances.push({ side: 'destra', cm: r1(w), level: levelFor(w, side) });
+    clearances.push({ side: 'piedi', cm: r1(freeDepth), level: levelFor(freeDepth, foot) });
+  }
+  const level = fits ? worstLevel(clearances.map((c) => c.level)) : 'bad';
+  return { fits, level, footprint, clearances };
+}
+
+/**
+ * Largest standard bed (by mattress area) that fits the room with comfortable (green) space.
+ *
+ * @param {{ roomWidth: number, roomDepth: number, placement: BedPlacement }} room
+ * @param {BedSize[]} sizes
+ * @param {BedConfig} cfg
+ * @returns {BedSize | null}
+ */
+export function largestComfortableBed(room, sizes, cfg) {
+  const sorted = [...sizes].sort((a, b) => b.width * b.length - a.width * a.length);
+  return sorted.find((bed) => checkBed({ ...room, bed }, cfg).level === 'ok') ?? null;
+}
+
+/**
+ * Notes about the Italian minimum bedroom size (D.M. 5 luglio 1975, art. 2).
+ *
+ * @param {number} roomWidth cm
+ * @param {number} roomDepth cm
+ * @param {number} bedWidth Mattress width (cm); from legal.twoPeopleMinWidth it counts as a bed for two.
+ * @param {BedConfig['legal']} legal
+ * @returns {{ area: number, belowOne: boolean, belowTwo: boolean }} area in m² (2 decimals).
+ */
+export function bedroomArea(roomWidth, roomDepth, bedWidth, legal) {
+  const area = Math.round((roomWidth * roomDepth) / 100) / 100;
+  return {
+    area,
+    belowOne: area < legal.minAreaOne,
+    belowTwo: bedWidth >= legal.twoPeopleMinWidth && area >= legal.minAreaOne && area < legal.minAreaTwo,
+  };
+}
+
+/**
+ * @typedef {object} MattressMatch
+ * @property {BedSize} size
+ * @property {number} gapWidth Frame inner width minus mattress width (cm).
+ * @property {number} gapLength
+ * @property {Level} level ok = gap within tolerance on both sides, warn = fits but loose.
+ */
+
+/**
+ * Standard mattresses that go into a bed frame (inner size), best match first.
+ * A mattress fits when it is not larger than the frame; it is a good match when the gap on
+ * each side is within the tolerance.
+ *
+ * @param {{ frameWidth: number, frameLength: number }} input Inner size of the frame (cm).
+ * @param {BedSize[]} sizes
+ * @param {number} tolerance Max good gap in cm.
+ * @returns {MattressMatch[]}
+ */
+export function matchMattress(input, sizes, tolerance) {
+  return sizes
+    .filter((s) => s.width <= input.frameWidth && s.length <= input.frameLength)
+    .map((size) => {
+      const gapWidth = r1(input.frameWidth - size.width);
+      const gapLength = r1(input.frameLength - size.length);
+      /** @type {Level} */
+      const level = gapWidth <= tolerance && gapLength <= tolerance ? 'ok' : 'warn';
+      return { size, gapWidth, gapLength, level };
+    })
+    .sort((a, b) => a.gapWidth + a.gapLength - (b.gapWidth + b.gapLength));
+}
+
+/**
+ * @typedef {object} TrayFit
+ * @property {{ id: string, width: number, depth: number }} size
+ * @property {boolean} rotated True when the tray fits only turned by 90°.
+ * @property {number} gapWidth Niche width minus tray side along the width (cm).
+ * @property {number} gapDepth
+ */
+
+/**
+ * Standard shower trays that fit a niche (either orientation), largest first.
+ *
+ * @param {{ nicheWidth: number, nicheDepth: number }} input cm
+ * @param {{ id: string, width: number, depth: number }[]} sizes
+ * @returns {TrayFit[]}
+ */
+export function fitShowerTrays(input, sizes) {
+  /** @type {TrayFit[]} */
+  const out = [];
+  for (const size of sizes) {
+    const options = [
+      { w: size.width, d: size.depth, rotated: false },
+      { w: size.depth, d: size.width, rotated: true },
+    ].filter((o) => o.w <= input.nicheWidth && o.d <= input.nicheDepth);
+    if (!options.length) continue;
+    // Prefer the orientation with the smaller total gap; the unrotated one on a tie.
+    options.sort((a, b) => input.nicheWidth - a.w + input.nicheDepth - a.d - (input.nicheWidth - b.w + input.nicheDepth - b.d));
+    const best = options[0];
+    out.push({
+      size,
+      rotated: best.rotated && size.width !== size.depth,
+      gapWidth: r1(input.nicheWidth - best.w),
+      gapDepth: r1(input.nicheDepth - best.d),
+    });
+  }
+  return out.sort((a, b) => b.size.width * b.size.depth - a.size.width * a.size.depth || a.gapWidth + a.gapDepth - (b.gapWidth + b.gapDepth));
+}
+
+/**
+ * @typedef {object} DoorFit
+ * @property {{ id: string, width: number, height: number }} size
+ * @property {number} needWidth Wall opening the door needs (cm).
+ * @property {number} needHeight
+ */
+
+/**
+ * Standard doors that fit a wall opening, widest first.
+ *
+ * @param {{ openingWidth: number, openingHeight: number }} input Wall opening (cm).
+ * @param {{ id: string, width: number, height: number }[]} sizes
+ * @param {{ extraWidth: number, extraHeight: number }} opening Typical opening over the door size.
+ * @returns {DoorFit[]}
+ */
+export function fitDoors(input, sizes, opening) {
+  return sizes
+    .map((size) => ({ size, needWidth: size.width + opening.extraWidth, needHeight: size.height + opening.extraHeight }))
+    .filter((f) => f.needWidth <= input.openingWidth && f.needHeight <= input.openingHeight)
+    .sort((a, b) => b.size.width - a.size.width || b.size.height - a.size.height);
+}
+
+/**
+ * @typedef {object} TableConfig
+ * @property {number[]} people
+ * @property {Record<string, { label: string, sizes: Record<string, number[]> }>} shapes
+ * @property {Threshold} clearance
+ */
+
+/**
+ * @typedef {object} TableResult
+ * @property {boolean} supported A size exists for this shape and number of people.
+ * @property {number[]} table [length, width] of the suggested table (cm), [] if unsupported.
+ * @property {boolean} fits The table itself fits in the room.
+ * @property {number} clearance Smallest free space around the centred table (cm).
+ * @property {Level} level
+ */
+
+/**
+ * Suggested table for N people and the free space around it, table centred in the room.
+ * The table's long side follows the room's longer side.
+ *
+ * @param {{ people: number, shape: string, roomWidth: number, roomLength: number }} input
+ * @param {TableConfig} cfg
+ * @returns {TableResult}
+ */
+export function checkTable(input, cfg) {
+  const sizes = cfg.shapes[input.shape]?.sizes;
+  const table = sizes?.[String(input.people)];
+  if (!table || table.length !== 2) {
+    return { supported: false, table: [], fits: false, clearance: 0, level: 'bad' };
+  }
+  const roomLong = Math.max(input.roomWidth, input.roomLength);
+  const roomShort = Math.min(input.roomWidth, input.roomLength);
+  const tableLong = Math.max(table[0], table[1]);
+  const tableShort = Math.min(table[0], table[1]);
+  const clearance = r1(Math.min(roomLong - tableLong, roomShort - tableShort) / 2);
+  const fits = clearance >= 0;
+  return { supported: true, table: [tableLong, tableShort], fits, clearance, level: fits ? levelFor(clearance, cfg.clearance) : 'bad' };
 }

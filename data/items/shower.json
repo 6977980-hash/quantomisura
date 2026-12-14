@@ -1,0 +1,18 @@
+{
+  "type": "shower",
+  "label": "Piatto doccia",
+  "sizes": [
+    { "id": "65x65", "width": 65, "depth": 65, "source": "arredamento-piatti-doccia" },
+    { "id": "70x70", "width": 70, "depth": 70, "source": "arredamento-piatti-doccia" },
+    { "id": "80x80", "width": 80, "depth": 80, "source": "arredamento-piatti-doccia" },
+    { "id": "90x90", "width": 90, "depth": 90, "source": "arredamento-piatti-doccia" },
+    { "id": "100x100", "width": 100, "depth": 100, "source": "arredamento-piatti-doccia" },
+    { "id": "70x90", "width": 70, "depth": 90, "source": "arredamento-piatti-doccia" },
+    { "id": "72x90", "width": 72, "depth": 90, "source": "arredamento-piatti-doccia" },
+    { "id": "70x100", "width": 70, "depth": 100, "source": "arredamento-piatti-doccia" },
+    { "id": "70x120", "width": 70, "depth": 120, "source": "arredamento-piatti-doccia" },
+    { "id": "80x100", "width": 80, "depth": 100, "source": "arredamento-piatti-doccia" },
+    { "id": "80x120", "width": 80, "depth": 120, "source": "arredamento-piatti-doccia" },
+    { "id": "90x120", "width": 90, "depth": 120, "source": "arredamento-piatti-doccia" }
+  ]
+}
