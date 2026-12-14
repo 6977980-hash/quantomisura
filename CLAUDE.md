@@ -23,6 +23,9 @@ Money comes from Google AdSense. Owner: Ali (GitHub `6977980-hash`).
   or brackets, e.g. double bed ("misure letto matrimoniale"). The site itself is 100% Italian.
 - Work one approved phase at a time (see SPEC "Phases"). Do not start a new phase without Ali's go.
 - After each phase: say what changed, the PR link, and what Ali must check or click.
+- **One phase = one thread.** Start by reading `docs/handoffs/phase-<N>.md`. Before the thread
+  ends, write `docs/handoffs/phase-<N+1>.md` (state now, what was decided, open items, next scope,
+  what Ali still has to do) and push it to `dev`.
 
 ## Non-negotiables
 
