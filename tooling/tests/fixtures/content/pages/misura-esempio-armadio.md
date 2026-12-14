@@ -6,6 +6,7 @@ template: templates/page-misura.php
 parent: camera-da-letto
 next: misura-esempio-letto
 checked: 2026-02-30
+item: bed-francese
 menu_order: 2
 status: publish
 review: pending

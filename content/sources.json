@@ -1,0 +1,93 @@
+{
+  "_readme": "Every standard size or rule used on the site points to a source here. status: ok = the source states the number; TODO-VERIFY = no source found yet, Ali must confirm before launch. checked = date the page was read.",
+  "sources": {
+    "wiki-bed-size": {
+      "title": "Bed size (sezione Italia)",
+      "publisher": "Wikipedia",
+      "url": "https://en.wikipedia.org/wiki/Bed_size",
+      "checked": "2026-12-14",
+      "status": "ok",
+      "quote": "Italy: una piazza (singolo) 80 × 190 and 90 × 190; una piazza e mezza 120 × 190; piazza e mezza francese 140 × 190; due piazze (matrimoniale) 160 × 190 and 180 × 190."
+    },
+    "arredamento-camera-misure": {
+      "title": "Misure camera da letto",
+      "publisher": "arredamento.it",
+      "url": "https://www.arredamento.it/misure-camera-da-letto.asp",
+      "checked": "2026-12-14",
+      "status": "ok",
+      "quote": "Si consiglia di mantenere almeno 60 cm liberi attorno ad esso. / Un passaggio di almeno 70 cm tra il letto e il guardaroba è ideale. / Un materasso matrimoniale standard ha una larghezza di 1,6 mt e una lunghezza di 2 mt; un supporto singolo misura 80cm x 2 mt; letti larghi 140 cm detti alla francese; prodotti king size, larghi 180 cm."
+    },
+    "arredamento-camera-piccola": {
+      "title": "Camera matrimoniale piccola",
+      "publisher": "arredamento.it",
+      "url": "https://www.arredamento.it/camera-matrimoniale-piccola.asp",
+      "checked": "2026-12-14",
+      "status": "ok",
+      "quote": "lo spazio di passaggio intorno ad esso, pari a circa 50 – 60 cm"
+    },
+    "bed-foot-passage": {
+      "title": "Passaggio ai piedi del letto (70 cm verde, 50 cm minimo)",
+      "publisher": "arredamento.it (per analogia)",
+      "url": "https://www.arredamento.it/misure-camera-da-letto.asp",
+      "checked": "2026-12-14",
+      "status": "TODO-VERIFY",
+      "quote": "La fonte dà 70 cm come passaggio ideale tra letto e armadio, non ai piedi del letto in generale. Lo applichiamo al passaggio ai piedi del letto: da confermare."
+    },
+    "bed-frame-allowance": {
+      "title": "Ingombro del letto oltre il materasso (+10 cm larghezza, +15 cm lunghezza)",
+      "publisher": "Valore di default della SPEC",
+      "url": "",
+      "checked": "2026-12-14",
+      "status": "TODO-VERIFY",
+      "quote": "Nessuna fonte trovata: l'ingombro reale dipende dal modello (es. un letto Tomasella 160x190 misura 186x227 fuori). L'utente può inserire l'ingombro reale."
+    },
+    "dm-1975": {
+      "title": "D.M. 5 luglio 1975 (requisiti igienico-sanitari dei locali d'abitazione), art. 1 e 2",
+      "publisher": "Bosetti & Gatti (testo della norma)",
+      "url": "https://www.bosettiegatti.eu/info/norme/statali/1975_dm_05_07.htm",
+      "checked": "2026-12-14",
+      "status": "ok",
+      "quote": "Le stanze da letto debbono avere una superficie minima di mq 9, se per una persona, e di mq 14, se per due persone. / L'altezza minima interna utile dei locali adibiti ad abitazione è fissata in m 2,70."
+    },
+    "mattress-tolerance": {
+      "title": "Gioco massimo tra materasso e rete (5 cm)",
+      "publisher": "Forum arredamento.it",
+      "url": "https://www.arredamento.it/forum/viewtopic.php?p=1208458",
+      "checked": "2026-12-14",
+      "status": "TODO-VERIFY",
+      "quote": "Materasso delle stesse misure della rete. Unica eccezione i letti contenitore (materasso circa 5 cm più corto). Fonte di forum: da confermare."
+    },
+    "arredamento-piatti-doccia": {
+      "title": "Piatti doccia: misure",
+      "publisher": "arredamento.it",
+      "url": "https://www.arredamento.it/piatti-doccia-misure.asp",
+      "checked": "2026-12-14",
+      "status": "ok",
+      "quote": "Le misure standard di un piatto doccia rettangolare sono in genere 70x90 cm, 72x90, 70x100, 70x120, 80x100, 80x120, 90x120. / Quadrati: in genere le loro misure vanno dai 70 ai 100 cm per lato. / tra i piatti doccia dalle dimensioni piccole c'è la misura 65x65cm."
+    },
+    "edilizia-porte": {
+      "title": "Misure porte interne standard: luce, vano, telaio, rilievo",
+      "publisher": "edilizia.com",
+      "url": "https://www.edilizia.com/guide/misure-porte-interne-standard-luce-vano-telaio-rilievo/",
+      "checked": "2026-12-14",
+      "status": "ok",
+      "quote": "Le larghezze nominali più comuni nelle abitazioni sono 60, 70, 80 e 90 cm, spesso con altezza 210 cm. / associa un'anta 80 × 210 cm a un foro muro di circa 90 × 215 cm (esempio di una famiglia di prodotti). / una luce netta di almeno 80 cm per la porta di accesso di ogni edificio e unità immobiliare."
+    },
+    "arredamento-tavolo": {
+      "title": "Dimensioni tavolo cucina",
+      "publisher": "arredamento.it",
+      "url": "https://www.arredamento.it/dimensioni-tavolo-cucina.asp",
+      "checked": "2026-12-14",
+      "status": "ok",
+      "quote": "Un tavolo per 4 di solito ha dimensioni di circa 120x80 cm; per sei persone 160x90 cm; 200x100 cm per otto. / Quadrato 90x90 per quattro, 120x120 per sei. / Rotondo 90-100 cm per quattro, 120-140 per sei, almeno 150-160 per otto. / Almeno 60 cm in larghezza per commensale."
+    },
+    "pfister-tavoli": {
+      "title": "Tavoli da pranzo: guida",
+      "publisher": "Pfister",
+      "url": "https://www.pfister.ch/it/kompetenz/online-ratgeber/esszimmer/esstische",
+      "checked": "2026-12-14",
+      "status": "ok",
+      "quote": "Tra il tavolo e la parete o altri mobili dovrebbe esserci una distanza di circa 80-90 cm."
+    }
+  }
+}

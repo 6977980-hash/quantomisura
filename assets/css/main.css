@@ -121,11 +121,33 @@ tbody tr:nth-child(even) td{background:#fafbfc}
 .qm-tool{margin:var(--s-6) 0 var(--s-5);padding:var(--s-5) var(--s-4);background:var(--c-bg);border:2px solid var(--c-brand);border-radius:var(--r-lg);box-shadow:var(--shadow)}
 .qm-prose .qm-tool__title,.qm-tool__title{margin:0 0 var(--s-2);color:var(--c-brand)}
 .qm-tool__lead{color:var(--c-muted);margin-bottom:var(--s-4)}
-.qm-tool__body{min-height:6rem;display:flex;align-items:center;justify-content:center;background:var(--c-surface);border-radius:var(--r);padding:var(--s-4);text-align:center}
-.qm-tool__soon{margin:0;color:var(--c-muted);font-size:var(--t-sm)}
+.qm-tool__panel{border:0;margin:0;padding:0;min-width:0}
+.qm-tool__row{display:grid;gap:0 var(--s-4)}
+@media (min-width:30em){.qm-tool__row{grid-template-columns:1fr 1fr}}
+.qm-tool .qm-field{display:flex;flex-direction:column}
+.qm-field__hint{order:2;margin:var(--s-1) 0 0;font-size:var(--t-xs);color:var(--c-muted)}
+.qm-field__err{order:3;margin:var(--s-1) 0 0;font-size:var(--t-xs);font-weight:600;color:var(--c-bad)}
+.qm-field__err:empty{display:none}
+.qm-input[aria-invalid=true]{border:2px solid var(--c-bad)}
+select.qm-input{appearance:auto}
+.qm-tool__more{margin:0 0 var(--s-4)}
+.qm-tool__more summary{cursor:pointer;min-height:48px;display:flex;align-items:center;color:var(--c-brand);font-weight:600}
+.qm-tool__go{width:100%}
+.qm-tool__out{min-height:6rem;margin-top:var(--s-4);display:flex;flex-direction:column;justify-content:center;background:var(--c-surface);border-radius:var(--r)}
+.qm-tool__hint{margin:0;padding:var(--s-4);text-align:center;color:var(--c-muted);font-size:var(--t-sm)}
+.qm-tool__hint--err{color:var(--c-bad);font-weight:600}
+.qm-result__head{font-weight:700;font-size:var(--t-lg);margin-bottom:var(--s-2)}
+.qm-result__list{list-style:none;padding:0;color:var(--c-text)}
+.qm-result__note{margin:var(--s-2) 0 0;font-size:var(--t-sm);color:var(--c-text)}
+.qm-dot::before{content:"";display:inline-block;width:.75em;height:.75em;border-radius:50%;margin-right:var(--s-2);background:currentColor;vertical-align:baseline}
+.qm-dot--ok::before{color:var(--c-ok)}
+.qm-dot--warn::before{color:#c98a00}
+.qm-dot--bad::before{color:var(--c-bad)}
+.qm-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media (min-width:40em){.qm-tool__go{width:auto}}
 @media (min-width:40em){.qm-tool{padding:var(--s-6)}}
 
-/* Shared controls for the tool (Phase 2). Tap targets ≥ 48 px. */
+/* Shared controls for the tool. Tap targets ≥ 48 px. */
 .qm-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 var(--s-5);font:inherit;font-weight:700;color:#fff;background:var(--c-brand);border:0;border-radius:var(--r);cursor:pointer;text-decoration:none}
 .qm-btn:hover{background:var(--c-brand-dark);color:#fff}
 .qm-field{display:block;margin-bottom:var(--s-4)}

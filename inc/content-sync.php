@@ -19,7 +19,7 @@
  *   next         slug of the "Prossima domanda" page (optional)
  *   related      comma-separated slugs for "Misure correlate" (optional)
  *   checked      date the facts were last checked, YYYY-MM-DD (optional)
- *   item         tool item type for the "Ci sta?" tool, e.g. bed (Phase 2, optional)
+ *   item         "Ci sta?" tool: bed, mattress, shower, door, table; "-<size id>" preselects a size (e.g. bed-matrimoniale)
  *   front_page   true = this page is the static home page (sets Settings > Reading)
  *
  * @package QuantoMisura

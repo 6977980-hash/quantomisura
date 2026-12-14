@@ -1,6 +1,11 @@
 <?php
 /**
- * "Ci sta?" tool. Phase 1: the box and its place in every template. Engine + UI arrive in Phase 2.
+ * "Ci sta?" tool: server-rendered form (no layout shift, works as a plain form without JS),
+ * item data inlined as JSON (the .htaccess blocks /data), and the two ES modules
+ * (assets/js/calc.js = pure maths, assets/js/tool.js = UI) loaded only where the tool is.
+ *
+ * Front matter "item" picks the tool: bed, mattress, shower, door, table. A suffix preselects a
+ * size: "bed-matrimoniale" = bed tool with the double bed selected. '' = universal tool (home).
  *
  * @package QuantoMisura
  */
@@ -8,18 +13,240 @@
 defined( 'ABSPATH' ) || exit;
 
 /**
+ * Tool types in picker order, with their Italian label.
+ *
+ * @return array<string,string>
+ */
+function qm_tool_types() {
+	return array(
+		'bed'      => 'Letto',
+		'mattress' => 'Materasso',
+		'shower'   => 'Piatto doccia',
+		'door'     => 'Porta interna',
+		'table'    => 'Tavolo da pranzo',
+	);
+}
+
+/**
+ * Split an item key into tool type and preselected variant.
+ *
+ * @param string $item Item key, e.g. "bed-matrimoniale".
+ * @return array{type:string,variant:string} type '' = unknown/universal.
+ */
+function qm_tool_parse_item( $item ) {
+	$item = sanitize_key( $item );
+	foreach ( array_keys( qm_tool_types() ) as $type ) {
+		if ( $item === $type ) {
+			return array(
+				'type'    => $type,
+				'variant' => '',
+			);
+		}
+		if ( str_starts_with( $item, $type . '-' ) ) {
+			return array(
+				'type'    => $type,
+				'variant' => substr( $item, strlen( $type ) + 1 ),
+			);
+		}
+	}
+	return array(
+		'type'    => '',
+		'variant' => '',
+	);
+}
+
+/**
+ * Item data from data/items/<type>.json (cached per request). Empty array when missing/broken.
+ *
+ * @param string $type Tool type.
+ * @return array<string,mixed>
+ */
+function qm_tool_data( $type ) {
+	static $cache = array();
+	if ( ! isset( $cache[ $type ] ) ) {
+		$data           = json_decode( qm_read_file( 'data/items/' . sanitize_key( $type ) . '.json' ), true );
+		$cache[ $type ] = is_array( $data ) ? $data : array();
+	}
+	return $cache[ $type ];
+}
+
+/**
+ * Load the tool modules (once). calc.js is mapped as the bare specifier "qm-calc" through
+ * the WordPress import map, so both files keep their own content-hash URL.
+ */
+function qm_tool_enqueue() {
+	static $done = false;
+	if ( $done || ! function_exists( 'wp_enqueue_script_module' ) ) {
+		return;
+	}
+	$done = true;
+	wp_register_script_module( 'qm-calc', qm_asset_url( 'assets/js/calc.js' ), array(), null );
+	wp_enqueue_script_module( 'qm-tool', qm_asset_url( 'assets/js/tool.js' ), array( 'qm-calc' ), null );
+}
+
+/**
+ * One cm input field.
+ *
+ * @param string $id    Input id (unique on the page).
+ * @param string $label Visible label (already includes the unit).
+ * @param string $hint  Optional help text under the label.
+ * @return string
+ */
+function qm_tool_cm_field( $id, $label, $hint = '' ) {
+	$describedby = $id . '-err' . ( '' !== $hint ? ' ' . $id . '-hint' : '' );
+	return sprintf(
+		'<div class="qm-field"><label for="%1$s">%2$s</label>%3$s'
+		. '<input class="qm-input" id="%1$s" name="%1$s" type="text" inputmode="decimal" autocomplete="off" aria-describedby="%4$s">'
+		. '<p class="qm-field__err" id="%1$s-err"></p></div>',
+		esc_attr( $id ),
+		esc_html( $label ),
+		'' !== $hint ? '<p class="qm-field__hint" id="' . esc_attr( $id ) . '-hint">' . esc_html( $hint ) . '</p>' : '',
+		esc_attr( $describedby )
+	);
+}
+
+/**
+ * One select field.
+ *
+ * @param string                $id       Select id.
+ * @param string                $label    Visible label.
+ * @param array<string,string>  $options  value => label.
+ * @param string                $selected Selected value.
+ * @return string
+ */
+function qm_tool_select( $id, $label, $options, $selected ) {
+	$html = '';
+	foreach ( $options as $value => $text ) {
+		$html .= sprintf(
+			'<option value="%1$s"%2$s>%3$s</option>',
+			esc_attr( (string) $value ),
+			selected( (string) $value, $selected, false ),
+			esc_html( $text )
+		);
+	}
+	return sprintf(
+		'<div class="qm-field"><label for="%1$s">%2$s</label><select class="qm-input" id="%1$s" name="%1$s">%3$s</select></div>',
+		esc_attr( $id ),
+		esc_html( $label ),
+		$html
+	);
+}
+
+/**
+ * Fields of one tool type.
+ *
+ * @param string $type    Tool type.
+ * @param string $variant Preselected size id ('' = data default).
+ * @return string
+ */
+function qm_tool_fields( $type, $variant ) {
+	$data = qm_tool_data( $type );
+	switch ( $type ) {
+		case 'bed':
+			$sizes = array();
+			foreach ( (array) ( $data['sizes'] ?? array() ) as $size ) {
+				$sizes[ (string) $size['id'] ] = sprintf( '%s (%d × %d cm)', $size['label'], $size['width'], $size['length'] );
+			}
+			$selected = isset( $sizes[ $variant ] ) ? $variant : (string) ( $data['default'] ?? '' );
+			return qm_tool_select( 'qm-bed-size', 'Letto (misura del materasso)', $sizes, $selected )
+				. '<div class="qm-tool__row">'
+				. qm_tool_cm_field( 'qm-bed-w', 'Larghezza della parete (cm)', 'La parete dove va la testata.' )
+				. qm_tool_cm_field( 'qm-bed-d', 'Profondità della stanza (cm)', 'Dalla parete della testata a quella di fronte.' )
+				. '</div>'
+				. qm_tool_select(
+					'qm-bed-pos',
+					'Posizione del letto',
+					array(
+						'testata' => 'Testata al muro, due lati liberi',
+						'lato'    => 'Testata e un lato al muro',
+						'centro'  => 'Al centro, lontano dai muri',
+					),
+					'testata'
+				)
+				. '<details class="qm-tool__more"><summary>Conosci l\'ingombro reale del letto?</summary><div class="qm-tool__row">'
+				. qm_tool_cm_field( 'qm-bed-rw', 'Larghezza totale del letto (cm)' )
+				. qm_tool_cm_field( 'qm-bed-rl', 'Lunghezza totale del letto (cm)' )
+				. '</div></details>';
+		case 'mattress':
+			return '<div class="qm-tool__row">'
+				. qm_tool_cm_field( 'qm-mat-w', 'Larghezza interna della rete (cm)', 'Misura dentro il giroletto.' )
+				. qm_tool_cm_field( 'qm-mat-l', 'Lunghezza interna della rete (cm)' )
+				. '</div>';
+		case 'shower':
+			return '<div class="qm-tool__row">'
+				. qm_tool_cm_field( 'qm-sho-w', 'Larghezza della nicchia (cm)' )
+				. qm_tool_cm_field( 'qm-sho-d', 'Profondità della nicchia (cm)' )
+				. '</div>';
+		case 'door':
+			return '<div class="qm-tool__row">'
+				. qm_tool_cm_field( 'qm-door-w', 'Larghezza del foro nel muro (cm)' )
+				. qm_tool_cm_field( 'qm-door-h', 'Altezza del foro nel muro (cm)', 'Dal pavimento finito.' )
+				. '</div>';
+		case 'table':
+			$people = array();
+			foreach ( (array) ( $data['people'] ?? array() ) as $n ) {
+				$people[ (string) $n ] = $n . ' persone';
+			}
+			$shapes = array();
+			foreach ( (array) ( $data['shapes'] ?? array() ) as $key => $shape ) {
+				$shapes[ (string) $key ] = (string) $shape['label'];
+			}
+			return '<div class="qm-tool__row">'
+				. qm_tool_select( 'qm-tab-n', 'Quante persone?', $people, '4' )
+				. qm_tool_select( 'qm-tab-shape', 'Forma del tavolo', $shapes, 'rettangolare' )
+				. '</div><div class="qm-tool__row">'
+				. qm_tool_cm_field( 'qm-tab-w', 'Larghezza dello spazio (cm)' )
+				. qm_tool_cm_field( 'qm-tab-l', 'Lunghezza dello spazio (cm)' )
+				. '</div>';
+	}
+	return '';
+}
+
+/**
  * HTML of the tool box.
  *
- * @param string $item Item type from front matter "item" (e.g. bed). '' = universal tool (home).
+ * @param string $item Item key from front matter "item" (e.g. bed, bed-matrimoniale). '' = universal tool (home).
  * @return string
  */
 function qm_tool( $item = '' ) {
+	$parsed = qm_tool_parse_item( $item );
+	$types  = '' === $parsed['type'] ? array_keys( qm_tool_types() ) : array( $parsed['type'] );
+	$active = '' === $parsed['type'] ? 'bed' : $parsed['type'];
+
+	$data   = array();
+	$panels = '';
+	foreach ( $types as $type ) {
+		$data[ $type ] = qm_tool_data( $type );
+		$is_active     = $type === $active;
+		$panels       .= sprintf(
+			'<fieldset class="qm-tool__panel" data-qm-panel="%1$s"%2$s><legend class="qm-sr">%3$s</legend>%4$s</fieldset>',
+			esc_attr( $type ),
+			$is_active ? '' : ' hidden disabled',
+			esc_html( qm_tool_types()[ $type ] ),
+			qm_tool_fields( $type, $is_active ? $parsed['variant'] : '' )
+		);
+	}
+
+	$picker = '';
+	if ( count( $types ) > 1 ) {
+		$picker = qm_tool_select( 'qm-tool-type', 'Cosa vuoi controllare?', qm_tool_types(), $active );
+	}
+
+	qm_tool_enqueue();
+
 	return sprintf(
-		'<section class="qm-tool" id="ci-sta" aria-labelledby="ci-sta-titolo" data-qm-item="%s">'
+		'<section class="qm-tool" id="ci-sta" aria-labelledby="ci-sta-titolo" data-qm-item="%1$s">'
 		. '<h2 class="qm-tool__title" id="ci-sta-titolo">Ci sta?</h2>'
 		. '<p class="qm-tool__lead">Inserisci le misure del tuo spazio e scopri se ci sta.</p>'
-		. '<div class="qm-tool__body"><p class="qm-tool__soon">Lo strumento è in preparazione.</p></div>'
+		. '<form class="qm-tool__form" method="post" action="#ci-sta" novalidate>%2$s%3$s'
+		. '<button class="qm-btn qm-tool__go" type="submit">Verifica</button></form>'
+		. '<div class="qm-tool__out" aria-live="polite"><p class="qm-tool__hint">Il risultato appare qui.</p>'
+		. '<noscript><p class="qm-tool__hint">Per usare lo strumento attiva JavaScript nel browser.</p></noscript></div>'
+		. '<script type="application/json" class="qm-tool__data">%4$s</script>'
 		. '</section>',
-		esc_attr( sanitize_key( $item ) )
+		esc_attr( sanitize_key( $item ) ),
+		$picker,
+		$panels,
+		wp_json_encode( $data, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES )
 	);
 }
