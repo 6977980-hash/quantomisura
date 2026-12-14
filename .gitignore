@@ -1,6 +1,7 @@
 node_modules/
 vendor/
 .lighthouseci/
+.lighthouseci-content/
 test-results/
 playwright-report/
 .wp-env.override.json

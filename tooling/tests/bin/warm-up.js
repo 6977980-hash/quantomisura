@@ -3,7 +3,8 @@
 // visitor (behind LiteSpeed Cache) never sees, and it made single Lighthouse runs flaky.
 import { readFileSync } from 'node:fs';
 
-const config = JSON.parse(readFileSync(new URL('../../lighthouserc.json', import.meta.url), 'utf8'));
+const file = process.argv[2] ?? 'lighthouserc.json';
+const config = JSON.parse(readFileSync(new URL(`../../${file}`, import.meta.url), 'utf8'));
 /** @type {string[]} */
 const urls = config.ci.collect.url;
 

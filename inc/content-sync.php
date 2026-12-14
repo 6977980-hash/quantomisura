@@ -13,7 +13,9 @@
  *   seo_title    <title> text before " | QuantoMisura" when it must differ from the H1 (optional;
  *                the whole <title> stays within 60 characters, a unit test enforces it)
  *   image        OG/schema image, theme-relative path under assets/img/ (optional), e.g. the
- *                page's size chart assets/img/charts/letto-matrimoniale.webp
+ *                page's size chart assets/img/charts/letto-matrimoniale.webp. On misura pages the
+ *                image is also shown as a figure (marker <!-- qm:chart -->, else after the first table)
+ *   image_alt    Italian alt text of that image (required when the figure is shown)
  *   template     page template file, e.g. templates/page-misura.php (optional)
  *   status       publish (default) | draft
  *   review       pending | approved (Italian proofreading status, stored in _qm_review)
@@ -167,6 +169,7 @@ function qm_content_sync() {
 				'_qm_item'        => sanitize_key( $meta['item'] ?? '' ),
 				'_qm_seo_title'   => $meta['seo_title'] ?? '',
 				'_qm_image'       => qm_valid_image_path( $meta['image'] ?? '' ),
+				'_qm_image_alt'   => sanitize_text_field( $meta['image_alt'] ?? '' ),
 			),
 		);
 

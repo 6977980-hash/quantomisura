@@ -59,7 +59,7 @@ jobs:
     name: WordPress e2e (wp-env, Playwright, links, Lighthouse)
     runs-on: ubuntu-latest
     needs: static
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
 
@@ -84,6 +84,9 @@ jobs:
       - name: Lighthouse CI (mobile)
         run: npm run e2e:lighthouse
 
+      - name: Real content (content/pages) - Playwright, links, Lighthouse
+        run: npm run e2e:content
+
       - name: WordPress debug log must be empty
         if: always()
         run: |
@@ -99,4 +102,5 @@ jobs:
           path: |
             tooling/test-results/
             tooling/.lighthouseci/
+            tooling/.lighthouseci-content/
           retention-days: 7

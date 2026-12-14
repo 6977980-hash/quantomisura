@@ -1,0 +1,29 @@
+---
+title: Chi siamo
+slug: chi-siamo
+description: Chi c'è dietro QuantoMisura, perché è nato il sito, come si mantiene e come controlliamo le misure che pubblichiamo.
+template: templates/page-legal.php
+menu_order: 1
+status: publish
+review: pending
+---
+**QuantoMisura** è un sito indipendente sulle misure della casa: letti, materassi, piatti doccia, porte, tavoli. È nato nel 2026 con un'idea semplice: quando stai per comprare un mobile, ti serve una risposta chiara (quanto misura?) e un modo veloce per capire se entra nel tuo spazio (ci sta?).
+
+## Cosa trovi sul sito
+
+- **Una risposta subito**: le misure standard nella prima frase di ogni pagina.
+- **Una tabella e un disegno in scala** per confrontare le misure.
+- **Lo strumento «Ci sta?»**: inserisci le misure della tua stanza o della tua nicchia e vedi quali misure standard entrano.
+- **Le fonti**: ogni misura ha una fonte, indicata in fondo alla pagina, e la data dell'ultimo controllo.
+
+## Come si mantiene il sito
+
+Il sito è gratuito e si mantiene con la pubblicità. Gli spazi pubblicitari sono sempre segnalati con la scritta «Pubblicità» e sono separati dallo strumento. Non vendiamo mobili e nessun produttore o negozio paga per comparire nelle nostre pagine.
+
+## Come lavoriamo
+
+Raccogliamo le misure da fonti pubbliche (norme, guide di settore, schede tecniche), le confrontiamo e le scriviamo in modo semplice. Come lo facciamo è spiegato nella pagina [Metodologia e fonti](/metodologia-e-fonti/).
+
+## Scrivici
+
+Hai trovato un errore o una misura da aggiornare? Scrivici: trovi l'indirizzo nella pagina [Contatti](/contatti/). Correggiamo gli errori e aggiorniamo la data dell'ultimo controllo.
