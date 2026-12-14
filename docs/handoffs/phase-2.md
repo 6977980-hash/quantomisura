@@ -80,6 +80,8 @@ tuo spazio prima di comprare."
 - Add Playwright tests that fill the tool on mobile + desktop with fixture inputs.
 - Universal tool on home: item picker (`data-qm-item=""`).
 
+## Decided by Ali
+- Repo stays **public** (Ali, 2026-12-15: "repo private ni krni"). Do not ask again.
+
 ## Open items for Ali
-- Repo is **public** — Claude recommends making it private. Not answered yet.
 - Branch protection on `main` (require both CI checks, approvals off): not confirmed yet.
