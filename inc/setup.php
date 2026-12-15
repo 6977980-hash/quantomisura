@@ -167,6 +167,12 @@ function qm_redirect_thin_archives() {
 		nocache_headers();
 		// Feeds already got an RSS content type in WP::send_headers(); the 404 page is HTML.
 		header( 'Content-Type: text/html; charset=' . get_option( 'blog_charset' ) );
+		if ( is_feed() ) {
+			// set_404() keeps the feed flag, so core would still print the (empty) feed: show the
+			// 404 template now instead.
+			include get_404_template();
+			exit;
+		}
 	}
 }
 add_action( 'template_redirect', 'qm_redirect_thin_archives' );
