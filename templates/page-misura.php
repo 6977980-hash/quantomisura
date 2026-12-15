@@ -38,9 +38,14 @@ get_template_part( 'parts/header' );
 			?>
 		</article>
 		<?php endwhile; ?>
+		<?php
+		$qm_sidebar_ad = qm_ad_slot( 'sidebar' );
+		if ( '' !== $qm_sidebar_ad ) :
+			?>
 		<div class="qm-aside">
-			<?php echo qm_ad_slot( 'sidebar' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in qm_ad_slot(). ?>
+			<?php echo $qm_sidebar_ad; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped in qm_ad_slot(). ?>
 		</div>
+		<?php endif; ?>
 	</div>
 </main>
 <?php

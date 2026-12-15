@@ -147,8 +147,10 @@ function qm_remove_comments_menu() {
 add_action( 'admin_menu', 'qm_remove_comments_menu' );
 
 /**
- * Author archives, date archives and attachment pages are thin: send them away.
- * Attachments go to their parent page (or home); author/date archives return 404.
+ * The site is pages only: archives, feeds, search results and attachment pages are thin or
+ * empty, so send them away. Attachments go to their parent page (or home). Author, date,
+ * category, tag and other taxonomy archives, the blog index, feeds (site, comments, per page)
+ * and internal search (?s=, no search box on the site) return 404.
  */
 function qm_redirect_thin_archives() {
 	if ( is_attachment() ) {
@@ -156,11 +158,15 @@ function qm_redirect_thin_archives() {
 		wp_safe_redirect( $parent ? get_permalink( $parent ) : home_url( '/' ), 301 );
 		exit;
 	}
-	if ( is_author() || is_date() ) {
+	$thin = is_author() || is_date() || is_category() || is_tag() || is_tax() || is_feed()
+		|| is_search() || is_post_type_archive() || ( is_home() && ! is_front_page() );
+	if ( $thin ) {
 		global $wp_query;
 		$wp_query->set_404();
 		status_header( 404 );
 		nocache_headers();
+		// Feeds already got an RSS content type in WP::send_headers(); the 404 page is HTML.
+		header( 'Content-Type: text/html; charset=' . get_option( 'blog_charset' ) );
 	}
 }
 add_action( 'template_redirect', 'qm_redirect_thin_archives' );
