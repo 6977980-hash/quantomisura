@@ -1,0 +1,90 @@
+<?php
+/**
+ * Launch helpers (Phase 6).
+ *
+ * - Purge the LiteSpeed page cache after a content sync and when "Discourage search engines"
+ *   changes, so cached HTML never keeps old text or the old noindex tag. The action is a no-op
+ *   when LiteSpeed Cache is not active.
+ * - A "QuantoMisura: launch status" dashboard widget for admins: search engine visibility, a stray
+ *   static robots.txt / ads.txt in the WordPress root, AdSense / GA4 ids, IndexNow, content sync.
+ *
+ * @package QuantoMisura
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Empty the whole LiteSpeed page cache (no-op without the plugin).
+ */
+function qm_purge_page_cache() {
+	do_action( 'litespeed_purge_all' );
+}
+add_action( 'qm_content_synced', 'qm_purge_page_cache', 5 );
+add_action( 'update_option_blog_public', 'qm_purge_page_cache', 5 );
+
+/**
+ * Lines of the launch status widget: label => [ok, text].
+ *
+ * @return array<string,array{0:bool,1:string}>
+ */
+function qm_launch_status() {
+	$config  = qm_ad_config();
+	$slots   = array_filter( $config['slots'] );
+	$public  = '1' === (string) get_option( 'blog_public' );
+	$robots  = file_exists( ABSPATH . 'robots.txt' );
+	$ads_txt = file_exists( ABSPATH . 'ads.txt' );
+	$last    = (array) get_option( 'qm_indexnow_last', array() );
+	$key     = (string) get_option( 'qm_indexnow_key', '' );
+	$pending = get_posts(
+		array(
+			'post_type'      => 'page',
+			'post_status'    => 'publish',
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'meta_key'       => '_qm_review', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- admin widget only.
+			'meta_value'     => 'pending', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- admin widget only.
+		)
+	);
+
+	return array(
+		'Search engines' => array( $public, $public ? 'Visible (indexing allowed).' : 'Blocked: Settings > Reading > "Discourage search engines" is ticked.' ),
+		'robots.txt'     => array( ! $robots, $robots ? 'A static robots.txt file is in public_html. Delete it: it hides the theme robots.txt and the sitemap line.' : 'Served by the theme (with the sitemap line).' ),
+		'AdSense id'     => array( '' !== $config['client'], '' !== $config['client'] ? $config['client'] : 'Not set (inc/ads.php).' ),
+		'Ad units'       => array( $config['ads'] && count( $slots ) === count( $config['slots'] ), sprintf( '%d of %d slot ids set, real units %s.', count( $slots ), count( $config['slots'] ), $config['ads'] ? 'ON' : 'OFF (until AdSense approval)' ) ),
+		'ads.txt'        => array( $ads_txt, $ads_txt ? 'Present in public_html.' : 'Missing: upload it after AdSense approval.' ),
+		'GA4'            => array( '' !== $config['ga4'], '' !== $config['ga4'] ? $config['ga4'] : 'Not set (inc/ads.php).' ),
+		'IndexNow'       => array(
+			isset( $last['result'] ) && in_array( (int) $last['result'], array( 200, 202 ), true ),
+			( '' !== $key ? 'Key file: ' . home_url( '/' . $key . '.txt' ) . '. ' : 'No key yet. ' )
+			. ( isset( $last['time'] ) ? sprintf( 'Last ping %s, %d URLs, result %s.', $last['time'], (int) ( $last['urls'] ?? 0 ), (string) $last['result'] ) : 'Not pinged yet (starts when search engines are allowed).' ),
+		),
+		'Content sync'   => array( get_option( QM_CONTENT_OPTION ) === qm_theme_version(), sprintf( 'Synced version %s (theme %s).', (string) get_option( QM_CONTENT_OPTION, '-' ), qm_theme_version() ) ),
+		'Italian review' => array( ! $pending, $pending ? sprintf( '%d published pages still have review: pending.', count( $pending ) ) : 'All pages proofread.' ),
+	);
+}
+
+/**
+ * Print the widget.
+ */
+function qm_launch_widget() {
+	echo '<table class="widefat striped"><tbody>';
+	foreach ( qm_launch_status() as $label => $line ) {
+		printf(
+			'<tr><th scope="row">%1$s %2$s</th><td>%3$s</td></tr>',
+			$line[0] ? '&#9989;' : '&#9888;&#65039;',
+			esc_html( $label ),
+			esc_html( $line[1] )
+		);
+	}
+	echo '</tbody></table>';
+}
+
+/**
+ * Register the widget for admins.
+ */
+function qm_launch_dashboard() {
+	if ( current_user_can( 'manage_options' ) ) {
+		wp_add_dashboard_widget( 'qm_launch_status', 'QuantoMisura: launch status', 'qm_launch_widget' );
+	}
+}
+add_action( 'wp_dashboard_setup', 'qm_launch_dashboard' );

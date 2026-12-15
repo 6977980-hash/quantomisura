@@ -26,6 +26,7 @@ const BLOCKED = [
   '/inc/template.php',
   '/inc/ads.php',
   '/inc/indexnow.php',
+  '/inc/launch.php',
   '/tooling/tests/e2e/mu-plugins/qm-test-ads.php',
   '/parts/header.php',
   '/templates/page-misura.php',
@@ -77,4 +78,12 @@ test('IndexNow key file is served at the site root, other .txt names are not', a
   expect(await ok.text()).toBe(key);
   const wrong = await request.get('/ffffffffffffffffffffffffffffffff.txt');
   expect(wrong.status()).toBe(404);
+});
+
+test('feeds, archives and internal search are 404 (pages-only site)', async ({ request }) => {
+  for (const path of ['/feed/', '/comments/feed/', '/misura-esempio-letto/feed/', '/category/uncategorized/', '/?s=letto', '/author/admin/', '/2026/']) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(404);
+    expect(response.headers()['content-type'], path).toContain('text/html');
+  }
 });

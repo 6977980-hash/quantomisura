@@ -13,7 +13,7 @@
  *   and for Google (vendor 755), or when GDPR does not apply to the visitor.
  * - The footer gets a "Preferenze privacy" button that re-opens the consent message.
  * - Real ad units (<ins class="adsbygoogle">) appear only when QM_ADS_ENABLED is true and the
- *   slot has an id. Until then the reserved, labelled boxes stay (QM_AD_PLACEHOLDERS).
+ *   slot has an id. Until then nothing is shown (QM_AD_PLACEHOLDERS true shows empty boxes).
  *
  * Every slot keeps a fixed min-height (main.css) so a late ad never shifts the layout,
  * carries the visible label "Pubblicità", and is never placed next to the tool's inputs.
@@ -30,9 +30,9 @@ if ( ! defined( 'QM_ADS_ENABLED' ) ) {
 }
 
 if ( ! defined( 'QM_AD_PLACEHOLDERS' ) ) {
-	// Show the empty reserved boxes while ads are off, so the layout can be checked.
-	// Decide at launch QA (Phase 6) whether they stay visible before AdSense approval.
-	define( 'QM_AD_PLACEHOLDERS', true );
+	// Empty reserved boxes while ads are off. Off since launch (Phase 6): no grey "Pubblicità"
+	// boxes for visitors or the AdSense review. Live units still reserve their space (min-height).
+	define( 'QM_AD_PLACEHOLDERS', false );
 }
 
 /**

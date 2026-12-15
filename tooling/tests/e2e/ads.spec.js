@@ -77,6 +77,16 @@ test.describe('ads off (no publisher id)', () => {
     await expect(page.locator('[data-qm-privacy]')).toHaveCount(0);
     await expect(page.locator('.qm-ad__label').first()).toHaveText('Pubblicità');
   });
+
+  test('launch default: no empty ad boxes and no empty sidebar', async ({ page }) => {
+    await page.context().addCookies([{ name: 'qm_test_placeholders', value: '0', url: test.info().project.use.baseURL || 'http://localhost:8888' }]);
+    for (const url of ['/', MISURA]) {
+      await page.goto(url);
+      await expect(page.locator('.qm-ad')).toHaveCount(0);
+      await expect(page.locator('.qm-aside')).toHaveCount(0);
+      await expect(page.locator('h1')).toHaveCount(1);
+    }
+  });
 });
 
 test.describe('ads on (test ids)', () => {
