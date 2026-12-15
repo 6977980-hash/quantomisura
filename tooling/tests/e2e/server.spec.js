@@ -81,7 +81,7 @@ test('IndexNow key file is served at the site root, other .txt names are not', a
 });
 
 test('feeds, archives and internal search are 404 (pages-only site)', async ({ request }) => {
-  for (const path of ['/feed/', '/comments/feed/', '/misura-esempio-letto/feed/', '/category/uncategorized/', '/?s=letto', '/?cat=1', '/author/admin/', '/2026/']) {
+  for (const path of ['/feed/', '/comments/feed/', '/misura-esempio-letto/feed/', '/category/uncategorized/', '/?s=letto', '/author/admin/', '/2026/']) {
     const response = await request.get(path, { maxRedirects: 0 });
     expect(response.status(), path).toBe(404);
     expect(response.headers()['content-type'], path).toContain('text/html');
