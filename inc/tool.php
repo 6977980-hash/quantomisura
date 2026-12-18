@@ -4,7 +4,7 @@
  * item data inlined as JSON (the .htaccess blocks /data), and the two ES modules
  * (assets/js/calc.js = pure maths, assets/js/tool.js = UI) loaded only where the tool is.
  *
- * Front matter "item" picks the tool: bed, mattress, shower, door, table. A suffix preselects a
+ * Front matter "item" picks the tool: bed, mattress, shower, door, table, wardrobe. A suffix preselects a
  * size: "bed-matrimoniale" = bed tool with the double bed selected. '' = universal tool (home).
  *
  * @package QuantoMisura
@@ -24,6 +24,7 @@ function qm_tool_types() {
 		'shower'   => 'Piatto doccia',
 		'door'     => 'Porta interna',
 		'table'    => 'Tavolo da pranzo',
+		'wardrobe' => 'Letto e armadio',
 	);
 }
 
@@ -198,6 +199,23 @@ function qm_tool_fields( $type, $variant ) {
 				. qm_tool_cm_field( 'qm-tab-w', 'Larghezza dello spazio (cm)' )
 				. qm_tool_cm_field( 'qm-tab-l', 'Lunghezza dello spazio (cm)' )
 				. '</div>';
+		case 'wardrobe':
+			return '<div class="qm-tool__row">'
+				. qm_tool_cm_field( 'qm-war-room', 'Profondità della stanza (cm)', 'Dalla parete della testata alla parete dell\'armadio.' )
+				. qm_tool_cm_field( 'qm-war-bed', 'Lunghezza totale del letto (cm)', 'Con la struttura: per un matrimoniale 160 × 190 circa 205 cm.' )
+				. '</div><div class="qm-tool__row">'
+				. qm_tool_cm_field( 'qm-war-depth', 'Profondità dell\'armadio (cm)', 'Se non la sai lascia vuoto: usiamo 60 cm.' )
+				. qm_tool_select(
+					'qm-war-doors',
+					'Tipo di ante',
+					array(
+						'battente'   => 'Ante a battente',
+						'scorrevole' => 'Ante scorrevoli',
+					),
+					'battente'
+				)
+				. '</div>'
+				. qm_tool_cm_field( 'qm-war-door', 'Larghezza di un\'anta (cm, solo battente)', 'Di solito 45–60 cm. Se lasci vuoto usiamo 50 cm.' );
 	}
 	return '';
 }

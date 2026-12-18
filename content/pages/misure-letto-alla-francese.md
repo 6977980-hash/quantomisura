@@ -5,7 +5,7 @@ description: Il letto alla francese misura 140 × 190 cm, a metà tra piazza e m
 template: templates/page-misura.php
 parent: camera-da-letto
 next: misure-letto-matrimoniale
-related: misure-letto-una-piazza-e-mezza, misure-letto-matrimoniale, misure-materassi
+related: misure-letto-una-piazza-e-mezza, misure-letto-matrimoniale, misure-materassi, distanza-letto-armadio
 checked: 2026-12-14
 item: bed-francese
 image: assets/img/charts/letto-alla-francese.webp

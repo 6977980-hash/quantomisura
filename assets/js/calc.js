@@ -354,3 +354,56 @@ export function checkTable(input, cfg) {
   const fits = clearance >= 0;
   return { supported: true, table: [tableLong, tableShort], fits, clearance, level: fits ? levelFor(clearance, cfg.clearance) : 'bad' };
 }
+
+/**
+ * @typedef {object} WardrobeConfig
+ * @property {{ cm: number }} depth Typical wardrobe depth (default when the user leaves it empty).
+ * @property {{ cm: number }} doorWidth Typical hinged door leaf width (default).
+ * @property {Threshold} passage Passage between bed and wardrobe (sliding doors).
+ * @property {{ ok: number }} hinged Comfortable space in front of hinged doors (open door + passage).
+ */
+
+/**
+ * @typedef {object} WardrobeResult
+ * @property {boolean} fits Bed and wardrobe both fit along the room depth.
+ * @property {number} passage Free space between the foot of the bed and the wardrobe (cm).
+ * @property {Level} level
+ * @property {number} need Passage needed to be comfortable with this type of door (cm).
+ * @property {number} missing Centimetres missing to the comfortable passage (0 = none).
+ * @property {boolean} doorsOpen Hinged doors open fully (always true for sliding doors).
+ * @property {number} maxDepth Deepest wardrobe that still leaves a comfortable passage (cm, can be ≤ 0).
+ * @property {Level} slidingLevel Level the same passage would have with sliding doors.
+ */
+
+/**
+ * Bed in front of a wardrobe: free passage between them, and whether hinged doors can open.
+ * Hinged doors need the passage to be at least as wide as one door leaf to open fully.
+ *
+ * @param {{ roomDepth: number, bedLength: number, wardrobeDepth: number, doors: 'battente' | 'scorrevole', doorWidth: number }} input cm
+ * @param {WardrobeConfig} cfg
+ * @returns {WardrobeResult}
+ */
+export function checkWardrobe(input, cfg) {
+  const passage = r1(input.roomDepth - input.bedLength - input.wardrobeDepth);
+  const fits = passage >= 0;
+  const hinged = input.doors === 'battente';
+  const need = hinged ? Math.max(cfg.hinged.ok, input.doorWidth) : cfg.passage.ok;
+  const doorsOpen = !hinged || passage >= input.doorWidth;
+  const slidingLevel = fits ? levelFor(passage, cfg.passage) : 'bad';
+  /** @type {Level} */
+  let level = 'bad';
+  if (!fits) level = 'bad';
+  else if (!hinged) level = slidingLevel;
+  else if (passage >= need) level = 'ok';
+  else if (doorsOpen && passage >= cfg.passage.warn) level = 'warn';
+  return {
+    fits,
+    passage,
+    level,
+    need,
+    missing: r1(Math.max(0, need - passage)),
+    doorsOpen,
+    maxDepth: r1(input.roomDepth - input.bedLength - need),
+    slidingLevel,
+  };
+}

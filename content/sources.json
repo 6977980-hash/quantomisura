@@ -123,6 +123,22 @@
       "checked": "2026-12-18",
       "status": "ok",
       "quote": "Deroghe asseverabili: locali abitabili con altezza inferiore a 2,70 metri fino a 2,40 metri, con requisito di adattabilità (D.M. 236/1989) e almeno una condizione del comma 5-ter. La deroga sui monolocali non riduce automaticamente i 14 m² della camera doppia; camera singola 9 m²: nessuna riduzione automatica."
+    },
+    "arredamento-armadio-misure": {
+      "title": "Misure armadio camera da letto",
+      "publisher": "arredamento.it",
+      "url": "https://www.arredamento.it/misure-armadio-camera-da-letto.asp",
+      "checked": "2026-12-18",
+      "status": "ok",
+      "quote": "Armadio a battente: la profondità standard equivale a 60 cm; anta singola fra i 45 e i 55 cm; per l'apertura delle ante e il passaggio si mettano in conto 80-100 cm. Scorrevoli: profondità come i battenti (60 cm, circa 40 cm alcuni modelli)."
+    },
+    "arredamento-guida-armadio": {
+      "title": "La guida completa all'armadio perfetto",
+      "publisher": "arredamento.it",
+      "url": "https://www.arredamento.it/la-guida-completa-allarmadio-perfetto",
+      "checked": "2026-12-18",
+      "status": "ok",
+      "quote": "Ante singole da 45, 50 e 60 cm, doppie da 90, 100 e 120 cm; le ante a battente richiedono almeno 70-80 cm di ingombro per un'apertura ottimale; le scorrevoli vanno aperte una alla volta."
     }
   }
 }

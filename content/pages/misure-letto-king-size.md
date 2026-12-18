@@ -5,7 +5,7 @@ description: Il letto king size in Italia misura di solito 180 × 200 cm, 20 cm 
 template: templates/page-misura.php
 parent: camera-da-letto
 next: misure-materassi
-related: misure-letto-matrimoniale, misure-letto-alla-francese, misure-materassi
+related: misure-letto-matrimoniale, misure-letto-alla-francese, misure-materassi, distanza-letto-armadio
 checked: 2026-12-14
 item: bed-king-size
 image: assets/img/charts/letto-king-size.webp

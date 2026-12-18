@@ -16,6 +16,7 @@ import {
   fitShowerTrays,
   fitDoors,
   checkTable,
+  checkWardrobe,
 } from 'qm-calc';
 
 /** @typedef {import('./calc.js').Level} Level */
@@ -36,6 +37,10 @@ import {
  * @property {TableConfig['people']} [people]
  * @property {TableConfig['shapes']} [shapes]
  * @property {TableConfig['clearance']} [clearance]
+ * @property {import('./calc.js').WardrobeConfig['depth']} [depth]
+ * @property {import('./calc.js').WardrobeConfig['doorWidth']} [doorWidth]
+ * @property {import('./calc.js').WardrobeConfig['passage']} [passage]
+ * @property {import('./calc.js').WardrobeConfig['hinged']} [hinged]
  */
 
 const NOTE = 'Misure indicative: controlla sempre le misure reali del prodotto e del tuo spazio prima di comprare.';
@@ -241,6 +246,7 @@ class Tool {
     else if (type === 'shower') node = this.shower(data);
     else if (type === 'door') node = this.door(data);
     else if (type === 'table') node = this.table(data);
+    else if (type === 'wardrobe') node = this.wardrobe(data);
     if (!node) {
       node = el('p', 'qm-tool__hint qm-tool__hint--err', 'Controlla i valori segnati in rosso.');
       const first = this.root.querySelector('[aria-invalid="true"]');
@@ -369,6 +375,46 @@ class Tool {
     else head = `Il tavolo ${size} entra, ma non resta spazio per sedersi comodi.`;
     const rows = res.fits ? [{ text: `Spazio minimo intorno al tavolo: ${cm(res.clearance)} (${LEVEL_TEXT[res.level]})`, level: res.level }] : [];
     return resultBox(res.level, head, rows, [`Consigliati circa ${cm(cfg.clearance.ok)} tra il bordo del tavolo e il muro.`]);
+  }
+
+  /** @param {ItemData} data */
+  wardrobe(data) {
+    const room = this.num('qm-war-room');
+    const bedLength = this.num('qm-war-bed', { max: 400 });
+    const depth = this.num('qm-war-depth', { optional: true, max: 200 });
+    const doors = this.val('qm-war-doors') === 'scorrevole' ? 'scorrevole' : 'battente';
+    const door = this.num('qm-war-door', { optional: true, max: 200 });
+    if (!room || !bedLength || depth === null || door === null || !data.depth || !data.doorWidth || !data.passage || !data.hinged) return null;
+    const cfg = { depth: data.depth, doorWidth: data.doorWidth, passage: data.passage, hinged: data.hinged };
+    const wardrobeDepth = depth ?? cfg.depth.cm;
+    const doorWidth = door ?? cfg.doorWidth.cm;
+    const res = checkWardrobe({ roomDepth: room, bedLength, wardrobeDepth, doors, doorWidth }, cfg);
+    const hinged = doors === 'battente';
+
+    let head = '';
+    if (!res.fits) head = `Non ci sta: letto e armadio insieme occupano ${cm(bedLength + wardrobeDepth)}, la stanza ne misura ${cm(room)}.`;
+    else if (res.level === 'ok') head = `Ci sta: tra letto e armadio restano ${cm(res.passage)}, un passaggio comodo.`;
+    else if (hinged && !res.doorsOpen) head = `Le ante da ${cm(doorWidth)} urtano il letto: tra letto e armadio restano solo ${cm(res.passage)}.`;
+    else if (res.level === 'warn') head = hinged ? `Le ante si aprono, ma restano solo ${cm(res.passage)}: il passaggio è stretto.` : `Ci sta, ma il passaggio di ${cm(res.passage)} è stretto.`;
+    else head = `Restano solo ${cm(res.passage)}: il passaggio è troppo stretto.`;
+
+    /** @type {{ text: string, level?: Level }[]} */
+    const rows = res.fits
+      ? [{ text: `Passaggio tra letto e armadio: ${cm(res.passage)} (${LEVEL_TEXT[res.level]})`, level: res.level }]
+      : [];
+    if (res.fits) rows.push({ text: `Per stare comodi con ${hinged ? 'ante a battente' : 'ante scorrevoli'}: almeno ${cm(res.need)}` });
+    if (res.fits && res.missing > 0) rows.push({ text: `Ti mancano ${cm(res.missing)} per un passaggio comodo.` });
+
+    const notes = [];
+    if (depth === undefined) notes.push(`Profondità dell'armadio non inserita: usiamo ${cm(cfg.depth.cm)}, la misura standard.`);
+    if (hinged && door === undefined) notes.push(`Larghezza dell'anta non inserita: usiamo ${cm(cfg.doorWidth.cm)}.`);
+    if (res.level !== 'ok' && res.maxDepth > 0) notes.push(`Con questo letto, per un passaggio comodo l'armadio può essere profondo al massimo ${cm(res.maxDepth)}.`);
+    if (res.level !== 'ok' && res.maxDepth <= 0) notes.push(`Con questo letto non c'è posto per un armadio di fronte con passaggio comodo: valuta un'altra parete.`);
+    if (hinged && res.level !== 'ok' && res.slidingLevel !== 'bad') {
+      notes.push(`Con ante scorrevoli bastano circa ${cm(cfg.passage.ok)}: con questo passaggio il risultato sarebbe «${LEVEL_TEXT[res.slidingLevel]}».`);
+    }
+    if (!hinged) notes.push('Le ante scorrevoli si aprono una alla volta e alcuni modelli sono più profondi di 60 cm: controlla la scheda del prodotto.');
+    return resultBox(res.level, head, rows, notes);
   }
 }
 

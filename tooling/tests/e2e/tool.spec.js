@@ -145,6 +145,20 @@ test.describe('universal tool on the home page', () => {
     await page.selectOption('#qm-tab-n', '8');
     await page.click('#ci-sta button[type="submit"]');
     await expect(result(page)).toHaveAttribute('data-qm-level', 'warn');
+
+    await picker.selectOption('wardrobe');
+    await page.fill('#qm-war-room', '320');
+    await page.fill('#qm-war-bed', '205');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toHaveAttribute('data-qm-level', 'warn');
+    await expect(result(page)).toContainText('restano solo 55 cm');
+    await expect(result(page)).toContainText('Ti mancano 25 cm');
+    await expect(result(page)).toContainText('usiamo 60 cm');
+    await page.selectOption('#qm-war-doors', 'scorrevole');
+    await page.fill('#qm-war-room', '340');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toHaveAttribute('data-qm-level', 'ok');
+    await expect(result(page)).toContainText('restano 75 cm');
     expect(problems).toEqual([]);
   });
 

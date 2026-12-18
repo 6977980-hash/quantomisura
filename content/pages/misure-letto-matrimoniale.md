@@ -5,7 +5,7 @@ description: Il letto matrimoniale standard in Italia misura 160 × 190 cm (anch
 template: templates/page-misura.php
 parent: camera-da-letto
 next: misure-materassi
-related: misure-letto-king-size, misure-letto-alla-francese, misure-letto-una-piazza-e-mezza, misure-materassi
+related: misure-letto-king-size, misure-letto-alla-francese, misure-letto-una-piazza-e-mezza, misure-materassi, distanza-letto-armadio
 checked: 2026-12-14
 item: bed-matrimoniale
 image: assets/img/charts/letto-matrimoniale.webp
@@ -29,7 +29,7 @@ Il letto matrimoniale standard in Italia misura **160 × 190 cm**: sono le misur
 
 ## Quanto spazio serve intorno al letto matrimoniale?
 
-Conviene lasciare **almeno 60 cm liberi** sui lati del letto per salire, scendere e rifare il letto senza fatica. In una camera piccola si può scendere a circa 50 cm, ma il passaggio diventa stretto. Se di fronte al letto c'è un armadio, un passaggio di **70 cm** tra letto e armadio è considerato ideale.
+Conviene lasciare **almeno 60 cm liberi** sui lati del letto per salire, scendere e rifare il letto senza fatica. In una camera piccola si può scendere a circa 50 cm, ma il passaggio diventa stretto. Se di fronte al letto c'è un armadio, un passaggio di **70 cm** [tra letto e armadio](/distanza-letto-armadio/) è considerato ideale.
 
 Un armadio con ante a battente è profondo circa **60 cm** e le ante hanno bisogno di spazio per aprirsi: in una stanza piccola le ante scorrevoli fanno risparmiare spazio.
 
@@ -81,7 +81,7 @@ No: il materasso sporgerebbe di 10 cm. Materasso e rete devono avere la stessa m
 
 ### Quanto spazio lasciare tra letto e armadio?
 
-Circa 70 cm è la misura considerata ideale per passare e aprire cassetti e ante con comodità.
+Circa 70 cm è la misura considerata ideale per passare e aprire cassetti e ante con comodità. Con lo strumento nella pagina sulla [distanza tra letto e armadio](/distanza-letto-armadio/) puoi calcolarla per la tua camera.
 
 ## Fonti
 

@@ -6,7 +6,7 @@ description: Il letto a una piazza e mezza misura 120 × 190 cm. Differenze con 
 template: templates/page-misura.php
 parent: camera-da-letto
 next: misure-materassi
-related: misure-letto-singolo, misure-letto-alla-francese, misure-letto-matrimoniale, misure-materassi
+related: misure-letto-singolo, misure-letto-alla-francese, misure-letto-matrimoniale, misure-materassi, distanza-letto-armadio
 checked: 2026-12-14
 item: bed-una-piazza-e-mezza
 image: assets/img/charts/letto-una-piazza-e-mezza.webp

@@ -1,7 +1,7 @@
 // Size-chart images (WebP, 1200×675) for the misura pages: assets/img/charts/<name>.webp.
 // Each chart is an SVG drawn to scale from data/items/*.json (sourced sizes), rendered in
 // Chromium and encoded to WebP by the browser (no image tools needed).
-// Run after changing sizes: cd tooling && node scripts/charts.js   (commit the WebP files)
+// Run after changing sizes: cd tooling && node scripts/charts.js [name ...]   (commit the WebP files)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
@@ -109,6 +109,42 @@ function heights(items) {
   return out;
 }
 
+/**
+ * Plan view of a bed in front of a wardrobe along the room depth, to scale, with the passage.
+ * Sizes: bed 160 × 190 + default frame (bed.json), wardrobe depth and passage (wardrobe.json).
+ */
+function bedWardrobe() {
+  const b = item('bed');
+  const wd = item('wardrobe');
+  const m = b.sizes.find((/** @type {{id:string}} */ x) => x.id === 'matrimoniale');
+  const bedW = m.width + b.frame.extraWidth;
+  const bedL = m.length + b.frame.extraLength;
+  const pass = wd.passage.ok;
+  const depth = wd.depth.cm;
+  const room = bedL + pass + depth;
+  const top = 175;
+  const wall = bedW + 70; // drawn part of the room width (cm)
+  const scale = Math.min((W - 140) / room, (H - 100 - (top + 40)) / wall);
+  const left = (W - room * scale) / 2;
+  const roomH = wall * scale;
+  const y0 = top + 40;
+  const bedY = y0 + (roomH - bedW * scale) / 2;
+  const x1 = left + bedL * scale;
+  const x2 = x1 + pass * scale;
+  const x3 = x2 + depth * scale;
+  const dim = (/** @type {number} */ a, /** @type {number} */ c, /** @type {string} */ t, /** @type {string} */ col) =>
+    `<line x1="${a + 4}" x2="${c - 4}" y1="${top + 8}" y2="${top + 8}" stroke="${col}" stroke-width="3"/><line x1="${a}" x2="${a}" y1="${top - 6}" y2="${top + 22}" stroke="${col}" stroke-width="3"/><line x1="${c}" x2="${c}" y1="${top - 6}" y2="${top + 22}" stroke="${col}" stroke-width="3"/><text x="${(a + c) / 2}" y="${top - 8}" text-anchor="middle" font-size="21" font-weight="700" fill="${col}">${esc(t)}</text>`;
+  return `<rect x="${left}" y="${y0}" width="${x3 - left}" height="${roomH}" fill="none" stroke="${C.ink}" stroke-width="4"/>
+<rect x="${left}" y="${bedY}" width="${bedL * scale}" height="${bedW * scale}" rx="8" fill="${C.soft}" stroke="${C.line}" stroke-width="3"/>
+<rect x="${left}" y="${bedY}" width="${14}" height="${bedW * scale}" fill="${C.line}"/>
+<text x="${left + (bedL * scale) / 2}" y="${bedY + (bedW * scale) / 2 + 8}" text-anchor="middle" font-size="22" font-weight="700" fill="${C.brand}">letto ${it(bedW)} × ${it(bedL)}</text>
+<rect x="${x1}" y="${y0 + 2}" width="${x2 - x1}" height="${roomH - 4}" fill="${C.hi}"/>
+<text x="${(x1 + x2) / 2}" y="${y0 + roomH / 2 + 8}" text-anchor="middle" font-size="20" font-weight="700" fill="${C.ink}" transform="rotate(-90 ${(x1 + x2) / 2} ${y0 + roomH / 2})">passaggio</text>
+<rect x="${x2}" y="${y0}" width="${x3 - x2}" height="${roomH}" fill="${C.soft}" stroke="${C.brand}" stroke-width="3"/>
+<text x="${(x2 + x3) / 2}" y="${y0 + roomH / 2 + 8}" text-anchor="middle" font-size="20" font-weight="700" fill="${C.brand}" transform="rotate(-90 ${(x2 + x3) / 2} ${y0 + roomH / 2})">armadio</text>
+${dim(left, x1, `${it(bedL)} cm`, C.muted)}${dim(x1, x2, `${it(pass)} cm`, C.ink)}${dim(x2, x3, `${it(depth)} cm`, C.brand)}`;
+}
+
 const bed = item('bed');
 const bedSizes = bed.sizes.filter((/** @type {{id:string}} */ s) => !['matrimoniale-200', 'matrimoniale-largo'].includes(s.id));
 /** @param {string} id */
@@ -157,6 +193,11 @@ const charts = {
     'Larghezza dell\'anta 60, 70, 80 o 90 cm, altezza 210 cm (vista frontale)',
     rectsRow(door.sizes.map((/** @type {any} */ d) => ({ w: d.width, h: d.height, name: `porta ${d.width}`, hi: d.width === 80 })), { person: true }),
   ),
+  'distanza-letto-armadio': frame(
+    'Distanza tra letto e armadio: circa 70 cm',
+    'Matrimoniale con struttura, passaggio comodo e armadio profondo 60 cm, visti dall\'alto',
+    bedWardrobe(),
+  ),
   // Heights: sources arredamento-tavolo (tavolo 75–80, seduta 45), dlgs81-scrivania (70–80),
   // planner5d-piano-cucina (piano cucina 85–95, bar americano 110).
   'altezza-tavolo': frame(
@@ -175,7 +216,10 @@ const charts = {
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch(process.env.QM_CHROMIUM ? { executablePath: process.env.QM_CHROMIUM } : {});
 const page = await browser.newPage();
+// Optional names on the command line render only those charts (keeps the other files untouched).
+const only = process.argv.slice(2);
 for (const [name, svg] of Object.entries(charts)) {
+  if (only.length && !only.includes(name)) continue;
   const dataUrl = await page.evaluate(async ({ svg, w, h }) => {
     const img = new Image();
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
