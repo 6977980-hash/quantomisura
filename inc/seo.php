@@ -17,7 +17,7 @@ const QM_DESCRIPTION_MAX = 155;
 /**
  * Site identity from content/site.json (cached). Missing keys get safe defaults.
  *
- * @return array{name:string,logo:string,same_as:array<int,string>,author:array{name:string,job_title:string,page:string,same_as:array<int,string>},verification:array{google:string,bing:string}}
+ * @return array{name:string,logo:string,same_as:array<int,string>,author:array{name:string,job_title:string,page:string,same_as:array<int,string>},verification:array{google:string,google_file:string,bing:string}}
  */
 function qm_site() {
 	static $site = null;
@@ -43,8 +43,9 @@ function qm_site() {
 			'same_as'   => $urls( $author['same_as'] ?? array() ),
 		),
 		'verification' => array(
-			'google' => $token( $verify['google'] ?? '' ),
-			'bing'   => $token( $verify['bing'] ?? '' ),
+			'google'      => $token( $verify['google'] ?? '' ),
+			'google_file' => $token( $verify['google_file'] ?? '' ),
+			'bing'        => $token( $verify['bing'] ?? '' ),
 		),
 	);
 	return $site;
@@ -348,3 +349,22 @@ function qm_robots_txt( $output, $is_public ) {
 	return implode( "\n", $lines ) . "\n";
 }
 add_filter( 'robots_txt', 'qm_robots_txt', 20, 2 );
+
+/**
+ * Search Console HTML-file verification: serve /<google_file>.html from content/site.json at the
+ * site root (the theme folder is closed by .htaccess, and a manual upload to public_html is easy
+ * to lose). The body is exactly what Google's file contains.
+ *
+ * @param WP $wp Current request.
+ */
+function qm_google_verification_file( $wp ) {
+	$name = qm_site()['verification']['google_file'];
+	if ( '' === $name || $wp->request !== $name . '.html' ) {
+		return;
+	}
+	status_header( 200 );
+	header( 'Content-Type: text/html; charset=utf-8' );
+	echo 'google-site-verification: ' . esc_html( $name ) . '.html';
+	exit;
+}
+add_action( 'parse_request', 'qm_google_verification_file', 1 );

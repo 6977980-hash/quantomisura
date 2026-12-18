@@ -1,5 +1,6 @@
 // @ts-check
 import { test, expect } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
 const THEME = '/wp-content/themes/quantomisura';
 
@@ -86,4 +87,15 @@ test('feeds, archives and internal search are 404 (pages-only site)', async ({ r
     expect(response.status(), path).toBe(404);
     expect(response.headers()['content-type'], path).toContain('text/html');
   }
+});
+
+test('Search Console verification file is served at the site root, other google*.html names are not', async ({ request }) => {
+  const site = JSON.parse(readFileSync(new URL('../../../content/site.json', import.meta.url), 'utf8'));
+  const name = site.verification?.google_file;
+  test.skip(!name, 'no verification file configured');
+  const ok = await request.get(`/${name}.html`);
+  expect(ok.status()).toBe(200);
+  expect(await ok.text()).toBe(`google-site-verification: ${name}.html`);
+  const wrong = await request.get('/google0000000000000000.html');
+  expect(wrong.status()).toBe(404);
 });

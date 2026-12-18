@@ -11,6 +11,8 @@ end. The steps below are **Ali's**. Do them in this order. The wp-admin Dashboar
 The live robots.txt is the WordPress one; the Sitemap line appears only after step 6.
 2 ✅ `info@` kept. 3 ✅ titolare = Ali Ahmad (Pakistan), also the named author with LinkedIn.
 4 ✅ the 3 values stay as tool defaults (`status: default` in `content/sources.json`).
+Step 9 (GSC): ✅ property submitted and verified by Ali; the theme now serves the verification file
+`/google16c1481446bbde65.html`, so a deploy can't remove it. Adding the DNS TXT method too is safer.
 5 Ali's decision: the site makes **no public claim** about proofreading (neither done nor pending).
 When a proofreader really checks the pages, name them with their credentials on the site.
 

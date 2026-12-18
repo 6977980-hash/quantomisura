@@ -72,7 +72,7 @@ test('content/site.json: no invented author (name empty or a real person with a 
 });
 
 test('content/site.json: verification tokens are plain ids (or empty)', () => {
-  for (const key of ['google', 'bing']) {
+  for (const key of ['google', 'google_file', 'bing']) {
     const value = site.verification?.[key] ?? '';
     assert.match(value, /^[A-Za-z0-9_-]*$/, `verification.${key}: paste only the content="…" value`);
   }
