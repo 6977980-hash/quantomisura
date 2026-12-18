@@ -44,7 +44,7 @@ Conviene lasciare **almeno 60 cm** liberi sul lato da cui si sale; in una stanza
 
 ## Quanto deve essere grande la camera?
 
-Per legge (D.M. 5 luglio 1975) una camera da letto per una persona deve avere **almeno 9 m²**, per due persone almeno 14 m². Un letto a una piazza e mezza si adatta bene a una camera singola da 9–10 m², anche con armadio e scrivania, se la porta non è sul lato lungo del letto.
+In linea generale, salvo deroghe e regole locali, per legge (D.M. 5 luglio 1975) una camera da letto per una persona deve avere **almeno 9 m²**, per due persone almeno 14 m². Un letto a una piazza e mezza si adatta bene a una camera singola da 9–10 m², anche con armadio e scrivania, se la porta non è sul lato lungo del letto.
 
 ## Domande frequenti
 

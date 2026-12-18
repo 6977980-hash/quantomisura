@@ -9,6 +9,7 @@ import {
   formatCm,
   checkBed,
   largestComfortableBed,
+  frameSmallerThanMattress,
   bedroomArea,
   matchMattress,
   fitShowerTrays,
@@ -168,6 +169,19 @@ class Tool {
     return value;
   }
 
+  /**
+   * Mark a field invalid with a message (for checks across fields).
+   *
+   * @param {string} id
+   * @param {string} message
+   */
+  flag(id, message) {
+    const input = this.root.querySelector(`#${id}`);
+    const err = this.root.querySelector(`#${id}-err`);
+    input?.setAttribute('aria-invalid', 'true');
+    if (err) err.textContent = message;
+  }
+
   /** @param {string} id */
   val(id) {
     const field = /** @type {HTMLSelectElement | null} */ (this.root.querySelector(`#${id}`));
@@ -204,7 +218,18 @@ class Tool {
     if (!w || !d || rw === null || rl === null || !bed || !data.frame || !data.thresholds || !data.legal) return null;
     const cfg = { frame: data.frame, thresholds: data.thresholds, legal: data.legal };
     const placement = /** @type {import('./calc.js').BedPlacement} */ (this.val('qm-bed-pos'));
+    if ((rw && !rl) || (!rw && rl)) {
+      this.flag(rw ? 'qm-bed-rl' : 'qm-bed-rw', 'Inserisci sia la larghezza sia la lunghezza totale del letto, oppure lascia vuoti entrambi i campi.');
+      return null;
+    }
     const real = rw && rl ? { width: rw, length: rl } : null;
+    if (real) {
+      const small = frameSmallerThanMattress(bed, real);
+      const msg = `Le misure esterne del letto non possono essere più piccole del materasso (${dims(bed.width, bed.length)}). Controlla le misure inserite.`;
+      if (small.width) this.flag('qm-bed-rw', msg);
+      if (small.length) this.flag('qm-bed-rl', msg);
+      if (small.width || small.length) return null;
+    }
     const res = checkBed({ roomWidth: w, roomDepth: d, placement, bed, real }, cfg);
 
     let head = '';
@@ -217,13 +242,14 @@ class Tool {
       ? res.clearances.map((c) => ({ text: `${SIDE_TEXT[c.side]}: ${cm(c.cm)} (${LEVEL_TEXT[c.level]})`, level: c.level }))
       : [];
     const notes = [];
-    if (!real) notes.push(`Ingombro stimato del letto: ${dims(res.footprint.width, res.footprint.length)} (materasso + struttura). Se conosci quello reale, inseriscilo.`);
+    if (!real) notes.push(`Ingombro stimato del letto: ${dims(res.footprint.width, res.footprint.length)}, cioè il materasso più ${cm(cfg.frame.extraWidth)} in larghezza e ${cm(cfg.frame.extraLength)} in lunghezza per la struttura. È una stima: un letto imbottito o contenitore può essere molto più grande. Se conosci l'ingombro reale, inseriscilo.`);
+    if (res.fits) notes.push(`Se davanti ai piedi del letto c'è un armadio, togli la sua profondità (di solito circa 60 cm) dallo spazio ai piedi: tra letto e armadio è ideale un passaggio di circa ${cm(cfg.thresholds.foot.ok)}.`);
     const best = largestComfortableBed({ roomWidth: w, roomDepth: d, placement }, sizes, cfg);
     notes.push(best ? `Il letto standard più grande che ci sta comodo: ${best.label} (${dims(best.width, best.length)}).` : 'Nessun letto standard ci sta con spazio comodo in questa posizione.');
     const area = bedroomArea(w, d, bed.width, cfg.legal);
     const m2 = area.area.toLocaleString('it-IT');
-    if (area.belowOne) notes.push(`La stanza misura circa ${m2} m²: per legge una camera da letto deve avere almeno ${cfg.legal.minAreaOne} m² (D.M. 5 luglio 1975).`);
-    else if (area.belowTwo) notes.push(`La stanza misura circa ${m2} m²: per due persone la legge chiede almeno ${cfg.legal.minAreaTwo} m² (D.M. 5 luglio 1975).`);
+    if (area.belowOne) notes.push(`Nota sulla superficie: la stanza misura circa ${m2} m². In linea generale una camera da letto deve avere almeno ${cfg.legal.minAreaOne} m² (D.M. 5 luglio 1975), salvo deroghe e regole locali.`);
+    else if (area.belowTwo) notes.push(`Nota sulla superficie: la stanza misura circa ${m2} m². Se in camera dormono due persone, la regola generale chiede almeno ${cfg.legal.minAreaTwo} m² (D.M. 5 luglio 1975); per una persona bastano ${cfg.legal.minAreaOne} m².`);
     return resultBox(res.level, head, rows, notes);
   }
 

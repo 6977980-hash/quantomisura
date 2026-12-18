@@ -60,3 +60,18 @@ Ali's rules: one phase = one thread; each thread ends by writing the next handof
   EU visit, Lighthouse mobile ≥ 95, 0 console errors).
 - After AdSense approval: slot ids, `QM_ADS_ENABLED` true, CLS < 0.05 with real ads.
 - Then more pages from the page map (frigorifero, lavatrice, …).
+
+## Update 2026-12-18: ChatGPT audit cross-check (theme 0.9.0)
+- Bed tool: refuses a real outside size smaller than the mattress (and only one of the two
+  real-size fields filled); estimate note now shows the +10/+15 cm allowance; new note about a
+  wardrobe in front of the bed (subtract ~60 cm depth, ~70 cm passage ideal); legal area note
+  reworded as a separate "Nota sulla superficie" (two-person rule only if two people sleep there).
+- 180 × 190 "Matrimoniale largo" added to the bed presets (not to the charts).
+- altezza-tavolo: leg-space maths made explicit (table − top thickness − seat; 75−4−45 = 26 cm).
+- Legal minimums: "in linea generale, salvo deroghe e regole locali" on bed pages; matrimoniale
+  page explains the 2,55 m mountain exception and the 2024 "Salva casa" 2,40 m derogation
+  (source `salva-casa-2024`).
+- Thin hubs (bagno, porte-e-finestre, soggiorno) got a quick table + checks from their child
+  pages; removed "finestre arriveranno presto".
+- Feature ideas rated in the thread (wardrobe-distance calculator, bed comparison, chair-height
+  check, door/sofa checker, 2D preview): none built, waiting for Ali.
