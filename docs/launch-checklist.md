@@ -58,6 +58,8 @@ When a proofreader really checks the pages, name them with their credentials on 
 
 ## C. AdSense, consent and GA4 (send the ids to Claude)
 
+**On hold (Ali, 2026-12-18): do not connect AdSense yet.** Steps 12–18 wait until Ali says go.
+
 12. **AdSense**: Sites > add `quantomisura.com`. Send Claude the publisher id `ca-pub-…`.
     Claude puts it in the theme: this adds the verification meta tag and the AdSense tag, which
     also brings Google's consent banner. Then click "Request review" in AdSense.
