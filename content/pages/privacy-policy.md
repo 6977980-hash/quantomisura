@@ -11,7 +11,9 @@ Questa informativa spiega quali dati personali tratta il sito **quantomisura.com
 
 ## Titolare del trattamento
 
-Il titolare del trattamento è il gestore del sito quantomisura.com, che puoi contattare all'indirizzo [info@quantomisura.com](mailto:info@quantomisura.com).
+Il titolare del trattamento è **Ali Ahmad** (Pakistan), gestore del sito quantomisura.com, che puoi contattare all'indirizzo [info@quantomisura.com](mailto:info@quantomisura.com).
+
+Il titolare ha sede fuori dall'Unione europea: le email che ci invii vengono lette e conservate dal Pakistan. Per chi visita il sito dall'Unione europea il trattamento segue comunque il GDPR (art. 3.2).
 
 ## Quali dati trattiamo
 

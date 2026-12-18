@@ -28,14 +28,17 @@ add_action( 'update_option_blog_public', 'qm_purge_page_cache', 5 );
  * @return array<string,array{0:bool,1:string}>
  */
 function qm_launch_status() {
-	$config  = qm_ad_config();
-	$slots   = array_filter( $config['slots'] );
-	$public  = '1' === (string) get_option( 'blog_public' );
-	$robots  = file_exists( ABSPATH . 'robots.txt' );
-	$ads_txt = file_exists( ABSPATH . 'ads.txt' );
-	$last    = (array) get_option( 'qm_indexnow_last', array() );
-	$key     = (string) get_option( 'qm_indexnow_key', '' );
-	$pending = get_posts(
+	$config   = qm_ad_config();
+	$slots    = array_filter( $config['slots'] );
+	$public   = '1' === (string) get_option( 'blog_public' );
+	$robots   = file_exists( ABSPATH . 'robots.txt' );
+	$ads_txt  = file_exists( ABSPATH . 'ads.txt' );
+	$last     = (array) get_option( 'qm_indexnow_last', array() );
+	$key      = (string) get_option( 'qm_indexnow_key', '' );
+	$verify   = qm_site()['verification'];
+	$gsc_file = '' !== $verify['google_file'];
+	$gsc_tag  = '' !== $verify['google'];
+	$pending  = get_posts(
 		array(
 			'post_type'      => 'page',
 			'post_status'    => 'publish',
@@ -48,6 +51,12 @@ function qm_launch_status() {
 
 	return array(
 		'Search engines' => array( $public, $public ? 'Visible (indexing allowed).' : 'Blocked: Settings > Reading > "Discourage search engines" is ticked.' ),
+		'Search Console' => array(
+			$gsc_file || $gsc_tag,
+			$gsc_file || $gsc_tag
+				? trim( ( $gsc_file ? 'Verification file: ' . home_url( '/' . $verify['google_file'] . '.html' ) . '. ' : '' ) . ( $gsc_tag ? 'Verification meta tag on the home page.' : '' ) )
+				: 'No verification in content/site.json (fine if the property is verified by DNS).',
+		),
 		'robots.txt'     => array( ! $robots, $robots ? 'A static robots.txt file is in public_html. Delete it: it hides the theme robots.txt and the sitemap line.' : 'Served by the theme (with the sitemap line).' ),
 		'AdSense id'     => array( '' !== $config['client'], '' !== $config['client'] ? $config['client'] : 'Not set (inc/ads.php).' ),
 		'Ad units'       => array( $config['ads'] && count( $slots ) === count( $config['slots'] ), sprintf( '%d of %d slot ids set, real units %s.', count( $slots ), count( $config['slots'] ), $config['ads'] ? 'ON' : 'OFF (until AdSense approval)' ) ),

@@ -70,3 +70,10 @@ test('content/site.json: no invented author (name empty or a real person with a 
   for (const url of [...(site.same_as ?? []), ...(site.author.same_as ?? [])]) assert.match(url, /^https:\/\//);
   assert.ok(existsSync(new URL(site.logo, root)), 'logo file missing');
 });
+
+test('content/site.json: verification tokens are plain ids (or empty)', () => {
+  for (const key of ['google', 'google_file', 'bing']) {
+    const value = site.verification?.[key] ?? '';
+    assert.match(value, /^[A-Za-z0-9_-]*$/, `verification.${key}: paste only the content="…" value`);
+  }
+});

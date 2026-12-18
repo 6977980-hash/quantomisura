@@ -1,12 +1,19 @@
 {
-  "_readme": "Site identity for SEO tags and JSON-LD (inc/seo.php, inc/schema.php). author.name stays empty until Ali gives the real person who writes/checks the pages (no fake authors). While it is empty, articles name the Organization as author. author.page = slug of the page about that person (e.g. chi-siamo). same_as = official profile URLs (only real ones).",
+  "_readme": "Site identity for SEO tags and JSON-LD (inc/seo.php, inc/schema.php). author = the real person behind the site (Ali Ahmad, owner; confirmed by Ali 2026-12-18). author.page = slug of the page about that person (chi-siamo, section #autore). same_as = real profile URLs only (author: LinkedIn). verification.google / verification.bing = content value of the Search Console / Bing HTML-tag method (home page only). verification.google_file = name (without .html) of the Search Console HTML-file method; the theme serves /<name>.html (Ali's GSC URL-prefix property, 2026-12-18).",
   "name": "QuantoMisura",
   "logo": "assets/img/logo.png",
   "same_as": [],
   "author": {
-    "name": "",
-    "job_title": "",
+    "name": "Ali Ahmad",
+    "job_title": "Fondatore di QuantoMisura",
     "page": "chi-siamo",
-    "same_as": []
+    "same_as": [
+      "https://www.linkedin.com/in/ali-ahmad-chaudhry-12777486/"
+    ]
+  },
+  "verification": {
+    "google": "",
+    "google_file": "google16c1481446bbde65",
+    "bing": ""
   }
 }

@@ -40,9 +40,10 @@ for (const file of files) {
 
 test('sources are complete', () => {
   for (const [id, s] of Object.entries(sources)) {
-    assert.ok(['ok', 'TODO-VERIFY'].includes(s.status), `${id}: status`);
+    assert.ok(['ok', 'default', 'TODO-VERIFY'].includes(s.status), `${id}: status`);
     assert.match(s.checked, /^\d{4}-\d{2}-\d{2}$/, `${id}: checked date`);
     assert.ok(s.title && s.quote, `${id}: title and quote`);
     if (s.status === 'ok') assert.match(s.url, /^https:\/\//, `${id}: url`);
+    if (s.status === 'default') assert.ok(s.decision, `${id}: decision`);
   }
 });

@@ -25,13 +25,13 @@ Le misure standard dicono come sono fatti la maggior parte dei prodotti, non un 
 
 ## Come funziona lo strumento «Ci sta?»
 
-Lo strumento confronta le misure che inserisci con le misure standard e con alcune regole di comfort, per esempio lo spazio libero da lasciare intorno al letto o dietro le sedie. Le regole e le loro fonti sono indicate nelle pagine di ogni misura. Quando una regola non ha ancora una fonte sufficiente, la segnaliamo come da verificare e non la presentiamo come una norma.
+Lo strumento confronta le misure che inserisci con le misure standard e con alcune regole di comfort, per esempio lo spazio libero da lasciare intorno al letto o dietro le sedie. Le regole e le loro fonti sono indicate nelle pagine di ogni misura. Quando una regola non ha una fonte precisa, la usiamo solo come valore di partenza del calcolo e non la presentiamo come una norma.
 
 Il calcolo avviene nel tuo browser: le misure che inserisci non vengono inviate né salvate.
 
 ## Come scriviamo i testi
 
-Le bozze dei testi sono preparate con l'aiuto di strumenti di scrittura, compresa l'intelligenza artificiale. Ogni numero viene confrontato con le fonti elencate e ogni testo viene riletto da un madrelingua italiano. Non usiamo recensioni, valutazioni o esperti inventati.
+Le bozze dei testi sono preparate con l'aiuto di strumenti di scrittura, compresa l'intelligenza artificiale. Ogni numero viene confrontato con le fonti elencate prima della pubblicazione. Non usiamo recensioni, valutazioni o esperti inventati.
 
 ## Correzioni
 

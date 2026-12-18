@@ -9,6 +9,10 @@ review: pending
 ---
 **QuantoMisura** è un sito indipendente sulle misure della casa: letti, materassi, piatti doccia, porte, tavoli. È nato nel 2026 con un'idea semplice: quando stai per comprare un mobile, ti serve una risposta chiara (quanto misura?) e un modo veloce per capire se entra nel tuo spazio (ci sta?).
 
+## Chi cura il sito
+
+QuantoMisura è stato fondato da **Ali Ahmad**, che lo gestisce dal Pakistan. Ali decide quali pagine pubblicare e da quali fonti partire, e corregge le pagine quando una misura cambia o quando qualcuno segnala un errore. Il suo profilo professionale è su [LinkedIn](https://www.linkedin.com/in/ali-ahmad-chaudhry-12777486/).
+
 ## Cosa trovi sul sito
 
 - **Una risposta subito**: le misure standard nella prima frase di ogni pagina.
