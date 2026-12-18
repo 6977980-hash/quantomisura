@@ -30,6 +30,9 @@ test.describe('bed tool on a misura page', () => {
     await expect(result(page)).toContainText('Lato sinistro: 60 cm (comodo)');
     await expect(result(page)).toContainText('Ai piedi del letto: 70 cm (comodo)');
     await expect(result(page)).toContainText('Matrimoniale (160 × 190 cm)');
+    const compare = result(page).locator('.qm-compare');
+    await expect(compare.locator('tbody tr')).toHaveCount(7);
+    await expect(compare.locator('.qm-compare__on')).toContainText(/Matrimoniale\s*160 × 190/);
     await expect(result(page)).toContainText('Misure indicative');
     expect(page.url()).not.toContain('?');
     expect(problems).toEqual([]);

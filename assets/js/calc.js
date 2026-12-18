@@ -182,6 +182,33 @@ export function largestComfortableBed(room, sizes, cfg) {
 }
 
 /**
+ * @typedef {object} BedComparison
+ * @property {BedSize} size
+ * @property {BedResult} result
+ * @property {number} side Smallest free space beside the bed (cm, can be negative).
+ * @property {number} foot Free space at the foot of the bed (cm, can be negative).
+ */
+
+/**
+ * Every standard bed checked in the same room with the estimated footprint, smallest first.
+ *
+ * @param {{ roomWidth: number, roomDepth: number, placement: BedPlacement }} room
+ * @param {BedSize[]} sizes
+ * @param {BedConfig} cfg
+ * @returns {BedComparison[]}
+ */
+export function compareBeds(room, sizes, cfg) {
+  return [...sizes]
+    .sort((a, b) => a.width * a.length - b.width * b.length)
+    .map((size) => {
+      const result = checkBed({ ...room, bed: size }, cfg);
+      const sides = result.clearances.filter((c) => c.side !== 'piedi').map((c) => c.cm);
+      const foot = result.clearances.find((c) => c.side === 'piedi')?.cm ?? 0;
+      return { size, result, side: Math.min(...sides), foot };
+    });
+}
+
+/**
  * Notes about the Italian minimum bedroom size (D.M. 5 luglio 1975, art. 2).
  *
  * @param {number} roomWidth cm
