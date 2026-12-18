@@ -9,6 +9,7 @@ import {
   formatCm,
   checkBed,
   largestComfortableBed,
+  compareBeds,
   frameSmallerThanMattress,
   bedroomArea,
   matchMattress,
@@ -74,9 +75,10 @@ function el(tag, className, text) {
  * @param {string} headline
  * @param {{ text: string, level?: Level }[]} rows
  * @param {string[]} [notes]
+ * @param {HTMLElement | null} [extra] Extra block shown after the rows (e.g. a table).
  * @returns {HTMLElement}
  */
-function resultBox(level, headline, rows, notes = []) {
+function resultBox(level, headline, rows, notes = [], extra = null) {
   const box = el('div', `qm-result qm-result--${level}`);
   box.setAttribute('data-qm-level', level);
   box.append(el('p', 'qm-result__head', headline));
@@ -88,8 +90,48 @@ function resultBox(level, headline, rows, notes = []) {
     }
     box.append(list);
   }
+  if (extra) box.append(extra);
   for (const note of [...notes, NOTE]) box.append(el('p', 'qm-result__note', note));
   return box;
+}
+
+/**
+ * Table with every standard bed in the same room (estimated footprint), chosen one marked.
+ *
+ * @param {import('./calc.js').BedComparison[]} list
+ * @param {string} chosen Id of the bed picked in the form.
+ * @returns {HTMLElement}
+ */
+function bedTable(list, chosen) {
+  const wrap = el('div', 'qm-table qm-compare');
+  const table = el('table');
+  table.append(el('caption', 'qm-compare__cap', 'Tutti i letti standard nella tua stanza (ingombro stimato)'));
+  const head = el('tr');
+  for (const h of ['Letto', 'Ai lati (cm)', 'Ai piedi (cm)', 'Esito']) {
+    const th = el('th', '', h);
+    th.setAttribute('scope', 'col');
+    head.append(th);
+  }
+  const thead = el('thead');
+  thead.append(head);
+  const tbody = el('tbody');
+  for (const row of list) {
+    const tr = el('tr', row.size.id === chosen ? 'qm-compare__on' : '');
+    const name = el('th', '', row.size.label || '');
+    name.append(el('span', 'qm-compare__dims', dims(row.size.width, row.size.length)));
+    name.setAttribute('scope', 'row');
+    const fits = row.result.fits;
+    tr.append(
+      name,
+      el('td', '', fits ? formatCm(row.side, { unit: false }) : '—'),
+      el('td', '', fits ? formatCm(row.foot, { unit: false }) : '—'),
+      el('td', `qm-dot qm-dot--${row.result.level}`, fits ? LEVEL_TEXT[row.result.level] : 'non ci sta'),
+    );
+    tbody.append(tr);
+  }
+  table.append(thead, tbody);
+  wrap.append(table);
+  return wrap;
 }
 
 class Tool {
@@ -250,7 +292,8 @@ class Tool {
     const m2 = area.area.toLocaleString('it-IT');
     if (area.belowOne) notes.push(`Nota sulla superficie: la stanza misura circa ${m2} m². In linea generale una camera da letto deve avere almeno ${cfg.legal.minAreaOne} m² (D.M. 5 luglio 1975), salvo deroghe e regole locali.`);
     else if (area.belowTwo) notes.push(`Nota sulla superficie: la stanza misura circa ${m2} m². Se in camera dormono due persone, la regola generale chiede almeno ${cfg.legal.minAreaTwo} m² (D.M. 5 luglio 1975); per una persona bastano ${cfg.legal.minAreaOne} m².`);
-    return resultBox(res.level, head, rows, notes);
+    const compare = bedTable(compareBeds({ roomWidth: w, roomDepth: d, placement }, sizes, cfg), bed.id);
+    return resultBox(res.level, head, rows, notes, compare);
   }
 
   /** @param {ItemData} data */

@@ -7,6 +7,7 @@ import {
   worstLevel,
   checkBed,
   largestComfortableBed,
+  compareBeds,
   frameSmallerThanMattress,
   bedroomArea,
   matchMattress,
@@ -104,6 +105,19 @@ test('bed: outside size smaller than the mattress is impossible', () => {
 
 test('bed presets include the 180 × 190 double bed shown in the articles', () => {
   assert.ok(bed.sizes.some((/** @type {{width:number,length:number}} */ s) => s.width === 180 && s.length === 190));
+});
+
+test('compare every standard bed in one room', () => {
+  const list = compareBeds({ roomWidth: 300, roomDepth: 400, placement: 'testata' }, bed.sizes, bedCfg);
+  assert.equal(list.length, bed.sizes.length);
+  assert.equal(list[0].size.id, 'singolo');
+  assert.equal(list.at(-1)?.size.id, 'king-size');
+  const m = list.find((r) => r.size.id === 'matrimoniale');
+  assert.equal(m?.side, 65);
+  assert.equal(m?.foot, 195);
+  const small = compareBeds({ roomWidth: 150, roomDepth: 300, placement: 'lato' }, bed.sizes, bedCfg);
+  assert.equal(small.find((r) => r.size.id === 'king-size')?.result.fits, false);
+  assert.equal(small[0].side, 60);
 });
 
 test('largest comfortable bed', () => {
