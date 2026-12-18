@@ -14,6 +14,7 @@ import {
   fitShowerTrays,
   fitDoors,
   checkTable,
+  checkWardrobe,
 } from '../../../assets/js/calc.js';
 
 /** @param {string} name */
@@ -198,4 +199,37 @@ test('table: unsupported shape / people count', () => {
   assert.equal(checkTable({ people: 8, shape: 'quadrato', roomWidth: 500, roomLength: 500 }, table).supported, false);
   assert.equal(checkTable({ people: 5, shape: 'rettangolare', roomWidth: 500, roomLength: 500 }, table).supported, false);
   assert.equal(checkTable({ people: 4, shape: 'ovale', roomWidth: 500, roomLength: 500 }, table).supported, false);
+});
+
+const wardrobe = item('wardrobe');
+/** @param {Partial<{ roomDepth: number, bedLength: number, wardrobeDepth: number, doors: 'battente' | 'scorrevole', doorWidth: number }>} o */
+const war = (o) => checkWardrobe({ roomDepth: 320, bedLength: 205, wardrobeDepth: 60, doors: 'battente', doorWidth: 50, ...o }, wardrobe);
+
+test('wardrobe: hinged doors, passage, missing cm and max depth', () => {
+  const r = war({});
+  assert.equal(r.passage, 55);
+  assert.equal(r.level, 'warn');
+  assert.equal(r.need, 80);
+  assert.equal(r.missing, 25);
+  assert.equal(r.doorsOpen, true);
+  assert.equal(r.maxDepth, 35);
+  assert.equal(r.slidingLevel, 'warn');
+  assert.equal(war({ roomDepth: 345 }).level, 'ok');
+  assert.equal(war({ roomDepth: 345 }).missing, 0);
+  const blocked = war({ roomDepth: 300 });
+  assert.equal(blocked.passage, 35);
+  assert.equal(blocked.doorsOpen, false);
+  assert.equal(blocked.level, 'bad');
+  assert.equal(war({ doorWidth: 90, roomDepth: 360 }).need, 90);
+});
+
+test('wardrobe: sliding doors and no room at all', () => {
+  assert.equal(war({ doors: 'scorrevole', roomDepth: 335 }).level, 'ok');
+  assert.equal(war({ doors: 'scorrevole', roomDepth: 334.5 }).level, 'warn');
+  assert.equal(war({ doors: 'scorrevole', roomDepth: 300 }).level, 'bad');
+  assert.equal(war({ doors: 'scorrevole' }).need, 70);
+  const none = war({ roomDepth: 250 });
+  assert.equal(none.fits, false);
+  assert.equal(none.level, 'bad');
+  assert.equal(none.passage, -15);
 });

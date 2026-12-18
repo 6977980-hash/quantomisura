@@ -18,4 +18,4 @@ Quanto misura un letto e quanto spazio serve intorno? Qui trovi le misure standa
 | [Matrimoniale](/misure-letto-matrimoniale/) | 160 × 190 cm |
 | [King size](/misure-letto-king-size/) | 180 × 200 cm |
 
-Tre regole da ricordare: lascia **almeno 60 cm** liberi sui lati del letto da cui si sale, circa **70 cm** tra letto e armadio, e considera che, in linea generale e salvo deroghe o regole locali, una camera da letto deve avere almeno **9 m²** per una persona e **14 m²** per due (D.M. 5 luglio 1975).
+Tre regole da ricordare: lascia **almeno 60 cm** liberi sui lati del letto da cui si sale, circa **70 cm** [tra letto e armadio](/distanza-letto-armadio/), e considera che, in linea generale e salvo deroghe o regole locali, una camera da letto deve avere almeno **9 m²** per una persona e **14 m²** per due (D.M. 5 luglio 1975).

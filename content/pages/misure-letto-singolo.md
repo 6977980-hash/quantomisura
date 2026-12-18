@@ -5,7 +5,7 @@ description: Il letto singolo standard misura 80 × 190 cm; esistono anche 80 ×
 template: templates/page-misura.php
 parent: camera-da-letto
 next: misure-letto-una-piazza-e-mezza
-related: misure-letto-una-piazza-e-mezza, misure-letto-matrimoniale, misure-materassi
+related: misure-letto-una-piazza-e-mezza, misure-letto-matrimoniale, misure-materassi, distanza-letto-armadio
 checked: 2026-12-14
 item: bed-singolo
 image: assets/img/charts/letto-singolo.webp
@@ -60,7 +60,7 @@ Come larghezza sì: due materassi da 80 cm affiancati fanno 160 cm, come un matr
 
 ### Quanto spazio serve per un letto singolo in cameretta?
 
-Oltre al materasso (80 × 190 cm) servono almeno 50–60 cm liberi sul lato da cui si sale e lo spazio per aprire l'armadio. Usa lo strumento «Ci sta?» con le misure della tua stanza.
+Oltre al materasso (80 × 190 cm) servono almeno 50–60 cm liberi sul lato da cui si sale e lo spazio per aprire l'armadio (vedi la [distanza tra letto e armadio](/distanza-letto-armadio/)). Usa lo strumento «Ci sta?» con le misure della tua stanza.
 
 ## Fonti
 
