@@ -1,6 +1,6 @@
 # Handoff → Phase 8 (site is public; AdSense on hold until Ali says go)
 
-From: Phase 7 thread "Add owner details and trust signals" (2026-12-18). Theme **0.8.0**.
+From: Phase 7 thread "Add owner details and trust signals" (2026-12-18). Theme **0.8.1**.
 Ali's rules: one phase = one thread; each thread ends by writing the next handoff.
 
 ## What Phase 7 changed
@@ -19,6 +19,8 @@ Ali's rules: one phase = one thread; each thread ends by writing the next handof
   keep the current values). Unit test allows `default` (needs `decision`).
 
 ## Decided by Ali (2026-12-18)
+- **No claims about how texts are written:** the site says nothing about AI drafting and nothing
+  about human approval/review (theme 0.8.1 removed the AI line from `metodologia-e-fonti`).
 - Mailbox stays `info@quantomisura.com`.
 - **Proofreading: never say on the site that it is done or that it is pending.** Front matter
   `review: pending` stays internal only (never printed). When a real proofreader checks the

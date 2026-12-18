@@ -1,7 +1,7 @@
 ---
 title: Metodologia e fonti
 slug: metodologia-e-fonti
-description: Come QuantoMisura sceglie e controlla le misure standard, quali fonti usa, come funziona lo strumento «Ci sta?» e come vengono scritti i testi.
+description: Come QuantoMisura sceglie e controlla le misure standard, quali fonti usa, come funziona lo strumento «Ci sta?» e come controlliamo i numeri.
 template: templates/page-legal.php
 menu_order: 2
 status: publish
@@ -29,9 +29,9 @@ Lo strumento confronta le misure che inserisci con le misure standard e con alcu
 
 Il calcolo avviene nel tuo browser: le misure che inserisci non vengono inviate né salvate.
 
-## Come scriviamo i testi
+## Controllo dei numeri
 
-Le bozze dei testi sono preparate con l'aiuto di strumenti di scrittura, compresa l'intelligenza artificiale. Ogni numero viene confrontato con le fonti elencate prima della pubblicazione. Non usiamo recensioni, valutazioni o esperti inventati.
+Ogni numero viene confrontato con le fonti elencate prima della pubblicazione. Non usiamo recensioni, valutazioni o esperti inventati.
 
 ## Correzioni
 
