@@ -26,6 +26,12 @@ Ali's rules: one phase = one thread; each thread ends by writing the next handof
 - No city given; the site says "Pakistan" only.
 
 ## Facts checked
+- **Search Console:** Ali submitted the site in GSC and had pasted the HTML verification tag
+  into the head by hand; on 2026-12-18 the live `<head>` had **no** `google-site-verification`
+  tag (a manual edit is overwritten by the next deploy). The theme now prints it from
+  `content/site.json` → `verification.google` (and `verification.bing` → `msvalidate.01`) on the
+  home page only; the wp-admin launch widget has a "Search Console" line. Fill the token when
+  Ali sends it (or skip if his GSC property is a DNS-verified Domain property).
 - Live https://quantomisura.com/robots.txt (2026-12-18) is the WordPress virtual one
   (no static file). It has no Sitemap line because "Discourage search engines" is still on;
   `qm_robots_txt()` adds AI agents + Sitemap once `blog_public` = 1.

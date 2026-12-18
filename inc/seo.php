@@ -17,7 +17,7 @@ const QM_DESCRIPTION_MAX = 155;
 /**
  * Site identity from content/site.json (cached). Missing keys get safe defaults.
  *
- * @return array{name:string,logo:string,same_as:array<int,string>,author:array{name:string,job_title:string,page:string,same_as:array<int,string>}}
+ * @return array{name:string,logo:string,same_as:array<int,string>,author:array{name:string,job_title:string,page:string,same_as:array<int,string>},verification:array{google:string,bing:string}}
  */
 function qm_site() {
 	static $site = null;
@@ -27,18 +27,24 @@ function qm_site() {
 	$raw    = json_decode( qm_read_file( 'content/site.json' ), true );
 	$raw    = is_array( $raw ) ? $raw : array();
 	$author = isset( $raw['author'] ) && is_array( $raw['author'] ) ? $raw['author'] : array();
+	$verify = isset( $raw['verification'] ) && is_array( $raw['verification'] ) ? $raw['verification'] : array();
+	$token  = static fn( $value ) => is_string( $value ) ? (string) preg_replace( '/[^A-Za-z0-9_\-]/', '', $value ) : '';
 	$urls   = static function ( $values ) {
 		return array_values( array_filter( is_array( $values ) ? $values : array(), static fn( $url ) => is_string( $url ) && str_starts_with( $url, 'https://' ) ) );
 	};
 	$site   = array(
-		'name'    => isset( $raw['name'] ) && is_string( $raw['name'] ) && '' !== $raw['name'] ? $raw['name'] : 'QuantoMisura',
-		'logo'    => isset( $raw['logo'] ) && is_string( $raw['logo'] ) ? $raw['logo'] : '',
-		'same_as' => $urls( $raw['same_as'] ?? array() ),
-		'author'  => array(
+		'name'         => isset( $raw['name'] ) && is_string( $raw['name'] ) && '' !== $raw['name'] ? $raw['name'] : 'QuantoMisura',
+		'logo'         => isset( $raw['logo'] ) && is_string( $raw['logo'] ) ? $raw['logo'] : '',
+		'same_as'      => $urls( $raw['same_as'] ?? array() ),
+		'author'       => array(
 			'name'      => trim( (string) ( $author['name'] ?? '' ) ),
 			'job_title' => trim( (string) ( $author['job_title'] ?? '' ) ),
 			'page'      => sanitize_title( (string) ( $author['page'] ?? '' ) ),
 			'same_as'   => $urls( $author['same_as'] ?? array() ),
+		),
+		'verification' => array(
+			'google' => $token( $verify['google'] ?? '' ),
+			'bing'   => $token( $verify['bing'] ?? '' ),
 		),
 	);
 	return $site;
@@ -248,6 +254,16 @@ function qm_print_seo_tags() {
 	}
 	if ( '' !== $canonical ) {
 		$tags[] = sprintf( '<link rel="canonical" href="%s">', esc_url( $canonical ) );
+	}
+	// Search Console / Bing ownership (HTML-tag method), from content/site.json, home page only.
+	if ( is_front_page() ) {
+		$verify = qm_site()['verification'];
+		if ( '' !== $verify['google'] ) {
+			$tags[] = sprintf( '<meta name="google-site-verification" content="%s">', esc_attr( $verify['google'] ) );
+		}
+		if ( '' !== $verify['bing'] ) {
+			$tags[] = sprintf( '<meta name="msvalidate.01" content="%s">', esc_attr( $verify['bing'] ) );
+		}
 	}
 
 	if ( '' !== $canonical ) {

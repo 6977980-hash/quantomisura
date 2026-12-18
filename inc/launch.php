@@ -48,6 +48,7 @@ function qm_launch_status() {
 
 	return array(
 		'Search engines' => array( $public, $public ? 'Visible (indexing allowed).' : 'Blocked: Settings > Reading > "Discourage search engines" is ticked.' ),
+		'Search Console' => array( '' !== qm_site()['verification']['google'], '' !== qm_site()['verification']['google'] ? 'Verification tag on the home page (content/site.json).' : 'No HTML-tag verification in content/site.json (fine if the domain property is verified by DNS).' ),
 		'robots.txt'     => array( ! $robots, $robots ? 'A static robots.txt file is in public_html. Delete it: it hides the theme robots.txt and the sitemap line.' : 'Served by the theme (with the sitemap line).' ),
 		'AdSense id'     => array( '' !== $config['client'], '' !== $config['client'] ? $config['client'] : 'Not set (inc/ads.php).' ),
 		'Ad units'       => array( $config['ads'] && count( $slots ) === count( $config['slots'] ), sprintf( '%d of %d slot ids set, real units %s.', count( $slots ), count( $config['slots'] ), $config['ads'] ? 'ON' : 'OFF (until AdSense approval)' ) ),
