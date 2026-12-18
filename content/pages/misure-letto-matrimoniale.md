@@ -35,7 +35,9 @@ Un armadio con ante a battente è profondo circa **60 cm** e le ante hanno bisog
 
 ## Quanto deve essere grande una camera matrimoniale?
 
-Per legge (D.M. 5 luglio 1975) una camera da letto per due persone deve avere una superficie di **almeno 14 m²**; per una persona bastano 9 m². L'altezza minima dei locali di abitazione è di 2,70 m. Sono minimi per l'abitabilità: il comfort dipende anche da porte, finestre e armadio.
+In linea generale, il D.M. 5 luglio 1975 chiede per una camera da letto per due persone una superficie di **almeno 14 m²**; per una persona bastano 9 m². L'altezza minima dei locali di abitazione è di 2,70 m. Sono minimi per l'abitabilità, non misure di comfort: il comfort dipende anche da porte, finestre e armadio.
+
+Ci sono eccezioni: nei comuni di montagna sopra i 1.000 m l'altezza può scendere a 2,55 m, e dal 2024 la legge «Salva casa» (L. 105/2024) permette in certi casi, con l'asseverazione di un tecnico, locali alti fino a 2,40 m. Anche regioni e comuni possono avere regole proprie: per un caso concreto chiedi all'ufficio tecnico del tuo Comune o a un tecnico abilitato.
 
 Se la parete dove appoggi la testiera misura almeno 3 metri, c'è posto anche per due comodini piccoli ai lati del letto.
 
@@ -87,4 +89,5 @@ Circa 70 cm è la misura considerata ideale per passare e aprire cassetti e ante
 - [Misure camera da letto](https://www.arredamento.it/misure-camera-da-letto.asp) (arredamento.it): 60 cm intorno al letto, 70 cm tra letto e armadio, armadio profondo 60 cm, matrimoniale 160 × 200, king size largo 180 cm.
 - [Camera matrimoniale piccola](https://www.arredamento.it/camera-matrimoniale-piccola.asp) (arredamento.it): passaggio di 50–60 cm.
 - [Misure letto matrimoniale](https://www.arredamento.it/misure-letto-matrimoniale.asp) (arredamento.it): larghezze da 160 a 180 cm.
-- [D.M. 5 luglio 1975](https://www.bosettiegatti.eu/info/norme/statali/1975_dm_05_07.htm): superficie minima delle camere da letto e altezza dei locali.
+- [D.M. 5 luglio 1975](https://www.bosettiegatti.eu/info/norme/statali/1975_dm_05_07.htm): superficie minima delle camere da letto e altezza dei locali, con la riduzione a 2,55 m nei comuni sopra i 1.000 m.
+- [Requisiti minimi per l'abitabilità e decreto Salva casa](https://www.edilizia.com/guide/requisiti-minimi-per-labitabilita-le-modifiche-del-decreto-salva-casa) (edilizia.com): deroga asseverata fino a 2,40 m (art. 24 del D.P.R. 380/2001, modificato dalla L. 105/2024); i 9 e 14 m² delle camere non cambiano automaticamente.

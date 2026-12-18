@@ -47,9 +47,9 @@
       "title": "D.M. 5 luglio 1975 (requisiti igienico-sanitari dei locali d'abitazione), art. 1 e 2",
       "publisher": "Bosetti & Gatti (testo della norma)",
       "url": "https://www.bosettiegatti.eu/info/norme/statali/1975_dm_05_07.htm",
-      "checked": "2026-12-14",
+      "checked": "2026-12-18",
       "status": "ok",
-      "quote": "Le stanze da letto debbono avere una superficie minima di mq 9, se per una persona, e di mq 14, se per due persone. / L'altezza minima interna utile dei locali adibiti ad abitazione è fissata in m 2,70."
+      "quote": "Le stanze da letto debbono avere una superficie minima di mq 9, se per una persona, e di mq 14, se per due persone. / L'altezza minima interna utile dei locali adibiti ad abitazione è fissata in m 2,70. / Art. 1: nei comuni montani al di sopra dei m 1000 sul livello del mare può essere consentita una riduzione dell'altezza minima dei locali abitabili a m 2,55."
     },
     "mattress-tolerance": {
       "title": "Gioco massimo tra materasso e rete (5 cm)",
@@ -115,6 +115,14 @@
       "checked": "2026-12-14",
       "status": "ok",
       "quote": "l'altezza standard di un piano cucina varia tra 85 cm e 95 cm (dal pavimento alla superficie superiore). / un piano cucina misura in genere tra 62 e 65 cm [di profondità]. / Nelle cucine open space con penisola o bar americano, l'altezza del piano è di circa 110 cm. / Per un bancone tipo bar americano (circa 110 cm di altezza), lo sgabello ideale misura tra 75 e 80 cm."
+    },
+    "salva-casa-2024": {
+      "title": "Requisiti minimi per l'abitabilità: le modifiche del decreto Salva casa (art. 24 D.P.R. 380/2001, commi 5-bis–5-quater, L. 105/2024)",
+      "publisher": "edilizia.com",
+      "url": "https://www.edilizia.com/guide/requisiti-minimi-per-labitabilita-le-modifiche-del-decreto-salva-casa",
+      "checked": "2026-12-18",
+      "status": "ok",
+      "quote": "Deroghe asseverabili: locali abitabili con altezza inferiore a 2,70 metri fino a 2,40 metri, con requisito di adattabilità (D.M. 236/1989) e almeno una condizione del comma 5-ter. La deroga sui monolocali non riduce automaticamente i 14 m² della camera doppia; camera singola 9 m²: nessuna riduzione automatica."
     }
   }
 }

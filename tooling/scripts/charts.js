@@ -110,7 +110,7 @@ function heights(items) {
 }
 
 const bed = item('bed');
-const bedSizes = bed.sizes.filter((/** @type {{id:string}} */ s) => s.id !== 'matrimoniale-200');
+const bedSizes = bed.sizes.filter((/** @type {{id:string}} */ s) => !['matrimoniale-200', 'matrimoniale-largo'].includes(s.id));
 /** @param {string} id */
 const bedChart = (id) => {
   const s = bed.sizes.find((/** @type {{id:string}} */ x) => x.id === id);

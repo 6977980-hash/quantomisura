@@ -7,6 +7,7 @@ import {
   worstLevel,
   checkBed,
   largestComfortableBed,
+  frameSmallerThanMattress,
   bedroomArea,
   matchMattress,
   fitShowerTrays,
@@ -93,6 +94,16 @@ test('bed: the real footprint replaces the estimate; decimals are kept', () => {
   assert.equal(r.clearances[0].cm, 60.3);
   assert.equal(r.clearances[2].cm, 73);
   assert.equal(r.level, 'ok');
+});
+
+test('bed: outside size smaller than the mattress is impossible', () => {
+  assert.deepEqual(frameSmallerThanMattress(matr, { width: 90, length: 180 }), { width: true, length: true });
+  assert.deepEqual(frameSmallerThanMattress(matr, { width: 160, length: 190 }), { width: false, length: false });
+  assert.deepEqual(frameSmallerThanMattress(matr, { width: 170, length: 185 }), { width: false, length: true });
+});
+
+test('bed presets include the 180 × 190 double bed shown in the articles', () => {
+  assert.ok(bed.sizes.some((/** @type {{width:number,length:number}} */ s) => s.width === 180 && s.length === 190));
 });
 
 test('largest comfortable bed', () => {

@@ -60,6 +60,27 @@ test.describe('bed tool on a misura page', () => {
     await expect(result(page)).toHaveCount(1);
   });
 
+  test('real bed size smaller than the mattress is refused', async ({ page }) => {
+    await page.goto('/misura-esempio-letto/');
+    await page.fill('#qm-bed-w', '300');
+    await page.fill('#qm-bed-d', '400');
+    await page.locator('.qm-tool__more summary').click();
+    await page.fill('#qm-bed-rw', '90');
+    await page.fill('#qm-bed-rl', '180');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(page.locator('#qm-bed-rw')).toHaveAttribute('aria-invalid', 'true');
+    await expect(page.locator('#qm-bed-rw-err')).toContainText('non possono essere più piccole del materasso');
+    await expect(result(page)).toHaveCount(0);
+    await page.fill('#qm-bed-rw', '170');
+    await page.fill('#qm-bed-rl', '');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(page.locator('#qm-bed-rl-err')).toContainText('sia la larghezza sia la lunghezza');
+    await page.fill('#qm-bed-rl', '205');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(page.locator('#qm-bed-rw')).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(result(page)).toContainText('armadio');
+  });
+
   test('item suffix preselects the size', async ({ page }) => {
     await page.goto('/misura-esempio-armadio/');
     await expect(page.locator('.qm-tool')).toHaveAttribute('data-qm-item', 'bed-francese');

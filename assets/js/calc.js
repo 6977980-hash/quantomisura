@@ -157,6 +157,18 @@ export function checkBed(input, cfg) {
 }
 
 /**
+ * Is a real bed footprint (outside size) possible for the chosen mattress?
+ * The outside size of a bed can never be smaller than its mattress.
+ *
+ * @param {{ width: number, length: number }} mattress Mattress size (cm).
+ * @param {{ width: number, length: number }} real Outside size typed by the user (cm).
+ * @returns {{ width: boolean, length: boolean }} true = that side is too small (impossible).
+ */
+export function frameSmallerThanMattress(mattress, real) {
+  return { width: real.width < mattress.width, length: real.length < mattress.length };
+}
+
+/**
  * Largest standard bed (by mattress area) that fits the room with comfortable (green) space.
  *
  * @param {{ roomWidth: number, roomDepth: number, placement: BedPlacement }} room

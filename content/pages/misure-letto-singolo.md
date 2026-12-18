@@ -42,7 +42,7 @@ Conviene lasciare **almeno 60 cm** liberi sul lato da cui si sale; in una stanza
 
 ## Quanto deve essere grande una camera singola?
 
-Per legge (D.M. 5 luglio 1975) una camera da letto per una persona deve avere **almeno 9 m²**. In 9 m² un letto singolo lascia spazio anche per armadio e scrivania. Due letti singoli affiancati (80 + 80 cm) hanno la stessa larghezza di un [matrimoniale da 160 cm](/misure-letto-matrimoniale/), ma una camera per due persone deve avere almeno 14 m².
+In linea generale, salvo deroghe e regole locali, per legge (D.M. 5 luglio 1975) una camera da letto per una persona deve avere **almeno 9 m²**. In 9 m² un letto singolo lascia spazio anche per armadio e scrivania. Due letti singoli affiancati (80 + 80 cm) hanno la stessa larghezza di un [matrimoniale da 160 cm](/misure-letto-matrimoniale/), ma una camera per due persone deve avere almeno 14 m².
 
 ## Domande frequenti
 

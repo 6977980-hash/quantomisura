@@ -8,6 +8,7 @@
     { "id": "francese", "label": "Alla francese", "width": 140, "length": 190, "source": "wiki-bed-size" },
     { "id": "matrimoniale", "label": "Matrimoniale", "width": 160, "length": 190, "source": "wiki-bed-size" },
     { "id": "matrimoniale-200", "label": "Matrimoniale lungo", "width": 160, "length": 200, "source": "arredamento-camera-misure" },
+    { "id": "matrimoniale-largo", "label": "Matrimoniale largo", "width": 180, "length": 190, "source": "wiki-bed-size" },
     { "id": "king-size", "label": "King size", "width": 180, "length": 200, "source": "arredamento-camera-misure" }
   ],
   "frame": { "extraWidth": 10, "extraLength": 15, "source": "bed-frame-allowance" },
