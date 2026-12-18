@@ -16,7 +16,8 @@ Step 9 (GSC): ✅ property submitted and verified by Ali; the theme now serves t
 **Steps 6–9 done 2026-12-18:** search engines allowed, CDN purged, GSC verified (HTML file) and
 `wp-sitemap.xml` submitted (status green). Claude checked live: all 21 sitemap pages have
 `max-image-preview:large` and no `noindex`; robots.txt ends with the Sitemap line; sitemap 200.
-Still open: step 10 (Bing import) and step 11 (IndexNow result in the Dashboard box after ~1 day).
+Step 10 ✅ Bing: imported from GSC (Ali, 2026-12-18). Still open: step 11 (IndexNow result in the
+Dashboard box after ~1 day).
 5 Ali's decision: the site makes **no public claim** about proofreading (neither done nor pending).
 When a proofreader really checks the pages, name them with their credentials on the site.
 

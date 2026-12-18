@@ -42,7 +42,8 @@ Ali's rules: one phase = one thread; each thread ends by writing the next handof
   check: no `noindex` on the 21 pages, robots.txt has the Sitemap line, sitemap 200.
   Note: any URL with an unknown query string (e.g. `?v=123`) gets `noindex` on purpose; test
   without query strings.
-- B10 Bing import from GSC; B11 IndexNow result 200/202 in the Dashboard box (can't be read from
+- B10 ✅ Bing: imported from GSC (2026-12-18).
+- B11 IndexNow result 200/202 in the Dashboard box (can't be read from
   outside: the key file name is only in wp-admin).
 - C12–C17: AdSense `ca-pub`, CMP message, auto ads anchor only, 4 slot ids, ads.txt, GA4 `G-…`.
 - Possible GDPR note: a non-EU controller may need an EU representative (art. 27) unless the
