@@ -13,6 +13,10 @@ The live robots.txt is the WordPress one; the Sitemap line appears only after st
 4 ✅ the 3 values stay as tool defaults (`status: default` in `content/sources.json`).
 Step 9 (GSC): ✅ property submitted and verified by Ali; the theme now serves the verification file
 `/google16c1481446bbde65.html`, so a deploy can't remove it. Adding the DNS TXT method too is safer.
+**Steps 6–9 done 2026-12-18:** search engines allowed, CDN purged, GSC verified (HTML file) and
+`wp-sitemap.xml` submitted (status green). Claude checked live: all 21 sitemap pages have
+`max-image-preview:large` and no `noindex`; robots.txt ends with the Sitemap line; sitemap 200.
+Still open: step 10 (Bing import) and step 11 (IndexNow result in the Dashboard box after ~1 day).
 5 Ali's decision: the site makes **no public claim** about proofreading (neither done nor pending).
 When a proofreader really checks the pages, name them with their credentials on the site.
 
