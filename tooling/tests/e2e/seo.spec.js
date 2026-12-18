@@ -125,7 +125,9 @@ for (const { path, kind } of PAGES) {
       await expect(byline.locator('time')).toHaveAttribute('datetime', a.dateModified.slice(0, 10));
       if (a.author['@id'].endsWith('#author')) {
         const [person] = nodesOfType(doc, 'Person');
-        await expect(byline.locator('a[rel="author"]')).toHaveText(person.name);
+        // Linked (rel=author) to the about page when it exists; the fixtures have none.
+        await expect(byline).toContainText(`Di ${person.name}`);
+        if (person.url) await expect(byline.locator('a[rel="author"]')).toHaveAttribute('href', person.url);
         const [org] = nodesOfType(doc, 'Organization');
         expect(org.founder['@id']).toBe(person['@id']);
       }
