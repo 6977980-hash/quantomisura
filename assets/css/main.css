@@ -188,6 +188,7 @@ select.qm-input{appearance:auto}
 .qm-sources p{margin:0 0 var(--s-2)}
 .qm-sources p:last-child,.qm-updated{margin-bottom:0}
 .qm-updated{margin-top:var(--s-6);font-size:var(--t-sm);color:var(--c-muted)}
+.qm-byline{margin:calc(-1 * var(--s-2)) 0 var(--s-4);font-size:var(--t-sm);color:var(--c-muted)}
 
 /* ---------- Home ---------- */
 .qm-hero{max-width:var(--w-text);padding:var(--s-4) 0 0}

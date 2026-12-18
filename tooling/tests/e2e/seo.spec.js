@@ -119,6 +119,16 @@ for (const { path, kind } of PAGES) {
         expect(person.name).toBeTruthy();
       }
       expect(Date.parse(a.dateModified)).toBeGreaterThanOrEqual(Date.parse(a.datePublished));
+      // Visible byline under the H1: same author and same date as the JSON-LD.
+      const byline = page.locator('.qm-byline');
+      await expect(byline).toHaveCount(1);
+      await expect(byline.locator('time')).toHaveAttribute('datetime', a.dateModified.slice(0, 10));
+      if (a.author['@id'].endsWith('#author')) {
+        const [person] = nodesOfType(doc, 'Person');
+        await expect(byline.locator('a[rel="author"]')).toHaveText(person.name);
+        const [org] = nodesOfType(doc, 'Organization');
+        expect(org.founder['@id']).toBe(person['@id']);
+      }
     } else {
       expect(articles).toHaveLength(0);
     }

@@ -1,5 +1,5 @@
 {
-  "_readme": "Every standard size or rule used on the site points to a source here. status: ok = the source states the number; TODO-VERIFY = no source found yet, Ali must confirm before launch. checked = date the page was read.",
+  "_readme": "Every standard size or rule used on the site points to a source here. status: ok = the source states the number; TODO-VERIFY = no source found yet, Ali must confirm before launch; default = no firm source, kept by Ali as the tool's default value, see decision. checked = date the page was read.",
   "sources": {
     "wiki-bed-size": {
       "title": "Bed size (sezione Italia)",
@@ -30,7 +30,8 @@
       "publisher": "arredamento.it (per analogia)",
       "url": "https://www.arredamento.it/misure-camera-da-letto.asp",
       "checked": "2026-12-14",
-      "status": "TODO-VERIFY",
+      "status": "default",
+      "decision": "Ali 2026-12-18: keep the current value as the tool's default.",
       "quote": "La fonte dà 70 cm come passaggio ideale tra letto e armadio, non ai piedi del letto in generale. Lo applichiamo al passaggio ai piedi del letto: da confermare."
     },
     "bed-frame-allowance": {
@@ -38,7 +39,8 @@
       "publisher": "Valore di default della SPEC",
       "url": "",
       "checked": "2026-12-14",
-      "status": "TODO-VERIFY",
+      "status": "default",
+      "decision": "Ali 2026-12-18: keep the current value as the tool's default.",
       "quote": "Nessuna fonte trovata: l'ingombro reale dipende dal modello (es. un letto Tomasella 160x190 misura 186x227 fuori). L'utente può inserire l'ingombro reale."
     },
     "dm-1975": {
@@ -54,7 +56,8 @@
       "publisher": "Forum arredamento.it",
       "url": "https://www.arredamento.it/forum/viewtopic.php?p=1208458",
       "checked": "2026-12-14",
-      "status": "TODO-VERIFY",
+      "status": "default",
+      "decision": "Ali 2026-12-18: keep the current value as the tool's default.",
       "quote": "Materasso delle stesse misure della rete. Unica eccezione i letti contenitore (materasso circa 5 cm più corto). Fonte di forum: da confermare."
     },
     "arredamento-piatti-doccia": {

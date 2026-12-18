@@ -6,6 +6,14 @@ end. The steps below are **Ali's**. Do them in this order. The wp-admin Dashboar
 
 ## A. Before going public (blockers)
 
+**Status 2026-12-18 (Phase 7, theme 0.8.0):** steps 1–5 are done or decided.
+1 ✅ no static robots.txt in `public_html` (Ali checked; `readme.html` and `license.txt` deleted too).
+The live robots.txt is the WordPress one; the Sitemap line appears only after step 6.
+2 ✅ `info@` kept. 3 ✅ titolare = Ali Ahmad (Pakistan), also the named author with LinkedIn.
+4 ✅ the 3 values stay as tool defaults (`status: default` in `content/sources.json`).
+5 Ali's decision: the site makes **no public claim** about proofreading (neither done nor pending).
+When a proofreader really checks the pages, name them with their credentials on the site.
+
 1. **Delete the stray `robots.txt` in `public_html`** (Hostinger File Manager). It is a static
    file from the WordPress install. It hides the theme's own robots.txt, which also lists the
    sitemap. After deleting, https://quantomisura.com/robots.txt must end with

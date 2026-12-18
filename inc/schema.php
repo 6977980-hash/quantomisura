@@ -2,7 +2,8 @@
 /**
  * JSON-LD (SPEC §6): one @graph per page.
  *
- * - Sitewide: Organization + WebSite.
+ * - Sitewide: Organization + WebSite, and the author Person (also the Organization's founder)
+ *   when content/site.json names one.
  * - Every page: WebPage (CollectionPage for hubs; + FAQPage when the page has a
  *   "Domande frequenti" section with H3 questions) and BreadcrumbList (same trail as the
  *   visible breadcrumbs, from qm_breadcrumbs()).
@@ -52,6 +53,9 @@ function qm_schema_organization() {
 	}
 	if ( $site['same_as'] ) {
 		$node['sameAs'] = $site['same_as'];
+	}
+	if ( '' !== $site['author']['name'] ) {
+		$node['founder'] = array( '@id' => qm_schema_id( 'author' ) );
 	}
 	return $node;
 }
@@ -221,11 +225,23 @@ function qm_schema_graph() {
 	}
 	if ( ! is_singular() ) {
 		// Front page without a static page (latest posts): identity + tool only.
-		return is_front_page() ? array( qm_schema_organization(), qm_schema_website(), qm_schema_tool( $canonical ) ) : array();
+		if ( ! is_front_page() ) {
+			return array();
+		}
+		$author = qm_schema_author();
+		return array_merge(
+			array( qm_schema_organization(), qm_schema_website() ),
+			isset( $author['@type'] ) ? array( $author ) : array(),
+			array( qm_schema_tool( $canonical ) )
+		);
 	}
 	$id       = get_queried_object_id();
 	$template = (string) get_page_template_slug( $id );
 	$graph    = array( qm_schema_organization(), qm_schema_website() );
+	$author   = qm_schema_author();
+	if ( isset( $author['@type'] ) ) {
+		$graph[] = $author; // On every page: the Organization's founder points to it.
+	}
 
 	$page_type   = QM_TPL_HUB === $template ? 'CollectionPage' : 'WebPage';
 	$webpage     = array(
@@ -278,7 +294,6 @@ function qm_schema_graph() {
 	}
 
 	if ( QM_TPL_MISURA === $template && ! is_front_page() ) {
-		$author  = qm_schema_author();
 		$article = array(
 			'@type'            => 'Article',
 			'@id'              => $canonical . '#article',
@@ -298,9 +313,6 @@ function qm_schema_graph() {
 			$article['image'] = $webpage['primaryImageOfPage']['url'];
 		}
 		$graph[] = $article;
-		if ( isset( $author['@type'] ) ) {
-			$graph[] = $author;
-		}
 	}
 
 	if ( qm_page_has_tool() ) {

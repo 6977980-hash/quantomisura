@@ -28,6 +28,7 @@ get_template_part( 'parts/header' );
 			?>
 		<article class="qm-article qm-misura">
 			<h1><?php the_title(); ?></h1>
+			<?php get_template_part( 'parts/byline' ); ?>
 			<div class="qm-prose">
 				<?php echo $qm_body; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- the_content output from trusted Git content + theme markup. ?>
 			</div>
