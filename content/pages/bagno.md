@@ -20,7 +20,9 @@ Le misure standard per il bagno, partendo dalla doccia. Un piatto doccia quadrat
 Tre cose da controllare prima di comprare:
 
 - **Misura la nicchia da parete finita a parete finita**, in due o tre punti, e usa il numero più piccolo.
-- **Lo spessore del piatto** cambia molto: circa 3 cm in resina, fino a 8–11 cm in ceramica. Conta per la doccia a filo pavimento e per lo scarico.
+- **Lo spessore del piatto** cambia molto: circa 3 cm in resina, 8–11 cm nei piatti in ceramica tradizionali, ma esistono anche piatti in ceramica alti solo 3 cm. Conta per la doccia a filo pavimento e per lo scarico.
 - **Il box doccia**: le ante a battente hanno bisogno di spazio davanti per aprirsi, le scorrevoli no.
 
-Tutte le misure, con le fonti e lo strumento «Ci sta?» per la tua nicchia, sono nella pagina sulle [misure del piatto doccia](/misure-piatto-doccia/).
+Se rifai il bagno, controlla anche la **porta**: negli edifici nuovi o ristrutturati soggetti alle norme sulle barriere architettoniche le porte interne devono avere almeno 75 cm di luce netta, quindi un'anta da 70 cm non basta. Le misure delle porte sono nella pagina sulla [porta standard](/misure-porta-standard/).
+
+Tutte le misure del piatto doccia, con le fonti e lo strumento «Ci sta?» per la tua nicchia, sono nella pagina sulle [misure del piatto doccia](/misure-piatto-doccia/).

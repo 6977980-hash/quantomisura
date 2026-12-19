@@ -1,7 +1,7 @@
 ---
 title: Cookie policy
 slug: cookie-policy
-description: Quali cookie usa quantomisura.com, a cosa servono, quali richiedono il tuo consenso e come puoi cambiare le tue scelte in qualsiasi momento.
+description: Quali cookie usa quantomisura.com: oggi nessun cookie di profilazione, di statistica o pubblicitario. Come gestire i cookie nel browser.
 template: templates/page-legal.php
 menu_order: 5
 status: publish
@@ -9,32 +9,22 @@ review: pending
 ---
 I cookie sono piccoli file che un sito salva nel tuo browser. Questa pagina spiega quali cookie usa **quantomisura.com** e come puoi gestirli, secondo le Linee guida del Garante per la protezione dei dati personali sui cookie (giugno 2021).
 
-## Cookie tecnici
+## Quali cookie usiamo oggi
 
-Servono a far funzionare il sito e a ricordare le tue scelte sui cookie. Non richiedono il consenso. Lo strumento «Ci sta?» non usa cookie: i calcoli avvengono nel tuo browser.
+Oggi il sito **non usa cookie di profilazione, di statistica o pubblicitari** e non carica servizi di terze parti che li impostano: niente pubblicità, niente Google Analytics, niente pulsanti social. Per questo non trovi un banner per il consenso.
 
-## Cookie che richiedono il tuo consenso
+Le pagine non salvano cookie nel tuo browser durante la normale visita. Lo strumento «Ci sta?» non usa cookie: i calcoli avvengono nel tuo browser e le misure non vengono salvate.
 
-Questi cookie vengono attivati **solo se accetti** dal banner. Se chiudi il banner o rifiuti, non vengono usati.
+Il fornitore che ospita il sito potrebbe usare, in casi particolari, cookie tecnici necessari a proteggere il sito o a distribuire il traffico. Sono cookie tecnici e non richiedono il consenso.
 
-| Servizio | Fornitore | A cosa serve |
-|---|---|---|
-| Google Analytics 4 | Google Ireland Ltd | Statistiche anonime di visita: quante persone leggono le pagine e da quali dispositivi |
-| Google AdSense | Google Ireland Ltd | Mostrare annunci pubblicitari, misurarne l'efficacia e, se lo consenti, personalizzarli |
+## Se in futuro aggiungiamo altri servizi
 
-Google Analytics viene caricato solo dopo il tuo consenso ed è impostato senza Google Signals e senza uso dei dati per la pubblicità.
+Se un giorno il sito mostrerà pubblicità o userà strumenti di statistica, **prima** aggiorneremo questa pagina e la [Privacy policy](/privacy-policy/) e ti chiederemo il consenso con un banner, quando la legge lo richiede. Senza il tuo consenso non verranno usati cookie che lo richiedono.
 
-Senza consenso, Google AdSense può mostrare annunci non personalizzati, che usano solo dati di contesto (per esempio la pagina che stai leggendo) e cookie per limitare frodi e frequenza degli annunci, come previsto dalle regole di Google.
+## Come gestire i cookie nel browser
 
-L'elenco e la durata dei singoli cookie sono indicati nel banner delle preferenze. Le informative di Google: [Privacy e termini di Google](https://policies.google.com/privacy?hl=it) e [come Google usa i cookie pubblicitari](https://policies.google.com/technologies/ads?hl=it).
-
-## Come cambiare le tue scelte
-
-- Dal pulsante **«Preferenze privacy»** in fondo a ogni pagina puoi rivedere o ritirare il consenso in qualsiasi momento.
-- Dalle **impostazioni del browser** puoi cancellare i cookie già salvati e bloccarli. Se blocchi i cookie tecnici, alcune parti del sito potrebbero non funzionare bene.
+Dalle **impostazioni del browser** puoi vedere e cancellare i cookie già salvati e bloccarli per tutti i siti o solo per alcuni. Se blocchi anche i cookie tecnici, alcuni siti potrebbero non funzionare bene.
 
 ## Altre informazioni
 
 Per sapere come trattiamo i dati personali leggi la [Privacy policy](/privacy-policy/). Per domande scrivi a [info@quantomisura.com](mailto:info@quantomisura.com).
-
-Ultimo aggiornamento: 14 dicembre 2026.

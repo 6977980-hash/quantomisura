@@ -15,7 +15,7 @@ menu_order: 5
 status: publish
 review: pending
 ---
-Tra il letto e l'armadio conviene lasciare un passaggio di **circa 70 cm**, sia con ante scorrevoli sia con ante a battente. Con le ante a battente lo spazio deve bastare anche per aprirle: per anta e passaggio si calcolano di solito **80–100 cm**. Sotto i 50 cm si passa a fatica.
+Tra il letto e l'armadio conviene lasciare un passaggio di **circa 70 cm** con ante scorrevoli. Con ante a battente servono di solito **80–100 cm**, perché l'anta aperta occupa il passaggio e lo spazio deve bastare per aprirla e per passare. Sotto i 50 cm si passa a fatica.
 
 | Situazione | Spazio tra letto e armadio |
 |---|---|
@@ -77,7 +77,7 @@ Di solito sì: le ante scorrevoli non occupano spazio quando si aprono, quindi b
 
 ## Fonti
 
-- [Misure camera da letto](https://www.arredamento.it/misure-camera-da-letto.asp) (arredamento.it): passaggio di almeno 70 cm tra letto e armadio, ideale sia con ante a battente sia scorrevoli; armadio a battente profondo 60 cm o poco più; comò profondo almeno 50–55 cm; ante scorrevoli nelle camere piccole.
+- [Misure camera da letto](https://www.arredamento.it/misure-camera-da-letto.asp) (arredamento.it): passaggio di almeno 70 cm tra letto e armadio; armadio a battente profondo 60 cm o poco più; comò profondo almeno 50–55 cm; ante scorrevoli nelle camere piccole.
 - [Misure armadio camera da letto](https://www.arredamento.it/misure-armadio-camera-da-letto.asp) (arredamento.it): profondità standard 60 cm, modelli sotto i 40 cm; anta singola 45–55 cm; 80–100 cm per aprire le ante e passare.
 - [La guida completa all'armadio perfetto](https://www.arredamento.it/la-guida-completa-allarmadio-perfetto) (arredamento.it): ante da 45, 50 e 60 cm; ante scorrevoli da aprire una alla volta.
 - [Camera matrimoniale piccola](https://www.arredamento.it/camera-matrimoniale-piccola.asp) (arredamento.it): passaggio di 50–60 cm intorno al letto in una camera piccola.

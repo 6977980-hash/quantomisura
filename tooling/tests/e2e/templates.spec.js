@@ -71,6 +71,9 @@ test.describe('misura page', () => {
     await expect(page.locator('.qm-related a')).toHaveText(['Misura di prova senza marcatori', 'Camera da letto']);
     await expect(page.locator('.qm-sources time')).toHaveText('15 dicembre 2026');
     await expect(page.locator('.qm-sources time')).toHaveAttribute('datetime', '2026-12-15');
+    // One clear wording for the two dates (E-03): the byline repeats the checked date.
+    await expect(page.locator('.qm-sources')).toContainText('Misure controllate il 15 dicembre 2026');
+    await expect(page.locator('.qm-byline')).toContainText('misure controllate il 15 dicembre 2026');
     // No marker comment leaks into the page.
     expect(await page.content()).not.toMatch(/<!--\s*qm:/);
   });

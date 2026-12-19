@@ -88,6 +88,6 @@ test('footer lists the legal and trust pages', async ({ page }) => {
 
 test('hubs list their pages and the header shows the four categories', async ({ page }) => {
   await page.goto('/camera-da-letto/');
-  await expect(page.locator('.qm-nav__link')).toHaveText(['Camera da letto', 'Bagno', 'Porte e finestre', 'Soggiorno']);
-  await expect(page.locator('#tutte-le-misure ~ .qm-cards .qm-card')).toHaveCount(7); // 5 beds, mattresses, bed-wardrobe distance
+  await expect(page.locator('.qm-nav__link')).toHaveText(['Camera da letto', 'Bagno', 'Porte', 'Soggiorno']);
+  await expect(page.locator('#tutte-le-misure ~ .qm-cards .qm-card')).toHaveCount(8); // 5 beds, mattresses, sheets, bed-wardrobe distance
 });

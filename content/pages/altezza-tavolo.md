@@ -6,7 +6,6 @@ description: L'altezza standard di un tavolo da pranzo è 75–80 cm, con sedia 
 template: templates/page-misura.php
 parent: soggiorno
 next: misure-porta-standard
-related: misure-porta-standard, misure-piatto-doccia, misure-letto-matrimoniale
 checked: 2026-12-14
 item: table
 image: assets/img/charts/altezza-tavolo.webp
@@ -31,9 +30,9 @@ L'altezza standard di un tavolo da pranzo è **75–80 cm** da terra, con sedie 
 
 ## Perché il tavolo da pranzo è alto 75–80 cm?
 
-Perché si abbina a sedie con la seduta a circa 45 cm da terra: tra la seduta e la superficie del tavolo restano così **30–35 cm**. Lo spazio vero per le gambe però è più basso, perché va tolto lo spessore del piano (e di un'eventuale fascia sotto il piano). La guida che usiamo come fonte chiede **almeno 30 cm** per le gambe, spessore del piano compreso nel calcolo.
+Perché si abbina a sedie con la seduta a circa 45 cm da terra: tra la seduta e la superficie del tavolo restano così **30–35 cm**. La guida che usiamo come fonte chiede di assicurare **almeno 30 cm** per accomodare le gambe: un tavolo da 75 cm con sedie da 45 cm rispetta questa regola, ed è la combinazione più comune.
 
-Il conto da fare è semplice: **altezza del tavolo − spessore del piano − altezza della seduta**. Con un tavolo da 75 cm, un piano spesso 4 cm e una seduta da 45 cm restano 75 − 4 − 45 = **26 cm**, meno dei 30 consigliati: in quel caso conviene un tavolo più alto (fino a 80 cm) o una sedia più bassa. Con un tavolo da 80 cm restano 31 cm. Prima di comprare, misura lo spazio libero sotto il piano, non solo l'altezza del tavolo.
+Sotto il piano, però, lo spazio libero per le gambe è un po' meno di questi 30 cm, perché conta anche lo spessore del piano e di un'eventuale **fascia** (la cornice sotto il bordo del tavolo). Se il tavolo ha una fascia alta o un piano molto spesso, prima di comprare misura lo **spazio libero sotto il piano** e confrontalo con l'altezza delle tue gambe da sedute, soprattutto se usi sedie con i braccioli.
 
 ## Qual è l'altezza giusta di una scrivania?
 
@@ -65,7 +64,7 @@ Come un tavolo da pranzo: di solito 75–80 cm da terra.
 
 ### Quanto deve essere alta una sedia per un tavolo da 75 cm?
 
-La seduta standard è a circa 45 cm da terra: tra seduta e superficie del tavolo restano 30 cm. Togliendo lo spessore del piano, però, sotto il tavolo restano meno di 30 cm per le gambe: se il piano è spesso, scegli una seduta un po' più bassa o misura prima lo spazio libero sotto il tavolo.
+Una sedia con la seduta a circa 45 cm da terra: tra seduta e superficie del tavolo restano 30 cm, la misura consigliata per le gambe. Se il tavolo ha una fascia alta sotto il piano, misura lo spazio libero sotto il tavolo prima di scegliere le sedie.
 
 ### Quanto è alto un tavolo da bar o una penisola alta?
 

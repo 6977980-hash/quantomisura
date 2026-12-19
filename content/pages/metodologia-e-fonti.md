@@ -7,17 +7,17 @@ menu_order: 2
 status: publish
 review: pending
 ---
-Ogni misura pubblicata su QuantoMisura ha una fonte. Questa pagina spiega da dove vengono le misure, come le controlliamo e come funziona lo strumento «Ci sta?».
+Ogni misura standard pubblicata su QuantoMisura ha una fonte. Questa pagina spiega da dove vengono le misure, come le controlliamo e come funziona lo strumento «Ci sta?».
 
 ## Da dove vengono le misure
 
 Usiamo, in quest'ordine di preferenza:
 
-1. **Norme italiane** quando esistono, per esempio il D.M. 5 luglio 1975 (superficie minima delle camere da letto), il D.M. 236/1989 (larghezza delle porte per l'accessibilità) e l'allegato XXXIV del D.Lgs. 81/2008 (altezza della scrivania per il videoterminale).
-2. **Guide di settore e schede tecniche** di siti specializzati in arredamento ed edilizia.
+1. **Norme italiane** quando esistono, per esempio il D.M. 5 luglio 1975 (superficie minima delle camere da letto), il D.M. 236/1989 (larghezza delle porte per l'accessibilità), l'art. 24 del D.P.R. 380/2001 (deroghe sull'altezza dei locali) e l'allegato XXXIV del D.Lgs. 81/2008 (altezza della scrivania per il videoterminale). Quando possibile rimandiamo al testo ufficiale su [Normattiva](https://www.normattiva.it/) e indichiamo a quali edifici si applica la norma.
+2. **Schede tecniche dei produttori** (per esempio le misure dei materassi in vendita o la scheda di un piatto doccia) e **guide di settore** di siti specializzati in arredamento ed edilizia. Per letti e materassi teniamo conto della norma europea EN 1334, che spiega come si misurano e quali tolleranze sono normali.
 3. **Fonti di riferimento generali**, come Wikipedia, solo per misure che trovano conferma anche altrove.
 
-Per ogni misura annotiamo la fonte, la frase della fonte che la riporta e la data in cui l'abbiamo letta. Le fonti di ogni pagina sono elencate in fondo alla pagina, insieme alla data dell'**ultimo controllo**.
+Per ogni misura annotiamo la fonte, la frase della fonte che la riporta e la data in cui l'abbiamo letta. Le fonti di ogni pagina sono elencate in fondo alla pagina; sotto il titolo trovi la data dell'ultimo aggiornamento del testo e quella in cui abbiamo **controllato le misure**.
 
 ## Misure standard, non misure dei prodotti
 
@@ -25,7 +25,13 @@ Le misure standard dicono come sono fatti la maggior parte dei prodotti, non un 
 
 ## Come funziona lo strumento «Ci sta?»
 
-Lo strumento confronta le misure che inserisci con le misure standard e con alcune regole di comfort, per esempio lo spazio libero da lasciare intorno al letto o dietro le sedie. Le regole e le loro fonti sono indicate nelle pagine di ogni misura. Quando una regola non ha una fonte precisa, la usiamo solo come valore di partenza del calcolo e non la presentiamo come una norma.
+Lo strumento confronta le misure che inserisci con le misure standard e con alcune regole di comfort, per esempio lo spazio libero da lasciare intorno al letto o dietro le sedie. Le regole e le loro fonti sono indicate nelle pagine di ogni misura. Quando una regola non ha una fonte precisa, la usiamo solo come valore di partenza del calcolo e non la presentiamo come una norma. Oggi sono **stime di QuantoMisura**, non misure prese da una fonte:
+
+- l'ingombro della struttura del letto oltre il materasso (+10 cm in larghezza e +15 cm in lunghezza), che nei letti reali cambia molto da modello a modello: per questo puoi inserire l'ingombro vero del tuo letto;
+- lo spazio da lasciare ai piedi del letto (70 cm comodo, 50 cm minimo), ricavato dalla regola sul passaggio tra letto e armadio;
+- il gioco massimo accettabile tra materasso e rete (5 cm).
+
+Se troviamo una fonte migliore per uno di questi valori, aggiorniamo lo strumento e questa pagina.
 
 Il calcolo avviene nel tuo browser: le misure che inserisci non vengono inviate né salvate.
 
