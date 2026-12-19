@@ -1,4 +1,5 @@
-// Size-chart images (WebP, 1200×675) for the misura pages: assets/img/charts/<name>.webp.
+// Size-chart images (WebP, 1200 px wide) for the misura pages: assets/img/charts/<name>.webp,
+// plus <name>-600.webp and <name>-900.webp for srcset (inc/template.php qm_insert_chart()).
 // Each chart is an SVG drawn to scale from data/items/*.json (sourced sizes), rendered in
 // Chromium and encoded to WebP by the browser (no image tools needed).
 // Run after changing sizes: cd tooling && node scripts/charts.js [name ...]   (commit the WebP files)
@@ -9,6 +10,8 @@ const root = new URL('../../', import.meta.url);
 const OUT = new URL('assets/img/charts/', root);
 const W = 1200;
 const H = 675;
+/** Responsive widths written next to the 1200 px file (<name>-600.webp, <name>-900.webp). */
+const VARIANTS = [600, 900];
 const C = { brand: '#0b4f8a', accent: '#f2b134', ink: '#1b2430', muted: '#5b6675', line: '#c9d2dd', soft: '#eef3f8', hi: '#fff4d6' };
 
 /** @param {string} name */
@@ -33,35 +36,42 @@ function person(x, base, h, label) {
 }
 
 /**
- * Frame: background, title, subtitle, footer.
- * @param {string} title @param {string} sub @param {string} body
+ * Frame: background, title, subtitle, footer. Body is a string (full height) or
+ * { body, h } from a chart that sizes its own height (no empty band).
+ * @param {string} title @param {string} sub @param {string|{body:string,h:number}} content
  */
-function frame(title, sub, body) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family="DejaVu Sans, Arial, sans-serif">
-<rect width="${W}" height="${H}" fill="#fff"/>
+function frame(title, sub, content) {
+  const body = typeof content === 'string' ? content : content.body;
+  const fh = typeof content === 'string' ? H : content.h;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${fh}" viewBox="0 0 ${W} ${fh}" font-family="DejaVu Sans, Arial, sans-serif">
+<rect width="${W}" height="${fh}" fill="#fff"/>
 <rect width="${W}" height="10" fill="${C.brand}"/>
 <text x="48" y="66" font-size="36" font-weight="700" fill="${C.ink}">${esc(title)}</text>
 <text x="48" y="102" font-size="21" fill="${C.muted}">${esc(sub)}</text>
 ${body}
-<text x="48" y="${H - 22}" font-size="17" fill="${C.muted}">Disegno in scala · misure in cm</text>
-<text x="${W - 48}" y="${H - 22}" font-size="18" font-weight="700" fill="${C.brand}" text-anchor="end">quantomisura.com</text>
+<text x="48" y="${fh - 22}" font-size="17" fill="${C.muted}">Disegno in scala · misure in cm</text>
+<text x="${W - 48}" y="${fh - 22}" font-size="18" font-weight="700" fill="${C.brand}" text-anchor="end">quantomisura.com</text>
 </svg>`;
 }
 
 /**
- * Plan view: rectangles (w × h cm) side by side on one baseline, to scale, plus a person.
+ * Rectangles (w × h cm) side by side on one baseline, to scale. Front views get a standing
+ * person for scale; plan (top) views get a 1 m scale bar instead (a standing person makes no
+ * sense seen from above). The image is only as tall as the drawing needs.
  * @param {{w:number,h:number,name:string,hi?:boolean}[]} rects
  * @param {{person?: boolean}} [opt]
+ * @returns {{body:string,h:number}}
  */
 function rectsRow(rects, opt = {}) {
   const left = 48;
   const right = W - 48 - (opt.person ? 90 : 0);
   const gap = 28;
   const top = 175;
-  const base = H - 105;
   const maxH = Math.max(...rects.map((r) => r.h), opt.person ? 175 : 0);
   const sumW = rects.reduce((s, r) => s + r.w, 0);
-  const scale = Math.min((right - left - gap * (rects.length - 1)) / sumW, (base - top) / maxH);
+  const scale = Math.min((right - left - gap * (rects.length - 1)) / sumW, (H - 105 - top) / maxH);
+  const base = top + Math.ceil(maxH * scale);
+  const h = base + (opt.person ? 105 : 120);
   let x = left;
   let out = '';
   for (const r of rects) {
@@ -73,8 +83,15 @@ function rectsRow(rects, opt = {}) {
     out += `<text x="${x + w / 2}" y="${base - h / 2 + 7}" text-anchor="middle" font-size="${w < 100 ? 16 : 19}" font-weight="700" fill="${r.hi ? C.ink : C.brand}">${it(r.w)} × ${it(r.h)}</text>`;
     x += w + gap;
   }
-  if (opt.person) out += person(Math.min(x + 40, W - 48 - 40), base, 175 * scale, '175 cm');
-  return out;
+  if (opt.person) {
+    out += person(Math.min(x + 40, W - 48 - 40), base, 175 * scale, '175 cm');
+  } else {
+    const len = 100 * scale;
+    const y = base + 44;
+    out += `<g stroke="${C.ink}" stroke-width="3"><line x1="${W - 48 - len}" x2="${W - 48}" y1="${y}" y2="${y}"/><line x1="${W - 48 - len}" x2="${W - 48 - len}" y1="${y - 9}" y2="${y + 9}"/><line x1="${W - 48}" x2="${W - 48}" y1="${y - 9}" y2="${y + 9}"/></g>`;
+    out += `<text x="${W - 48 - len - 12}" y="${y + 7}" text-anchor="end" font-size="18" fill="${C.ink}">1 m</text>`;
+  }
+  return { body: out, h };
 }
 
 /**
@@ -187,7 +204,7 @@ const bedChart = (id) => {
   return frame(
     `Letto ${s.label.toLowerCase()}: ${it(s.width)} × ${it(s.length)} cm`,
     'Misure standard del materasso in Italia, viste dall\'alto, a confronto',
-    rectsRow(bedSizes.map((/** @type {any} */ b) => ({ w: b.width, h: b.length, name: b.label, hi: b.id === id })), { person: true }),
+    rectsRow(bedSizes.map((/** @type {any} */ b) => ({ w: b.width, h: b.length, name: b.label, hi: b.id === id }))),
   );
 };
 
@@ -212,7 +229,7 @@ const charts = {
     rectsRow(mattressIds.map((id) => {
       const s = mattress.sizes.find((/** @type {{id:string}} */ x) => x.id === id);
       return { w: s.width, h: s.length, name: SHORT[id] };
-    }), { person: true }),
+    })),
   ),
   'piatto-doccia': frame(
     'Misure piatto doccia standard',
@@ -264,19 +281,23 @@ const page = await browser.newPage();
 const only = process.argv.slice(2);
 for (const [name, svg] of Object.entries(charts)) {
   if (only.length && !only.includes(name)) continue;
-  const dataUrl = await page.evaluate(async ({ svg, w, h }) => {
-    const img = new Image();
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
-    await img.decode();
-    const canvas = document.createElement('canvas');
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
-    ctx.drawImage(img, 0, 0);
-    return canvas.toDataURL('image/webp', 0.86);
-  }, { svg, w: W, h: H });
-  const buf = Buffer.from(dataUrl.split(',')[1], 'base64');
-  writeFileSync(new URL(`${name}.webp`, OUT), buf);
-  console.log(`${name}.webp ${Math.round(buf.length / 1024)} KB`);
+  const h = Number((/height="(\d+(?:\.\d+)?)"/.exec(svg) ?? [])[1]);
+  for (const w of [W, ...VARIANTS]) {
+    const dataUrl = await page.evaluate(async ({ svg, w, h }) => {
+      const img = new Image();
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      await img.decode();
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = /** @type {CanvasRenderingContext2D} */ (canvas.getContext('2d'));
+      ctx.drawImage(img, 0, 0, w, h);
+      return canvas.toDataURL('image/webp', 0.86);
+    }, { svg, w, h: Math.round((h * w) / W) });
+    const buf = Buffer.from(dataUrl.split(',')[1], 'base64');
+    const file = w === W ? `${name}.webp` : `${name}-${w}.webp`;
+    writeFileSync(new URL(file, OUT), buf);
+    console.log(`${file} ${Math.round(buf.length / 1024)} KB`);
+  }
 }
 await browser.close();

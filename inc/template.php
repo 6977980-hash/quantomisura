@@ -245,7 +245,8 @@ function qm_assemble_misura( $html, $tool, $ad_tool, $ad_mid ) {
 /**
  * Size-chart figure of a misura page (front matter image + image_alt): replaces the
  * <!-- qm:chart --> marker, else goes right after the first table. Width/height attributes
- * reserve the space (no layout shift); the image is lazy-loaded (below the answer box).
+ * reserve the space (no layout shift). On desktop the chart is the LCP element, so it loads
+ * eagerly with high priority; srcset offers the 600/900 px variants made by tooling/scripts/charts.js.
  *
  * @param string $html    Page content HTML.
  * @param int    $post_id Page ID.
@@ -259,9 +260,22 @@ function qm_insert_chart( $html, $post_id ) {
 	if ( ! $size ) {
 		return (string) preg_replace( '#(?:<p>\s*)?<!--\s*qm:chart\s*-->(?:\s*</p>)?#', '', $html );
 	}
+	$srcset = array();
+	foreach ( array( 600, 900 ) as $width ) {
+		$variant = (string) preg_replace( '#\.webp$#', '-' . $width . '.webp', $path );
+		if ( $variant !== $path && $width < (int) $size[0] && is_readable( QM_DIR . '/' . $variant ) ) {
+			$srcset[] = esc_url( qm_asset_url( $variant ) ) . ' ' . $width . 'w';
+		}
+	}
+	$responsive = '';
+	if ( $srcset ) {
+		$srcset[]   = esc_url( qm_asset_url( $path ) ) . ' ' . (int) $size[0] . 'w';
+		$responsive = sprintf( ' srcset="%s" sizes="(min-width: 47em) 704px, calc(100vw - 2rem)"', implode( ', ', $srcset ) );
+	}
 	$figure = sprintf(
-		'<figure class="qm-chart"><img src="%1$s" width="%2$d" height="%3$d" alt="%4$s" loading="lazy" decoding="async"></figure>',
+		'<figure class="qm-chart"><img src="%1$s"%2$s width="%3$d" height="%4$d" alt="%5$s" fetchpriority="high" decoding="async"></figure>',
 		esc_url( qm_asset_url( $path ) ),
+		$responsive,
 		(int) $size[0],
 		(int) $size[1],
 		esc_attr( $alt )
