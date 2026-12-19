@@ -5,8 +5,8 @@ description: Il letto king size in Italia misura di solito 180 × 200 cm, 20 cm 
 template: templates/page-misura.php
 parent: camera-da-letto
 next: misure-materassi
-related: misure-letto-matrimoniale, misure-letto-alla-francese, misure-materassi, distanza-letto-armadio
-checked: 2026-12-14
+related: misure-letto-matrimoniale, misure-letto-alla-francese, misure-materassi, misure-lenzuola, distanza-letto-armadio
+checked: 2026-12-19
 item: bed-king-size
 image: assets/img/charts/letto-king-size.webp
 image_alt: Disegno in scala dei letti standard italiani: il king size 180 × 200 cm a confronto con matrimoniale, alla francese, una piazza e mezza e singolo
@@ -53,15 +53,16 @@ Di solito 200 cm. Alcuni produttori vendono anche 180 × 190 cm come matrimonial
 
 ### Il king size americano ha le stesse misure?
 
-No. Le misure americane sono diverse da quelle europee: se compri lenzuola o materassi di un marchio americano, controlla le misure in centimetri.
+No. Il king americano misura **76 × 80 pollici, cioè circa 193 × 203 cm**: 13 cm più largo e 3 cm più lungo del king size venduto in Italia. Lenzuola e materassi americani non vanno bene su un letto italiano 180 × 200: controlla sempre le misure in centimetri.
 
 ### Che lenzuola servono per un king size?
 
-Le lenzuola con angoli devono avere la misura esatta del materasso, di solito 180 × 200 cm.
+Le lenzuola con angoli devono avere la misura esatta del materasso, di solito 180 × 200 cm. Lenzuolo sopra, copripiumino e federe sono nella pagina sulle [misure delle lenzuola](/misure-lenzuola/).
 
 ## Fonti
 
 - [Misure camera da letto](https://www.arredamento.it/misure-camera-da-letto.asp) (arredamento.it): prodotti king size larghi 180 cm; 60 cm intorno al letto; 70 cm tra letto e armadio.
 - [Misure letto matrimoniale](https://www.arredamento.it/misure-letto-matrimoniale.asp) (arredamento.it): matrimoniali da 160 a 180 cm di larghezza e 200 cm di lunghezza.
-- [Bed size](https://en.wikipedia.org/wiki/Bed_size) (Wikipedia): king size 180 × 200 cm in Europa; 200 cm è la lunghezza più comune in Europa; matrimoniale italiano 160 × 190 e 180 × 190 cm.
+- [Bed size](https://en.wikipedia.org/wiki/Bed_size) (Wikipedia): king size 180 × 200 cm in Europa; 200 cm è la lunghezza più comune in Europa; matrimoniale italiano 160 × 190 e 180 × 190 cm; king americano 76 × 80 pollici (circa 193 × 203 cm).
 - [D.M. 5 luglio 1975](https://www.bosettiegatti.eu/info/norme/statali/1975_dm_05_07.htm): superficie minima delle camere da letto.
+- [VALEVÅG materasso, misure disponibili](https://www.ikea.com/it/it/p/valevag-materasso-a-molle-insacchettate-rigido-azzurro-40450680/) (IKEA Italia, scheda prodotto): materassi venduti in 80 × 200, 90 × 200, 120 × 200, 140 × 200, 160 × 190, 160 × 200 e 180 × 200 cm.

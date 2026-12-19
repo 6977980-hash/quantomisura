@@ -122,7 +122,7 @@ for (const { path, kind } of PAGES) {
       // Visible byline under the H1: same author and same date as the JSON-LD.
       const byline = page.locator('.qm-byline');
       await expect(byline).toHaveCount(1);
-      await expect(byline.locator('time')).toHaveAttribute('datetime', a.dateModified.slice(0, 10));
+      await expect(byline.locator('time').first()).toHaveAttribute('datetime', a.dateModified.slice(0, 10));
       if (a.author['@id'].endsWith('#author')) {
         const [person] = nodesOfType(doc, 'Person');
         // Linked (rel=author) to the about page when it exists; the fixtures have none.

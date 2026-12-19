@@ -5,9 +5,9 @@
       "title": "Bed size (sezione Italia)",
       "publisher": "Wikipedia",
       "url": "https://en.wikipedia.org/wiki/Bed_size",
-      "checked": "2026-12-14",
+      "checked": "2026-12-19",
       "status": "ok",
-      "quote": "Italy: una piazza (singolo) 80 × 190 and 90 × 190; una piazza e mezza 120 × 190; piazza e mezza francese 140 × 190; due piazze (matrimoniale) 160 × 190 and 180 × 190. / Italia: una piazza e mezza o letto da prete. / France: the most common sizes for double beds are Valet size 140 × 190, Queen size 160 × 200, King size 180 × 200. / Today, the 200 cm length is the most common bed length sold by pan-European retailers."
+      "quote": "Italy: una piazza (singolo) 80 × 190 and 90 × 190; una piazza e mezza 120 × 190; piazza e mezza francese 140 × 190; due piazze (matrimoniale) 160 × 190 and 180 × 190. / Italia: una piazza e mezza o letto da prete. / France: the most common sizes for double beds are Valet size 140 × 190, Queen size 160 × 200, King size 180 × 200. / Today, the 200 cm length is the most common bed length sold by pan-European retailers. / North America: King 76 × 80 in (193 cm × 202 cm in the US)."
     },
     "arredamento-camera-misure": {
       "title": "Misure camera da letto",
@@ -47,9 +47,9 @@
       "title": "D.M. 5 luglio 1975 (requisiti igienico-sanitari dei locali d'abitazione), art. 1 e 2",
       "publisher": "Bosetti & Gatti (testo della norma)",
       "url": "https://www.bosettiegatti.eu/info/norme/statali/1975_dm_05_07.htm",
-      "checked": "2026-12-18",
+      "checked": "2026-12-19",
       "status": "ok",
-      "quote": "Le stanze da letto debbono avere una superficie minima di mq 9, se per una persona, e di mq 14, se per due persone. / L'altezza minima interna utile dei locali adibiti ad abitazione è fissata in m 2,70. / Art. 1: nei comuni montani al di sopra dei m 1000 sul livello del mare può essere consentita una riduzione dell'altezza minima dei locali abitabili a m 2,55."
+      "quote": "Le stanze da letto debbono avere una superficie minima di mq 9, se per una persona, e di mq 14, se per due persone. / L'altezza minima interna utile dei locali adibiti ad abitazione è fissata in m 2,70. / Art. 1: nei comuni montani al di sopra dei m 1000 sul livello del mare può essere consentita una riduzione dell'altezza minima dei locali abitabili a m 2,55. / Pubblicato nella Gazzetta Ufficiale n. 190 del 18 luglio 1975 (non presente su Normattiva, che raccoglie gli atti statali; testo riportato da Bosetti & Gatti)."
     },
     "mattress-tolerance": {
       "title": "Gioco massimo tra materasso e rete (5 cm)",
@@ -171,6 +171,94 @@
       "checked": "2026-12-19",
       "status": "ok",
       "quote": "Angolari Quadrati: cm. 65x65 70x70 75x75 80x80 90x90. / doccia standard: 70 x 90 cm. Già 80 x 90 cm potrebbero essere più agevoli. / possiamo suggerire come dimensioni minime del piatto doccia 80 cm di profondità e 140 cm di lunghezza"
+    },
+    "normattiva-dm-236-1989": {
+      "title": "D.M. 14 giugno 1989, n. 236 (barriere architettoniche), testo ufficiale",
+      "publisher": "Normattiva",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:ministero.lavori.pubblici:decreto:1989-06-14;236",
+      "checked": "2026-12-19",
+      "status": "ok",
+      "quote": "Art. 1 - Le norme contenute nel presente decreto si applicano: 1) agli edifici privati di nuova costruzione, residenziali e non, ivi compresi quelli di edilizia residenziale convenzionata; 2) agli edifici di edilizia residenziale pubblica sovvenzionata ed agevolata, di nuova costruzione; 3) alla ristrutturazione degli edifici privati di cui ai precedenti punti 1) e 2), anche se preesistenti alla entrata in vigore del presente decreto; 4) agli spazi esterni di pertinenza degli edifici di cui ai punti precedenti. (Luce netta 80/75 cm e maniglie 85–95 cm: punto 8.1.1, riportati da edilizia-porte.)"
+    },
+    "normattiva-dpr-380-art24": {
+      "title": "D.P.R. 6 giugno 2001, n. 380, art. 24 (agibilità), comma 5-bis",
+      "publisher": "Normattiva",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:2001-06-06;380~art24",
+      "checked": "2026-12-19",
+      "status": "ok",
+      "quote": "Nelle more della definizione dei requisiti di cui all'articolo 20, comma 1-bis, il progettista abilitato è autorizzato ad asseverare la conformità del progetto alle norme igienico-sanitarie nelle seguenti ipotesi: a) locali con un'altezza minima interna inferiore a 2,70 metri fino al limite massimo di 2,40 metri; b) alloggio monostanza, con una superficie minima, comprensiva dei servizi, inferiore a 28 metri quadrati, fino al limite massimo di 20 metri quadrati, per una persona [...]"
+    },
+    "eclisse-unico": {
+      "title": "Scheda tecnica controtelaio ECLISSE Unico (anta singola)",
+      "publisher": "ECLISSE (PDF del produttore, copia di un rivenditore)",
+      "url": "https://cdn.shopify.com/s/files/1/0553/5118/1409/files/unico-est-int_eclisse.pdf",
+      "checked": "2026-12-19",
+      "status": "ok",
+      "quote": "Misure espresse in mm. Luce passaggio 800 x 2000/2100 — Massimo ingombro 1715 x 2090/2190; 750 x 2000/2100 — 1665 x 2090/2190; 900 x 2000/2100 — 1915 x 2090/2190."
+    },
+    "ikea-valevag": {
+      "title": "VALEVÅG materasso a molle insacchettate: misure disponibili",
+      "publisher": "IKEA Italia (scheda prodotto)",
+      "url": "https://www.ikea.com/it/it/p/valevag-materasso-a-molle-insacchettate-rigido-azzurro-40450680/",
+      "checked": "2026-12-19",
+      "status": "ok",
+      "quote": "Misure: 80x200 cm, 90x200 cm, 120x200 cm, 140x200 cm, 160x190 cm, 160x200 cm, 180x200 cm."
+    },
+    "iperceramica-shiba-80x80": {
+      "title": "SHIBA PD 80x80 H3, piatto doccia in ceramica: scheda tecnica",
+      "publisher": "Iperceramica (scheda tecnica PDF)",
+      "url": "https://www.iperceramica.it/manuali/scheda-tecnica-70615.pdf",
+      "checked": "2026-12-19",
+      "status": "ok",
+      "quote": "SHIBA PD cm 80x80 H3 CERAMICA BIANCO. Piatto Doccia in Ceramica. Dimensioni: 80x80x3 cm. Peso: 26 kg. Installazione: filo pavimento / in appoggio. Tolleranza massima ± 1.5 %. (Scheda 70614: 140x70x3 cm, ceramica.)"
+    },
+    "en-1334": {
+      "title": "EN 1334:1996 Domestic furniture. Beds and mattresses. Methods of measurement and recommended tolerances",
+      "publisher": "BSI (scheda della norma)",
+      "url": "https://knowledge.bsigroup.com/products/domestic-furniture-beds-and-mattresses-methods-of-measurement-and-recommended-tolerances",
+      "checked": "2026-12-19",
+      "status": "ok",
+      "quote": "This European Standard describes methods of measurement for the determination of the dimensions of all types of domestic mattresses, bed frames, divans and bed bases intended for adult size. It also includes recommended tolerances based on any nominal dimension in order to ensure the correct fit between the bed components. (Recepita in Italia come UNI EN 1334; i valori delle tolleranze sono nel testo a pagamento.)"
+    },
+    "collezionecasa-lenzuola": {
+      "title": "Guida alle misure lenzuola: dimensioni per ogni letto",
+      "publisher": "Collezione Casa (blog del negozio, 17/03/2026, aggiornato 20/09/2026)",
+      "url": "https://collezionecasa.it/news/biancheria-da-letto/misure-lenzuola",
+      "checked": "2026-12-19",
+      "status": "ok",
+      "quote": "Singolo: sotto 80/90 × 190/200 cm, sopra circa 150/170 × 270/290 cm. / Una piazza e mezza: sotto circa 120 × 190/200, sopra circa 180/200 × 270/290. / Francese: sotto circa 140 × 190/200, sopra circa 220 × 270/290. / Matrimoniale: sotto circa 160/180 × 190/200, sopra circa 240/270 × 270/300. / King size: sotto in base al materasso, sopra circa 260/280 × 280/300. / le federe standard da 50x80 cm. / Altezza angoli: materasso 14–20 cm → 30–38 cm; 20–25 → 38–40; 25–30 → 40–45; oltre 30 → 45–50."
+    },
+    "carillo-lenzuola": {
+      "title": "Guida alle dimensioni del letto e alla misura delle lenzuola",
+      "publisher": "Carillo Home (produttore di biancheria, 28/01/2021)",
+      "url": "https://www.carillohome.com/blog/guida-alle-dimensioni-del-letto-matrimoniale-e-alla-misura-delle-lenzuola/",
+      "checked": "2026-12-19",
+      "status": "ok",
+      "quote": "Singolo (90×200): lenzuolo sopra 160×290, copripiumino 155×200. / Una piazza e mezza: lenzuolo sopra 180×290, copripiumino 200×200. / Francese (140×200): lenzuolo sopra 240×290, copripiumino 220×220. / Matrimoniale: lenzuolo sopra 250×290, copripiumino 255×200. / Lenzuolo sotto: della misura del materasso."
+    },
+    "ikea-lenzuolo-angoli": {
+      "title": "RÖNNVECKMAL lenzuolo con angoli",
+      "publisher": "IKEA Italia (scheda prodotto)",
+      "url": "https://www.ikea.com/it/it/p/roennveckmal-lenzuolo-con-angoli-bianco-90532626",
+      "checked": "2026-12-19",
+      "status": "ok",
+      "quote": "Misure: 90x200, 140x200, 160x200, 180x200 cm. Spessore max materasso 36 cm; adatto a materassi di max 36 cm di altezza."
+    },
+    "ikea-copripiumini": {
+      "title": "Copripiumini e federe",
+      "publisher": "IKEA Italia (catalogo)",
+      "url": "https://www.ikea.com/it/it/cat/copripiumini-e-federe-10680/",
+      "checked": "2026-12-19",
+      "status": "ok",
+      "quote": "Copripiumino e 2 federe, 240x220/50x80 cm. / Copripiumino e federa, 150x200/50x80 cm."
+    },
+    "in3giorni-queen": {
+      "title": "Che cos'è il letto queen?",
+      "publisher": "in3giorni (FAQ con citazioni di produttori)",
+      "url": "https://in3giorni.com/faq/che-cose-il-letto-queen",
+      "checked": "2026-12-19",
+      "status": "ok",
+      "quote": "Le misure del letto queen size sono di norma 150X190 cm o 150X200 cm. / Il letto queen size corrisponde alle misure 150x200 cm. / Le dimensioni del letto Queen sono infatti 150 o 160 cm di larghezza per 200 cm di lunghezza."
     }
   }
 }

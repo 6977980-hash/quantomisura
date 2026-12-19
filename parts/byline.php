@@ -1,8 +1,10 @@
 <?php
 /**
  * Byline under the H1 of a misura page: the real author from content/site.json (linked to the
- * page about them) and the "updated" date, the same date as dateModified in the JSON-LD.
- * Without an author name only the date is shown (never an invented person).
+ * page about them), the "updated" date (the same date as dateModified in the JSON-LD) and the
+ * date the measurements were last checked against the sources (front matter "checked"), in one
+ * line so the two dates are not confused (audit 2026-12-18, E-03).
+ * Without an author name only the dates are shown (never an invented person).
  *
  * @package QuantoMisura
  */
@@ -20,6 +22,11 @@ if ( '' !== $qm_author['name'] ) {
 }
 if ( '' !== $qm_date ) {
 	$qm_parts[] = 'Aggiornato il <time datetime="' . esc_attr( $qm_ymd ) . '">' . esc_html( $qm_date ) . '</time>';
+}
+$qm_checked_ymd = (string) get_post_meta( (int) get_the_ID(), '_qm_checked', true );
+$qm_checked     = qm_date_it( $qm_checked_ymd );
+if ( '' !== $qm_checked ) {
+	$qm_parts[] = 'misure controllate il <time datetime="' . esc_attr( $qm_checked_ymd ) . '">' . esc_html( $qm_checked ) . '</time>';
 }
 if ( ! $qm_parts ) {
 	return;

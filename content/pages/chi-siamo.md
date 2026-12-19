@@ -18,11 +18,11 @@ QuantoMisura è stato fondato da **Ali Ahmad**, che lo gestisce dal Pakistan. Al
 - **Una risposta subito**: le misure standard nella prima frase di ogni pagina.
 - **Una tabella e un disegno in scala** per confrontare le misure.
 - **Lo strumento «Ci sta?»**: inserisci le misure della tua stanza o della tua nicchia e vedi quali misure standard entrano.
-- **Le fonti**: ogni misura ha una fonte, indicata in fondo alla pagina, e la data dell'ultimo controllo.
+- **Le fonti**: ogni misura standard ha una fonte, indicata in fondo alla pagina, con la data in cui abbiamo controllato le misure. I pochi valori di comfort che sono nostre stime sono elencati nella pagina [Metodologia e fonti](/metodologia-e-fonti/).
 
 ## Come si mantiene il sito
 
-Il sito è gratuito e si mantiene con la pubblicità. Gli spazi pubblicitari sono sempre segnalati con la scritta «Pubblicità» e sono separati dallo strumento. Non vendiamo mobili e nessun produttore o negozio paga per comparire nelle nostre pagine.
+Il sito è gratuito. Oggi non mostra pubblicità; in futuro potrà essere sostenuto da annunci pubblicitari, sempre segnalati con la scritta «Pubblicità» e separati dallo strumento. Non vendiamo mobili e nessun produttore o negozio paga per comparire nelle nostre pagine: quando citiamo la scheda di un prodotto è solo come esempio di misura.
 
 ## Come lavoriamo
 

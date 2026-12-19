@@ -16,7 +16,7 @@ $qm_footer_pages = qm_footer_pages();
 				<?php echo qm_logo_svg(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static SVG. ?>
 				<span class="qm-brand__name">Quanto<strong>Misura</strong></span>
 			</a>
-			<p>Misure standard per la casa, con fonti verificate e lo strumento «Ci sta?».</p>
+			<p>Misure standard per la casa, con le fonti di ogni misura e lo strumento «Ci sta?».</p>
 			<p class="qm-footer__note">Le misure sono indicative: controlla sempre le misure reali del prodotto e del tuo spazio prima di comprare.</p>
 		</div>
 		<?php if ( $qm_footer_pages ) : ?>

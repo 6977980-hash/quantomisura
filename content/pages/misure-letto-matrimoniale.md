@@ -5,8 +5,8 @@ description: Il letto matrimoniale standard in Italia misura 160 × 190 cm (anch
 template: templates/page-misura.php
 parent: camera-da-letto
 next: misure-materassi
-related: misure-letto-king-size, misure-letto-alla-francese, misure-letto-una-piazza-e-mezza, misure-materassi, distanza-letto-armadio
-checked: 2026-12-14
+related: misure-letto-king-size, misure-letto-alla-francese, misure-letto-una-piazza-e-mezza, misure-materassi, misure-lenzuola, distanza-letto-armadio
+checked: 2026-12-19
 item: bed-matrimoniale
 image: assets/img/charts/letto-matrimoniale.webp
 image_alt: Disegno in scala dei letti standard italiani: il matrimoniale 160 × 190 cm a confronto con singolo, una piazza e mezza, alla francese e king size
@@ -37,13 +37,17 @@ Un armadio con ante a battente è profondo circa **60 cm** e le ante hanno bisog
 
 In linea generale, il D.M. 5 luglio 1975 chiede per una camera da letto per due persone una superficie di **almeno 14 m²**; per una persona bastano 9 m². L'altezza minima dei locali di abitazione è di 2,70 m. Sono minimi per l'abitabilità, non misure di comfort: il comfort dipende anche da porte, finestre e armadio.
 
-Ci sono eccezioni: nei comuni di montagna sopra i 1.000 m l'altezza può scendere a 2,55 m, e dal 2024 la legge «Salva casa» (L. 105/2024) permette in certi casi, con l'asseverazione di un tecnico, locali alti fino a 2,40 m. Anche regioni e comuni possono avere regole proprie: per un caso concreto chiedi all'ufficio tecnico del tuo Comune o a un tecnico abilitato.
+Ci sono eccezioni: nei comuni di montagna sopra i 1.000 m l'altezza può scendere a 2,55 m, e dal 2024 la legge «Salva casa» (L. 105/2024) permette in certi casi, con l'asseverazione di un tecnico, locali alti fino a 2,40 m ([art. 24 del D.P.R. 380/2001](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:2001-06-06;380~art24), comma 5-bis). Anche regioni e comuni possono avere regole proprie: per un caso concreto chiedi all'ufficio tecnico del tuo Comune o a un tecnico abilitato.
 
 Se la parete dove appoggi la testiera misura almeno 3 metri, c'è posto anche per due comodini piccoli ai lati del letto.
 
 ## Meglio 160 × 190 o 160 × 200?
 
-La larghezza è la stessa, cambia la lunghezza: 10 cm in più. Il 160 × 200 è la scelta più comune per chi è alto o non vuole i piedi fuori dal materasso; il 160 × 190 resta la misura classica italiana e lascia 10 cm in più di passaggio ai piedi del letto. Prima di scegliere, controlla che lenzuola e coprimaterasso siano della stessa lunghezza.
+La larghezza è la stessa, cambia la lunghezza: 10 cm in più. Il 160 × 200 è la scelta più comune per chi è alto o non vuole i piedi fuori dal materasso; il 160 × 190 resta la misura classica italiana e lascia 10 cm in più di passaggio ai piedi del letto. Prima di scegliere, controlla che [lenzuola](/misure-lenzuola/) e coprimaterasso siano della stessa lunghezza.
+
+## Esiste il matrimoniale queen size?
+
+In Italia il «queen size» non è una misura standard: molti negozi chiamano così un letto da **150 × 190 o 150 × 200 cm**, un po' più stretto del matrimoniale classico, altri usano il nome per il 160 × 200 cm, come in Francia. Se trovi la scritta «queen», guarda sempre le misure in centimetri del materasso.
 
 ## Il letto occupa più spazio del materasso?
 
@@ -85,9 +89,12 @@ Circa 70 cm è la misura considerata ideale per passare e aprire cassetti e ante
 
 ## Fonti
 
-- [Bed size, sezione Italia](https://en.wikipedia.org/wiki/Bed_size) (Wikipedia): misure standard dei letti italiani.
+- [Bed size, sezione Italia](https://en.wikipedia.org/wiki/Bed_size) (Wikipedia): misure standard dei letti italiani; in Francia il «queen size» è 160 × 200 cm.
 - [Misure camera da letto](https://www.arredamento.it/misure-camera-da-letto.asp) (arredamento.it): 60 cm intorno al letto, 70 cm tra letto e armadio, armadio profondo 60 cm, matrimoniale 160 × 200, king size largo 180 cm.
 - [Camera matrimoniale piccola](https://www.arredamento.it/camera-matrimoniale-piccola.asp) (arredamento.it): passaggio di 50–60 cm.
 - [Misure letto matrimoniale](https://www.arredamento.it/misure-letto-matrimoniale.asp) (arredamento.it): larghezze da 160 a 180 cm.
 - [D.M. 5 luglio 1975](https://www.bosettiegatti.eu/info/norme/statali/1975_dm_05_07.htm): superficie minima delle camere da letto e altezza dei locali, con la riduzione a 2,55 m nei comuni sopra i 1.000 m.
 - [Requisiti minimi per l'abitabilità e decreto Salva casa](https://www.edilizia.com/guide/requisiti-minimi-per-labitabilita-le-modifiche-del-decreto-salva-casa) (edilizia.com): deroga asseverata fino a 2,40 m (art. 24 del D.P.R. 380/2001, modificato dalla L. 105/2024); i 9 e 14 m² delle camere non cambiano automaticamente.
+- [VALEVÅG materasso, misure disponibili](https://www.ikea.com/it/it/p/valevag-materasso-a-molle-insacchettate-rigido-azzurro-40450680/) (IKEA Italia, scheda prodotto): materassi venduti in 80 × 200, 90 × 200, 120 × 200, 140 × 200, 160 × 190, 160 × 200 e 180 × 200 cm.
+- [Che cos'è il letto queen?](https://in3giorni.com/faq/che-cose-il-letto-queen) (in3giorni): queen size di norma 150 × 190 o 150 × 200 cm, a volte 160 × 200 cm.
+- [D.P.R. 380/2001, art. 24](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:2001-06-06;380~art24) (Normattiva, testo ufficiale): comma 5-bis, deroga asseverata per locali alti fino a 2,40 m.

@@ -145,6 +145,40 @@ function bedWardrobe() {
 ${dim(left, x1, `${it(bedL)} cm`, C.muted)}${dim(x1, x2, `${it(pass)} cm`, C.ink)}${dim(x2, x3, `${it(depth)} cm`, C.brand)}`;
 }
 
+/**
+ * Plan view: a flat sheet laid over a mattress (both to scale), several pairs side by side.
+ * @param {{sheet:[number,number],mat:[number,number],name:string}[]} pairs
+ */
+function sheetsOver(pairs) {
+  const left = 48;
+  const right = W - 48;
+  const gap = 90;
+  const top = 185;
+  const base = H - 80;
+  const maxH = Math.max(...pairs.map((p) => p.sheet[1]));
+  const sumW = pairs.reduce((s, p) => s + p.sheet[0], 0);
+  const scale = Math.min((right - left - gap * (pairs.length - 1)) / sumW, (base - top) / maxH);
+  let x = left + (right - left - (sumW * scale + gap * (pairs.length - 1))) / 2;
+  let out = '';
+  for (const p of pairs) {
+    const sw = p.sheet[0] * scale;
+    const sh = p.sheet[1] * scale;
+    const mw = p.mat[0] * scale;
+    const mh = p.mat[1] * scale;
+    const y = base - sh;
+    const mx = x + (sw - mw) / 2;
+    const my = y + (sh - mh) / 2;
+    out += `<rect x="${x}" y="${y}" width="${sw}" height="${sh}" rx="4" fill="${C.hi}" stroke="${C.accent}" stroke-width="4" stroke-dasharray="10 6"/>`;
+    out += `<rect x="${mx}" y="${my}" width="${mw}" height="${mh}" rx="6" fill="${C.soft}" stroke="${C.brand}" stroke-width="3"/>`;
+    out += `<text x="${x + sw / 2}" y="${y - 40}" text-anchor="middle" font-size="21" font-weight="700" fill="${C.ink}">${esc(p.name)}</text>`;
+    out += `<text x="${x + sw / 2}" y="${y - 12}" text-anchor="middle" font-size="18" fill="${C.muted}">lenzuolo sopra ${it(p.sheet[0])} × ${it(p.sheet[1])}</text>`;
+    out += `<text x="${x + sw / 2}" y="${my + mh / 2 - 4}" text-anchor="middle" font-size="18" font-weight="700" fill="${C.brand}">materasso</text>`;
+    out += `<text x="${x + sw / 2}" y="${my + mh / 2 + 20}" text-anchor="middle" font-size="18" font-weight="700" fill="${C.brand}">${it(p.mat[0])} × ${it(p.mat[1])}</text>`;
+    x += sw + gap;
+  }
+  return out;
+}
+
 const bed = item('bed');
 const bedSizes = bed.sizes.filter((/** @type {{id:string}} */ s) => !['matrimoniale-200', 'matrimoniale-largo', 'singolo-largo-200', 'una-piazza-e-mezza-200', 'francese-200'].includes(s.id));
 /** @param {string} id */
@@ -197,6 +231,16 @@ const charts = {
     'Distanza tra letto e armadio: circa 70 cm',
     'Matrimoniale con struttura, passaggio comodo e armadio profondo 60 cm, visti dall\'alto',
     bedWardrobe(),
+  ),
+  // Sheets: sources carillo-lenzuola (lenzuolo sopra 250 × 290 matrimoniale, 160 × 290 singolo),
+  // ikea-valevag (materassi 160 × 200 e 90 × 200).
+  lenzuola: frame(
+    'Misure lenzuola: il lenzuolo sopra e il materasso',
+    'Matrimoniale e singolo visti dall\'alto, in scala: il lenzuolo sopra va rimboccato',
+    sheetsOver([
+      { sheet: [250, 290], mat: [160, 200], name: 'Matrimoniale' },
+      { sheet: [160, 290], mat: [90, 200], name: 'Singolo' },
+    ]),
   ),
   // Heights: sources arredamento-tavolo (tavolo 75–80, seduta 45), dlgs81-scrivania (70–80),
   // planner5d-piano-cucina (piano cucina 85–95, bar americano 110).

@@ -5,8 +5,8 @@ description: Il letto alla francese misura 140 × 190 cm, a metà tra piazza e m
 template: templates/page-misura.php
 parent: camera-da-letto
 next: misure-letto-matrimoniale
-related: misure-letto-una-piazza-e-mezza, misure-letto-matrimoniale, misure-materassi, distanza-letto-armadio
-checked: 2026-12-14
+related: misure-letto-una-piazza-e-mezza, misure-letto-matrimoniale, misure-materassi, misure-lenzuola, distanza-letto-armadio
+checked: 2026-12-19
 item: bed-francese
 image: assets/img/charts/letto-alla-francese.webp
 image_alt: Disegno in scala dei letti standard italiani: il letto alla francese 140 × 190 cm a confronto con le altre misure
@@ -20,6 +20,7 @@ Il letto alla francese misura **140 × 190 cm** (materasso e rete): 20 cm più l
 |---|---|---|
 | Una piazza e mezza | 120 cm | 190 cm |
 | **Alla francese** | **140 cm** | **190 cm** |
+| Alla francese lungo | 140 cm | 200 cm |
 | Matrimoniale | 160 cm | 190 cm |
 
 <!-- qm:chart -->
@@ -44,7 +45,7 @@ In linea generale, salvo deroghe e regole locali, per legge (D.M. 5 luglio 1975)
 
 ### Quanto è largo un letto alla francese?
 
-È largo 140 cm. La lunghezza standard in Italia è 190 cm.
+È largo 140 cm. La lunghezza standard in Italia è 190 cm; molto diffusa anche la versione 140 × 200 cm.
 
 ### Il letto alla francese è un matrimoniale?
 
@@ -52,7 +53,7 @@ Si usa spesso come piccolo matrimoniale, ma è 20 cm più stretto del matrimonia
 
 ### Che lenzuola servono per il letto alla francese?
 
-Le lenzuola con angoli vanno prese nella misura esatta: 140 × 190 cm (o 140 × 200 se il materasso è lungo). Le lenzuola matrimoniali piane si possono usare rimboccandole.
+Le lenzuola con angoli vanno prese nella misura esatta: 140 × 190 cm (o 140 × 200 se il materasso è lungo). Le lenzuola matrimoniali piane si possono usare rimboccandole. Le misure di lenzuola, copripiumino e federe sono nella pagina sulle [misure delle lenzuola](/misure-lenzuola/).
 
 ### Meglio alla francese o matrimoniale?
 
@@ -62,6 +63,7 @@ Per due persone che dormono ogni notte insieme il matrimoniale da 160 cm è più
 
 - [Bed size](https://en.wikipedia.org/wiki/Bed_size) (Wikipedia): Italia, «piazza e mezza francese» 140 × 190 cm; Francia, letto matrimoniale 140 × 190 cm tra le misure più comuni.
 - [Misure camera da letto](https://www.arredamento.it/misure-camera-da-letto.asp) (arredamento.it): letti larghi 140 cm detti alla francese; 60 cm intorno al letto; 70 cm tra letto e armadio.
-- [Misure letto matrimoniale](https://www.arredamento.it/misure-letto-matrimoniale.asp) (arredamento.it): in Francia il letto matrimoniale è largo 140 cm.
+- [Misure letto matrimoniale](https://www.arredamento.it/misure-letto-matrimoniale.asp) (arredamento.it): in Francia il letto matrimoniale è largo 140 cm e lungo 200 cm.
 - [Camera matrimoniale piccola](https://www.arredamento.it/camera-matrimoniale-piccola.asp) (arredamento.it): passaggio di 50–60 cm.
 - [D.M. 5 luglio 1975](https://www.bosettiegatti.eu/info/norme/statali/1975_dm_05_07.htm): superficie minima delle camere da letto.
+- [VALEVÅG materasso, misure disponibili](https://www.ikea.com/it/it/p/valevag-materasso-a-molle-insacchettate-rigido-azzurro-40450680/) (IKEA Italia, scheda prodotto): materassi venduti in 80 × 200, 90 × 200, 120 × 200, 140 × 200, 160 × 190, 160 × 200 e 180 × 200 cm.

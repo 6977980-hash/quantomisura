@@ -6,8 +6,8 @@ description: Misure standard dei piatti doccia: quadrati da 70 a 100 cm, rettang
 template: templates/page-misura.php
 parent: bagno
 next: misure-porta-standard
-related: misure-porta-standard, altezza-tavolo
-checked: 2026-12-14
+related: misure-porta-standard
+checked: 2026-12-19
 item: shower
 image: assets/img/charts/piatto-doccia.webp
 image_alt: Disegno in scala dei piatti doccia standard, quadrati da 70 × 70 a 100 × 100 cm e rettangolari da 70 × 90 a 90 × 120 cm
@@ -19,7 +19,7 @@ I piatti doccia quadrati standard misurano **70 × 70, 80 × 80, 90 × 90 e 100 
 
 | Forma | Misure standard (cm) |
 |---|---|
-| Quadrato | 70 × 70, 80 × 80, 90 × 90, 100 × 100 |
+| Quadrato | 70 × 70, 75 × 75, 80 × 80, 90 × 90, 100 × 100 |
 | Rettangolare | 70 × 90, 72 × 90, 70 × 100, 70 × 120, 80 × 100, 80 × 120, 90 × 120 |
 | Angolare semicircolare | 70 × 70, 80 × 80, 90 × 90 |
 | Piccolo | 65 × 65 |
@@ -34,7 +34,7 @@ La misura minima consigliata per una doccia è **70 × 70 cm**. Esistono piatti 
 
 ## Quale misura è comoda?
 
-Per una doccia comoda vale una larghezza di **almeno 80 cm**, con una lunghezza di 100 o 120 cm: per esempio 80 × 100 o 80 × 120 cm. Nei bagni grandi si trovano anche piatti da 90 × 120 cm e oltre, fino a 180–190 cm di lunghezza per le docce walk-in.
+Per una doccia comoda vale una larghezza di **almeno 80 cm**, con una lunghezza di 100 o 120 cm: per esempio 80 × 100 o 80 × 120 cm. Già un 80 × 90 cm è più comodo del classico 70 × 90. Nei bagni grandi si trovano anche piatti da 90 × 120 cm e oltre, fino a 180–190 cm di lunghezza per le docce walk-in.
 
 ## Quanto è spesso un piatto doccia?
 
@@ -42,11 +42,12 @@ Dipende dal materiale:
 
 | Materiale | Spessore o altezza del bordo |
 |---|---|
-| Ceramica | 8, 10 o 11 cm |
+| Ceramica tradizionale | 8, 10 o 11 cm |
+| Ceramica ribassata (slim) | da circa 3 cm |
 | Resina | circa 3 cm |
 | Acrilico | 2, 3 o 4 cm |
 
-Lo spessore conta se vuoi una doccia a filo pavimento o se devi alzare il piatto per lo scarico: chiedi conferma all'idraulico prima di comprare.
+I piatti in ceramica non sono più solo alti: esistono anche modelli ribassati, per esempio un piatto in ceramica 80 × 80 cm alto **3 cm**, da posare in appoggio o a filo pavimento. Lo spessore conta se vuoi una doccia a filo pavimento o se devi alzare il piatto per lo scarico: chiedi conferma all'idraulico prima di comprare.
 
 <!-- qm:ad -->
 
@@ -68,8 +69,11 @@ Conviene una larghezza di almeno 80 cm, con 100 o 120 cm di lunghezza.
 
 ### Quanto è alto un piatto doccia in ceramica?
 
-Di solito 8, 10 o 11 cm. I piatti in resina sono alti circa 3 cm.
+I modelli tradizionali sono alti 8, 10 o 11 cm; esistono anche piatti in ceramica ribassati alti circa 3 cm, come quelli in resina.
 
 ## Fonti
 
 - [Piatti doccia: misure](https://www.arredamento.it/piatti-doccia-misure.asp) (arredamento.it): misure standard quadrate, rettangolari e semicircolari, minimo 70 × 70 cm, piatto da 65 × 65 cm, larghezza comoda di almeno 80 cm, spessori per materiale, lunghezze fino a 190 cm.
+- [Piatto doccia: la guida alla scelta](https://www.arredamento.it/piatto-doccia-la-guida-alla-scelta.asp) (arredamento.it): quadrati da 65 × 65 a 90 × 90 cm (anche 75 × 75), rettangolari da 70 × 90 a 120 × 120 cm, lunghezze fino a 160–190 cm.
+- [Quanto misura un piatto doccia?](https://areasosta.com/faq/quanto-misura-un-piatto-doccia) (Areasosta): angolari quadrati 65 × 65, 70 × 70, 75 × 75, 80 × 80, 90 × 90 cm; doccia standard 70 × 90, più agevole 80 × 90 cm.
+- [Scheda tecnica piatto doccia SHIBA PD 80 × 80 H3](https://www.iperceramica.it/manuali/scheda-tecnica-70615.pdf) (Iperceramica, PDF): piatto in ceramica 80 × 80 × 3 cm, posa in appoggio o a filo pavimento.

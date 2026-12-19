@@ -5,8 +5,8 @@ description: Il letto singolo standard misura 80 × 190 cm; esistono anche 80 ×
 template: templates/page-misura.php
 parent: camera-da-letto
 next: misure-letto-una-piazza-e-mezza
-related: misure-letto-una-piazza-e-mezza, misure-letto-matrimoniale, misure-materassi, distanza-letto-armadio
-checked: 2026-12-14
+related: misure-letto-una-piazza-e-mezza, misure-letto-matrimoniale, misure-materassi, misure-lenzuola, distanza-letto-armadio
+checked: 2026-12-19
 item: bed-singolo
 image: assets/img/charts/letto-singolo.webp
 image_alt: Disegno in scala dei letti standard italiani: il letto singolo 80 × 190 cm a confronto con le misure più grandi
@@ -21,6 +21,7 @@ Il letto singolo standard in Italia misura **80 × 190 cm** (materasso e rete). 
 | Singolo standard | 80 cm | 190 cm |
 | Singolo lungo | 80 cm | 200 cm |
 | Singolo largo | 90 cm | 190 cm |
+| Singolo largo lungo | 90 cm | 200 cm |
 
 <!-- qm:chart -->
 
@@ -32,7 +33,7 @@ L'80 × 190 è la misura classica e la più facile da trovare per materassi e le
 
 ## E la lunghezza: 190 o 200 cm?
 
-Il 190 cm è lo standard italiano. Chi è alto sta più comodo con un 200 cm. Ricorda che materasso, rete e lenzuola con angoli devono avere la stessa lunghezza.
+Il 190 cm è lo standard italiano. Chi è alto sta più comodo con un 200 cm: si trovano sia l'80 × 200 sia il **90 × 200 cm**. Ricorda che materasso, rete e [lenzuola con angoli](/misure-lenzuola/) devono avere la stessa lunghezza.
 
 ## Quanto spazio serve per un letto singolo?
 
@@ -52,7 +53,7 @@ Il singolo standard è largo 80 cm; la versione larga misura 90 cm.
 
 ### Quanto è lungo un letto singolo?
 
-190 cm nella misura standard italiana, 200 cm nella versione lunga.
+190 cm nella misura standard italiana, 200 cm nella versione lunga (80 × 200 o 90 × 200 cm).
 
 ### Due letti singoli fanno un matrimoniale?
 
@@ -68,3 +69,5 @@ Oltre al materasso (80 × 190 cm) servono almeno 50–60 cm liberi sul lato da c
 - [Misure camera da letto](https://www.arredamento.it/misure-camera-da-letto.asp) (arredamento.it): singolo 80 × 200 cm, 60 cm intorno al letto, 70 cm tra letto e armadio.
 - [Camera matrimoniale piccola](https://www.arredamento.it/camera-matrimoniale-piccola.asp) (arredamento.it): passaggio di 50–60 cm.
 - [D.M. 5 luglio 1975](https://www.bosettiegatti.eu/info/norme/statali/1975_dm_05_07.htm): superficie minima delle camere da letto.
+- [VALEVÅG materasso, misure disponibili](https://www.ikea.com/it/it/p/valevag-materasso-a-molle-insacchettate-rigido-azzurro-40450680/) (IKEA Italia, scheda prodotto): materassi venduti in 80 × 200, 90 × 200, 120 × 200, 140 × 200, 160 × 190, 160 × 200 e 180 × 200 cm.
+- [Materassi: come scegliere](https://www.altroconsumo.it/casa-energia/materassi/come-scegliere/section) (Altroconsumo): materasso singolo 80/90 cm di larghezza per 190/200 cm di lunghezza.
