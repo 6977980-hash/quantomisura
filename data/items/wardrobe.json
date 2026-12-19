@@ -4,5 +4,6 @@
   "depth": { "cm": 60, "source": "arredamento-armadio-misure" },
   "doorWidth": { "cm": 50, "source": "arredamento-guida-armadio" },
   "passage": { "ok": 70, "warn": 50, "source": "arredamento-camera-misure arredamento-camera-piccola" },
-  "hinged": { "ok": 80, "source": "arredamento-armadio-misure" }
+  "hinged": { "ok": 80, "source": "arredamento-armadio-misure" },
+  "minDepth": { "cm": 40, "source": "arredamento-armadio-misure" }
 }

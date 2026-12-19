@@ -20,12 +20,32 @@ export function parseCm(input, options = {}) {
   if (typeof input !== 'string') {
     return null;
   }
-  const cleaned = input.trim().toLowerCase().replace(/\s*cm$/, '').replace(/\s+/g, '');
+  let cleaned = input.trim().toLowerCase().replace(/\s*cm$/, '').replace(/\s+/g, '');
+  // Italian thousands separator: "1.600" = 1600, "1.600,5" = 1600.5 (never 1,6).
+  if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(cleaned)) {
+    cleaned = cleaned.replace(/\./g, '');
+  }
   if (!/^\d+([.,]\d+)?$/.test(cleaned)) {
     return null;
   }
   const value = Number(cleaned.replace(',', '.'));
   return Number.isFinite(value) && value <= max ? value : null;
+}
+
+/**
+ * Smallest plausible size in cm for a room, niche, wall opening or bed frame. Below this the
+ * user has almost certainly typed metres ("3,50") instead of centimetres (350).
+ */
+export const MIN_SPACE_CM = 30;
+
+/**
+ * True when a typed room/niche/opening size looks like metres instead of centimetres.
+ *
+ * @param {number} cm Parsed value.
+ * @returns {boolean}
+ */
+export function looksLikeMetres(cm) {
+  return cm > 0 && cm < MIN_SPACE_CM;
 }
 
 /**
@@ -185,26 +205,34 @@ export function largestComfortableBed(room, sizes, cfg) {
  * @typedef {object} BedComparison
  * @property {BedSize} size
  * @property {BedResult} result
- * @property {number} side Smallest free space beside the bed (cm, can be negative).
+ * @property {number} side Smallest free space on the long sides of the bed (cm, can be negative).
  * @property {number} foot Free space at the foot of the bed (cm, can be negative).
+ * @property {number | null} head Free space behind the headboard (centre placement only), else null.
+ * @property {boolean} real True when this row uses the real footprint typed by the user.
  */
 
 /**
- * Every standard bed checked in the same room with the estimated footprint, smallest first.
+ * Every standard bed checked in the same room, smallest first. Every row uses the estimated
+ * footprint, except the chosen bed when the user typed its real outside size.
  *
  * @param {{ roomWidth: number, roomDepth: number, placement: BedPlacement }} room
  * @param {BedSize[]} sizes
  * @param {BedConfig} cfg
+ * @param {{ id: string, real: { width: number, length: number } | null }} [chosen]
  * @returns {BedComparison[]}
  */
-export function compareBeds(room, sizes, cfg) {
+export function compareBeds(room, sizes, cfg, chosen) {
   return [...sizes]
     .sort((a, b) => a.width * a.length - b.width * b.length)
     .map((size) => {
-      const result = checkBed({ ...room, bed: size }, cfg);
-      const sides = result.clearances.filter((c) => c.side !== 'piedi').map((c) => c.cm);
+      const real = chosen && chosen.real && chosen.id === size.id ? chosen.real : null;
+      const result = checkBed({ ...room, bed: size, real }, cfg);
+      const sides = result.clearances
+        .filter((c) => c.side === 'sinistra' || c.side === 'destra' || c.side === 'lato')
+        .map((c) => c.cm);
       const foot = result.clearances.find((c) => c.side === 'piedi')?.cm ?? 0;
-      return { size, result, side: Math.min(...sides), foot };
+      const head = result.clearances.find((c) => c.side === 'testata')?.cm ?? null;
+      return { size, result, side: Math.min(...sides), foot, head, real: real !== null };
     });
 }
 
@@ -235,7 +263,8 @@ export function bedroomArea(roomWidth, roomDepth, bedWidth, legal) {
  */
 
 /**
- * Standard mattresses that go into a bed frame (inner size), best match first.
+ * Standard mattresses that go into a bed frame (inner size), best match first. The frame may be
+ * typed in either order (width × length or length × width).
  * A mattress fits when it is not larger than the frame; it is a good match when the gap on
  * each side is within the tolerance.
  *
@@ -245,11 +274,14 @@ export function bedroomArea(roomWidth, roomDepth, bedWidth, legal) {
  * @returns {MattressMatch[]}
  */
 export function matchMattress(input, sizes, tolerance) {
+  // A frame typed as length × width (190 × 160) is the same frame: compare short side to width.
+  const frameWidth = Math.min(input.frameWidth, input.frameLength);
+  const frameLength = Math.max(input.frameWidth, input.frameLength);
   return sizes
-    .filter((s) => s.width <= input.frameWidth && s.length <= input.frameLength)
+    .filter((s) => s.width <= frameWidth && s.length <= frameLength)
     .map((size) => {
-      const gapWidth = r1(input.frameWidth - size.width);
-      const gapLength = r1(input.frameLength - size.length);
+      const gapWidth = r1(frameWidth - size.width);
+      const gapLength = r1(frameLength - size.length);
       /** @type {Level} */
       const level = gapWidth <= tolerance && gapLength <= tolerance ? 'ok' : 'warn';
       return { size, gapWidth, gapLength, level };
@@ -358,6 +390,7 @@ export function checkTable(input, cfg) {
 /**
  * @typedef {object} WardrobeConfig
  * @property {{ cm: number }} depth Typical wardrobe depth (default when the user leaves it empty).
+ * @property {{ cm: number }} [minDepth] Shallowest wardrobes on the market (some sliding models).
  * @property {{ cm: number }} doorWidth Typical hinged door leaf width (default).
  * @property {Threshold} passage Passage between bed and wardrobe (sliding doors).
  * @property {{ ok: number }} hinged Comfortable space in front of hinged doors (open door + passage).
@@ -406,4 +439,19 @@ export function checkWardrobe(input, cfg) {
     maxDepth: r1(input.roomDepth - input.bedLength - need),
     slidingLevel,
   };
+}
+
+/**
+ * What kind of wardrobe still leaves a comfortable passage, from the deepest one that fits.
+ * none = shallower than any wardrobe on sale (use another wall); shallow = only shallow models;
+ * standard = a standard-depth wardrobe fits.
+ *
+ * @param {number} maxDepth Deepest wardrobe that leaves a comfortable passage (cm).
+ * @param {WardrobeConfig} cfg
+ * @returns {'none' | 'shallow' | 'standard'}
+ */
+export function wardrobeDepthAdvice(maxDepth, cfg) {
+  if (maxDepth < (cfg.minDepth?.cm ?? cfg.depth.cm)) return 'none';
+  if (maxDepth < cfg.depth.cm) return 'shallow';
+  return 'standard';
 }

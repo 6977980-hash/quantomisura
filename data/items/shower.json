@@ -13,6 +13,10 @@
     { "id": "70x120", "width": 70, "depth": 120, "source": "arredamento-piatti-doccia" },
     { "id": "80x100", "width": 80, "depth": 100, "source": "arredamento-piatti-doccia" },
     { "id": "80x120", "width": 80, "depth": 120, "source": "arredamento-piatti-doccia" },
-    { "id": "90x120", "width": 90, "depth": 120, "source": "arredamento-piatti-doccia" }
-  ]
+    { "id": "90x120", "width": 90, "depth": 120, "source": "arredamento-piatti-doccia" },
+    { "id": "75x75", "width": 75, "depth": 75, "source": "arredamento-piatto-doccia-guida areasosta-piatto-doccia" },
+    { "id": "80x90", "width": 80, "depth": 90, "source": "areasosta-piatto-doccia" },
+    { "id": "80x140", "width": 80, "depth": 140, "source": "areasosta-piatto-doccia" }
+  ],
+  "longer": { "fromDepth": 140, "upTo": 190, "source": "arredamento-piatti-doccia arredamento-piatto-doccia-guida" }
 }

@@ -31,7 +31,7 @@ test.describe('bed tool on a misura page', () => {
     await expect(result(page)).toContainText('Ai piedi del letto: 70 cm (comodo)');
     await expect(result(page)).toContainText('Matrimoniale (160 × 190 cm)');
     const compare = result(page).locator('.qm-compare');
-    await expect(compare.locator('tbody tr')).toHaveCount(7);
+    await expect(compare.locator('tbody tr')).toHaveCount(10);
     await expect(compare.locator('.qm-compare__on')).toContainText(/Matrimoniale\s*160 × 190/);
     await expect(result(page)).toContainText('Misure indicative');
     expect(page.url()).not.toContain('?');
@@ -141,10 +141,18 @@ test.describe('universal tool on the home page', () => {
     await expect(result(page)).toContainText('120 × 80 cm');
     await expect(result(page)).toContainText('90 cm (comodo)');
 
+    // T-10: a square table for 8 is not offered.
     await page.selectOption('#qm-tab-shape', 'quadrato');
+    await expect(page.locator('#qm-tab-n option[value="8"]')).toBeDisabled();
+    await page.selectOption('#qm-tab-shape', 'rettangolare');
     await page.selectOption('#qm-tab-n', '8');
+    await expect(page.locator('#qm-tab-shape option[value="quadrato"]')).toBeDisabled();
+    await page.selectOption('#qm-tab-n', '4');
+    await page.fill('#qm-tab-w', '240');
     await page.click('#ci-sta button[type="submit"]');
     await expect(result(page)).toHaveAttribute('data-qm-level', 'warn');
+    await expect(result(page)).toContainText('80 cm (sufficiente)');
+    await expect(result(page)).toContainText('80 cm è il minimo');
 
     await picker.selectOption('wardrobe');
     await page.fill('#qm-war-room', '320');
@@ -160,6 +168,59 @@ test.describe('universal tool on the home page', () => {
     await expect(result(page)).toHaveAttribute('data-qm-level', 'ok');
     await expect(result(page)).toContainText('restano 75 cm');
     expect(problems).toEqual([]);
+  });
+
+  test('audit fixes: 90 × 200 mattress, 90 × 208 door, metres typed as cm', async ({ page }) => {
+    const problems = watchErrors(page);
+    await page.goto('/');
+    const picker = page.locator('#qm-tool-type');
+
+    await page.fill('#qm-bed-w', '3,50');
+    await page.fill('#qm-bed-d', '1.600');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(page.locator('#qm-bed-w-err')).toContainText('Sembra una misura in metri');
+    await expect(page.locator('#qm-bed-d')).not.toHaveAttribute('aria-invalid', 'true');
+    await expect(result(page)).toHaveCount(0);
+
+    await picker.selectOption('mattress');
+    await page.fill('#qm-mat-w', '90');
+    await page.fill('#qm-mat-l', '200');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toHaveAttribute('data-qm-level', 'ok');
+    await expect(result(page)).toContainText('Ci sta: materasso 90 × 200 cm');
+    await page.fill('#qm-mat-w', '190');
+    await page.fill('#qm-mat-l', '160');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toContainText('Ci sta: materasso 160 × 190 cm');
+
+    await picker.selectOption('door');
+    await page.fill('#qm-door-w', '90');
+    await page.fill('#qm-door-h', '208');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toContainText('Ci sta una porta 80 × 200 cm');
+    await page.fill('#qm-door-w', '80');
+    await page.fill('#qm-door-h', '210');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toContainText('Ci sta una porta 70 × 200 cm');
+    await page.fill('#qm-door-w', '60');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toHaveAttribute('data-qm-level', 'bad');
+    await expect(result(page)).toContainText('hai misurato la porta invece del foro');
+    expect(problems).toEqual([]);
+  });
+
+  test('bed in the centre: comparison shows sides and head gap apart', async ({ page }) => {
+    await page.goto('/misura-esempio-letto/');
+    await page.selectOption('#qm-bed-size', 'una-piazza-e-mezza');
+    await page.fill('#qm-bed-w', '300');
+    await page.fill('#qm-bed-d', '350');
+    await page.selectOption('#qm-bed-pos', 'centro');
+    await page.click('#ci-sta button[type="submit"]');
+    const compare = result(page).locator('.qm-compare');
+    await expect(compare.locator('thead')).toContainText('Dietro la testata');
+    const single = compare.locator('tbody tr').filter({ hasText: /Singolo\s*80 × 190/ });
+    await expect(single.locator('td').nth(0)).toHaveText('105');
+    await expect(single.locator('td').nth(2)).toHaveText('72,5');
   });
 
   test('result keeps the ad below the tool, never inside it', async ({ page }) => {

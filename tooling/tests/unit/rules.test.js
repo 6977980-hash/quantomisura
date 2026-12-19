@@ -15,6 +15,9 @@ import {
   fitDoors,
   checkTable,
   checkWardrobe,
+  wardrobeDepthAdvice,
+  looksLikeMetres,
+  parseCm,
 } from '../../../assets/js/calc.js';
 
 /** @param {string} name */
@@ -171,11 +174,11 @@ test('shower tray: largest first, rotation, exact fit, nothing fits', () => {
 
 test('door: needs the opening allowance; widest first', () => {
   const r = fitDoors({ openingWidth: 90, openingHeight: 215 }, door.sizes, door.opening);
-  assert.deepEqual(r.map((f) => f.size.id), ['80x210', '70x210', '60x210']);
+  assert.deepEqual(r.map((f) => f.size.id), ['80x210', '80x200', '70x210', '70x200', '60x210', '60x200']);
   assert.equal(r[0].needWidth, 90);
   assert.equal(r[0].needHeight, 215);
-  assert.deepEqual(fitDoors({ openingWidth: 89.9, openingHeight: 215 }, door.sizes, door.opening).map((f) => f.size.id), ['70x210', '60x210']);
-  assert.deepEqual(fitDoors({ openingWidth: 200, openingHeight: 214 }, door.sizes, door.opening), []);
+  assert.deepEqual(fitDoors({ openingWidth: 89.9, openingHeight: 215 }, door.sizes, door.opening).map((f) => f.size.id), ['70x210', '70x200', '60x210', '60x200']);
+  assert.deepEqual(fitDoors({ openingWidth: 200, openingHeight: 204 }, door.sizes, door.opening), []);
   assert.deepEqual(fitDoors({ openingWidth: 0, openingHeight: 0 }, door.sizes, door.opening), []);
 });
 
@@ -232,4 +235,106 @@ test('wardrobe: sliding doors and no room at all', () => {
   assert.equal(none.fits, false);
   assert.equal(none.level, 'bad');
   assert.equal(none.passage, -15);
+});
+
+/* Audit 2026-12-18, phase 1 (T-01 … T-10, S-01). */
+
+test('T-01/S-01: 200 cm mattresses are exact matches', () => {
+  for (const [w, l] of [[90, 200], [120, 200], [140, 200]]) {
+    const r = matchMattress({ frameWidth: w, frameLength: l }, mattress.sizes, mattress.tolerance.cm);
+    assert.equal(r[0].size.id, `${w}x${l}`);
+    assert.equal(r[0].level, 'ok');
+    assert.equal(r[0].gapWidth, 0);
+    assert.equal(r[0].gapLength, 0);
+  }
+});
+
+test('T-01/S-01: bed presets include 90, 120 and 140 × 200', () => {
+  for (const [w, l] of [[90, 200], [120, 200], [140, 200]]) {
+    assert.ok(bed.sizes.some((/** @type {{width:number,length:number}} */ s) => s.width === w && s.length === l), `${w}x${l}`);
+  }
+  assert.equal(bedSize('singolo-largo-200')?.label, 'Singolo largo');
+  assert.equal(bedSize('francese-200')?.label, 'Alla francese lunga');
+});
+
+test('T-02: comparison "ai lati" ignores the head gap in the centre', () => {
+  // Una piazza e mezza case from the audit (B5): room 300 x 350, centre.
+  const list = compareBeds({ roomWidth: 300, roomDepth: 350, placement: 'centro' }, bed.sizes, bedCfg);
+  const single = list.find((r) => r.size.id === 'singolo');
+  assert.equal(single?.side, 105); // (300 - 90) / 2
+  assert.equal(single?.head, 72.5); // (350 - 205) / 2
+  const king = compareBeds({ roomWidth: 300, roomDepth: 300, placement: 'centro' }, bed.sizes, bedCfg).find((r) => r.size.id === 'king-size');
+  assert.equal(king?.side, 55);
+  assert.equal(king?.head, 42.5);
+  const wall = compareBeds({ roomWidth: 300, roomDepth: 350, placement: 'testata' }, bed.sizes, bedCfg);
+  assert.equal(wall[0].head, null);
+  const side = compareBeds({ roomWidth: 300, roomDepth: 350, placement: 'lato' }, bed.sizes, bedCfg);
+  assert.equal(side[0].side, 210);
+});
+
+test('T-03: door 200 cm high fits a 90 × 208 opening', () => {
+  const r = fitDoors({ openingWidth: 90, openingHeight: 208 }, door.sizes, door.opening);
+  assert.deepEqual(r.map((f) => f.size.id), ['80x200', '70x200', '60x200']);
+  assert.deepEqual(fitDoors({ openingWidth: 80, openingHeight: 210 }, door.sizes, door.opening).map((f) => f.size.id), ['70x200', '60x200']);
+  assert.ok(door.sizes.some((/** @type {{width:number,height:number}} */ s) => s.width === 80 && s.height === 210));
+});
+
+test('T-04: Italian thousands and metres typed by mistake', () => {
+  assert.equal(parseCm('1.600'), 1600);
+  assert.equal(parseCm('1.600,5'), 1600.5);
+  assert.equal(parseCm('3,50'), 3.5);
+  assert.equal(looksLikeMetres(3.5), true);
+  assert.equal(looksLikeMetres(29.9), true);
+  assert.equal(looksLikeMetres(30), false);
+  assert.equal(looksLikeMetres(350), false);
+  assert.equal(looksLikeMetres(0), false);
+});
+
+test('T-05: the chosen row uses the real footprint', () => {
+  const room = { roomWidth: 300, roomDepth: 300, placement: /** @type {'testata'} */ ('testata') };
+  const list = compareBeds(room, bed.sizes, bedCfg, { id: 'matrimoniale', real: { width: 186, length: 227 } });
+  const m = list.find((r) => r.size.id === 'matrimoniale');
+  assert.equal(m?.real, true);
+  assert.equal(m?.side, 57); // (300 - 186) / 2, same as the headline
+  assert.equal(m?.foot, 73);
+  assert.equal(list.filter((r) => r.real).length, 1);
+  const est = compareBeds(room, bed.sizes, bedCfg, { id: 'matrimoniale', real: null });
+  assert.equal(est.find((r) => r.size.id === 'matrimoniale')?.side, 65);
+});
+
+test('T-06: mattress frame typed as length × width', () => {
+  const r = matchMattress({ frameWidth: 190, frameLength: 160 }, mattress.sizes, mattress.tolerance.cm);
+  assert.equal(r[0].size.id, '160x190');
+  assert.equal(r[0].level, 'ok');
+});
+
+test('T-07: table clearance 80 cm is the minimum, 90 cm comfortable', () => {
+  assert.equal(table.clearance.warn, 80);
+  assert.equal(table.clearance.ok, 90);
+});
+
+test('T-08: wardrobe depth advice', () => {
+  assert.equal(wardrobeDepthAdvice(15, wardrobe), 'none');
+  assert.equal(wardrobeDepthAdvice(39.9, wardrobe), 'none');
+  assert.equal(wardrobeDepthAdvice(40, wardrobe), 'shallow');
+  assert.equal(wardrobeDepthAdvice(55, wardrobe), 'shallow');
+  assert.equal(wardrobeDepthAdvice(60, wardrobe), 'standard');
+  // W3 from the audit: room 290, bed 205 -> max depth 5 cm -> another wall.
+  assert.equal(wardrobeDepthAdvice(war({ roomDepth: 290 }).maxDepth, wardrobe), 'none');
+});
+
+test('T-09: shower 75 × 75, 80 × 90 and a long niche', () => {
+  assert.equal(fitShowerTrays({ nicheWidth: 76, nicheDepth: 76 }, shower.sizes)[0].size.id, '75x75');
+  assert.equal(fitShowerTrays({ nicheWidth: 80, nicheDepth: 90 }, shower.sizes)[0].size.id, '80x90');
+  const long = fitShowerTrays({ nicheWidth: 170, nicheDepth: 80 }, shower.sizes);
+  assert.equal(long[0].size.id, '80x140');
+  assert.equal(long[0].rotated, true);
+  assert.ok(shower.longer.fromDepth === 140 && shower.longer.upTo === 190);
+});
+
+test('T-10: every table shape/people pair offered has a size, except the ones the UI disables', () => {
+  assert.equal(table.shapes.quadrato.sizes['8'], undefined);
+  for (const shape of Object.values(table.shapes)) {
+    for (const size of Object.values(shape.sizes)) assert.equal(size.length, 2);
+  }
 });

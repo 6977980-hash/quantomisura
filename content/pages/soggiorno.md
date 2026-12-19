@@ -16,6 +16,6 @@ Le misure standard per il soggiorno e la zona pranzo. Un tavolo da pranzo è alt
 | 6 | 160 × 90 cm | 120–140 cm |
 | 8 | 200 × 100 cm | 150–160 cm |
 
-Intorno al tavolo conviene lasciare circa **80–90 cm** tra il bordo e la parete per spostare la sedia e alzarsi; se dietro le sedie si deve anche passare, circa **1 metro**.
+Intorno al tavolo conviene lasciare circa **80–90 cm** tra il bordo e la parete per spostare la sedia e alzarsi (80 cm è il minimo, 90 cm è più comodo); se dietro le sedie si deve anche passare, circa **1 metro**.
 
 Nella pagina sull'[altezza del tavolo](/altezza-tavolo/) trovi anche le altezze di scrivania, piano cucina e bancone, come calcolare lo spazio per le gambe sotto il tavolo e lo strumento «Ci sta?» per controllare se il tavolo entra nella tua stanza.
