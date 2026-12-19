@@ -17,6 +17,8 @@ import {
   fitDoors,
   checkTable,
   checkWardrobe,
+  wardrobeDepthAdvice,
+  looksLikeMetres,
 } from 'qm-calc';
 
 /** @typedef {import('./calc.js').Level} Level */
@@ -41,6 +43,8 @@ import {
  * @property {import('./calc.js').WardrobeConfig['doorWidth']} [doorWidth]
  * @property {import('./calc.js').WardrobeConfig['passage']} [passage]
  * @property {import('./calc.js').WardrobeConfig['hinged']} [hinged]
+ * @property {import('./calc.js').WardrobeConfig['minDepth']} [minDepth]
+ * @property {{ fromDepth: number, upTo: number }} [longer] Longer shower trays exist from this length.
  */
 
 const NOTE = 'Misure indicative: controlla sempre le misure reali del prodotto e del tuo spazio prima di comprare.';
@@ -101,18 +105,26 @@ function resultBox(level, headline, rows, notes = [], extra = null) {
 }
 
 /**
- * Table with every standard bed in the same room (estimated footprint), chosen one marked.
+ * Table with every standard bed in the same room, chosen one marked. Rows use the estimated
+ * footprint; the chosen row uses the real one when the user typed it.
  *
  * @param {import('./calc.js').BedComparison[]} list
  * @param {string} chosen Id of the bed picked in the form.
+ * @param {boolean} centre Bed in the middle of the room: show the space behind the headboard too.
  * @returns {HTMLElement}
  */
-function bedTable(list, chosen) {
+function bedTable(list, chosen, centre) {
   const wrap = el('div', 'qm-table qm-compare');
   const table = el('table');
-  table.append(el('caption', 'qm-compare__cap', 'Tutti i letti standard nella tua stanza (ingombro stimato)'));
+  const anyReal = list.some((row) => row.real);
+  table.append(el('caption', 'qm-compare__cap', anyReal
+    ? 'Tutti i letti standard nella tua stanza (ingombro stimato; il tuo letto con l\'ingombro reale)'
+    : 'Tutti i letti standard nella tua stanza (ingombro stimato)'));
   const head = el('tr');
-  for (const h of ['Letto', 'Ai lati (cm)', 'Ai piedi (cm)', 'Esito']) {
+  const cols = centre
+    ? ['Letto', 'Ai lati (cm)', 'Ai piedi (cm)', 'Dietro la testata (cm)', 'Esito']
+    : ['Letto', 'Ai lati (cm)', 'Ai piedi (cm)', 'Esito'];
+  for (const h of cols) {
     const th = el('th', '', h);
     th.setAttribute('scope', 'col');
     head.append(th);
@@ -124,14 +136,16 @@ function bedTable(list, chosen) {
     const tr = el('tr', row.size.id === chosen ? 'qm-compare__on' : '');
     const name = el('th', '', row.size.label || '');
     name.append(el('span', 'qm-compare__dims', dims(row.size.width, row.size.length)));
+    if (row.real) name.append(el('span', 'qm-compare__dims', 'ingombro reale'));
     name.setAttribute('scope', 'row');
     const fits = row.result.fits;
     tr.append(
       name,
       el('td', '', fits ? formatCm(row.side, { unit: false }) : '—'),
       el('td', '', fits ? formatCm(row.foot, { unit: false }) : '—'),
-      el('td', `qm-dot qm-dot--${row.result.level}`, fits ? LEVEL_TEXT[row.result.level] : 'non ci sta'),
     );
+    if (centre) tr.append(el('td', '', fits && row.head !== null ? formatCm(row.head, { unit: false }) : '—'));
+    tr.append(el('td', `qm-dot qm-dot--${row.result.level}`, fits ? LEVEL_TEXT[row.result.level] : 'non ci sta'));
     tbody.append(tr);
   }
   table.append(thead, tbody);
@@ -159,6 +173,23 @@ class Tool {
       this.run();
     });
     this.picker?.addEventListener('change', () => this.switchPanel());
+    for (const id of ['qm-tab-n', 'qm-tab-shape']) {
+      this.root.querySelector(`#${id}`)?.addEventListener('change', () => this.syncTable());
+    }
+    this.syncTable();
+  }
+
+  /**
+   * Table picker: disable the shape / people combinations we have no standard size for
+   * (e.g. a square table for 8), so they cannot be chosen.
+   */
+  syncTable() {
+    const shapes = this.data.table?.shapes;
+    const people = /** @type {HTMLSelectElement | null} */ (this.root.querySelector('#qm-tab-n'));
+    const shape = /** @type {HTMLSelectElement | null} */ (this.root.querySelector('#qm-tab-shape'));
+    if (!shapes || !people || !shape) return;
+    for (const opt of shape.options) opt.disabled = !shapes[opt.value]?.sizes[people.value];
+    for (const opt of people.options) opt.disabled = !shapes[shape.value]?.sizes[opt.value];
   }
 
   /** Active panel type. */
@@ -187,7 +218,8 @@ class Tool {
    * Read a cm input; marks the field invalid and returns null when wrong.
    *
    * @param {string} id
-   * @param {{ optional?: boolean, min?: number, max?: number }} [opt]
+   * @param {{ optional?: boolean, min?: number, max?: number, space?: boolean }} [opt] space = room,
+   *   niche, opening or frame size: a tiny value is read as metres typed by mistake.
    * @returns {number | null | undefined} undefined = optional and empty.
    */
   num(id, opt = {}) {
@@ -207,6 +239,9 @@ class Tool {
       if (value === null) message = `Scrivi un numero in cm (massimo ${formatCm(opt.max ?? 2000, { unit: false })}).`;
       else if (value < (opt.min ?? 1)) {
         message = 'La misura deve essere maggiore di zero.';
+        value = null;
+      } else if (opt.space && looksLikeMetres(value)) {
+        message = 'Sembra una misura in metri: scrivi i centimetri (es. 350).';
         value = null;
       }
     }
@@ -257,10 +292,10 @@ class Tool {
 
   /** @param {ItemData} data */
   bed(data) {
-    const w = this.num('qm-bed-w');
-    const d = this.num('qm-bed-d');
-    const rw = this.num('qm-bed-rw', { optional: true, max: 400 });
-    const rl = this.num('qm-bed-rl', { optional: true, max: 400 });
+    const w = this.num('qm-bed-w', { space: true });
+    const d = this.num('qm-bed-d', { space: true });
+    const rw = this.num('qm-bed-rw', { optional: true, max: 400, space: true });
+    const rl = this.num('qm-bed-rl', { optional: true, max: 400, space: true });
     const sizes = /** @type {BedSize[]} */ (data.sizes || []);
     const bed = sizes.find((s) => s.id === this.val('qm-bed-size'));
     if (!w || !d || rw === null || rl === null || !bed || !data.frame || !data.thresholds || !data.legal) return null;
@@ -298,14 +333,14 @@ class Tool {
     const m2 = area.area.toLocaleString('it-IT');
     if (area.belowOne) notes.push(`Nota sulla superficie: la stanza misura circa ${m2} m². In linea generale una camera da letto deve avere almeno ${cfg.legal.minAreaOne} m² (D.M. 5 luglio 1975), salvo deroghe e regole locali.`);
     else if (area.belowTwo) notes.push(`Nota sulla superficie: la stanza misura circa ${m2} m². Se in camera dormono due persone, la regola generale chiede almeno ${cfg.legal.minAreaTwo} m² (D.M. 5 luglio 1975); per una persona bastano ${cfg.legal.minAreaOne} m².`);
-    const compare = bedTable(compareBeds({ roomWidth: w, roomDepth: d, placement }, sizes, cfg), bed.id);
+    const compare = bedTable(compareBeds({ roomWidth: w, roomDepth: d, placement }, sizes, cfg, { id: bed.id, real }), bed.id, placement === 'centro');
     return resultBox(res.level, head, rows, notes, compare);
   }
 
   /** @param {ItemData} data */
   mattress(data) {
-    const w = this.num('qm-mat-w', { max: 400 });
-    const l = this.num('qm-mat-l', { max: 400 });
+    const w = this.num('qm-mat-w', { max: 400, space: true });
+    const l = this.num('qm-mat-l', { max: 400, space: true });
     if (!w || !l || !data.tolerance) return null;
     const matches = matchMattress({ frameWidth: w, frameLength: l }, /** @type {BedSize[]} */ (data.sizes || []), data.tolerance.cm);
     if (!matches.length) return resultBox('bad', 'Nessun materasso standard ci sta: serve un materasso su misura.', []);
@@ -322,8 +357,8 @@ class Tool {
 
   /** @param {ItemData} data */
   shower(data) {
-    const w = this.num('qm-sho-w', { max: 500 });
-    const d = this.num('qm-sho-d', { max: 500 });
+    const w = this.num('qm-sho-w', { max: 500, space: true });
+    const d = this.num('qm-sho-d', { max: 500, space: true });
     if (!w || !d) return null;
     const sizes = /** @type {{ id: string, width: number, depth: number }[]} */ (data.sizes || []);
     const fits = fitShowerTrays({ nicheWidth: w, nicheDepth: d }, sizes);
@@ -332,21 +367,30 @@ class Tool {
     const rows = fits.slice(0, 5).map((f) => ({
       text: `${dims(f.size.width, f.size.depth)}${f.rotated ? ' (girato)' : ''}: avanzano ${cm(f.gapWidth)} in larghezza e ${cm(f.gapDepth)} in profondità`,
     }));
-    return resultBox('ok', `Ci sta: il piatto standard più grande è ${dims(best.size.width, best.size.depth)}.`, rows, [
-      'Controlla nella scheda del produttore il gioco necessario per la posa e il profilo della doccia.',
-    ]);
+    const notes = ['Controlla nella scheda del produttore il gioco necessario per la posa e il profilo della doccia.'];
+    if (data.longer && Math.max(w, d) > data.longer.fromDepth) {
+      notes.push(`Alcuni produttori fanno piatti rettangolari più lunghi, fino a circa ${cm(data.longer.upTo)}, di serie o su misura: per sfruttare tutta la nicchia controlla i loro cataloghi.`);
+    }
+    return resultBox('ok', `Ci sta: il piatto standard più grande è ${dims(best.size.width, best.size.depth)}.`, rows, notes);
   }
 
   /** @param {ItemData} data */
   door(data) {
-    const w = this.num('qm-door-w', { max: 500 });
-    const h = this.num('qm-door-h', { max: 500 });
+    const w = this.num('qm-door-w', { max: 500, space: true });
+    const h = this.num('qm-door-h', { max: 500, space: true });
     if (!w || !h || !data.opening || !data.accessibleWidth) return null;
     const sizes = /** @type {{ id: string, width: number, height: number }[]} */ (data.sizes || []);
     const fits = fitDoors({ openingWidth: w, openingHeight: h }, sizes, data.opening);
-    if (!fits.length) return resultBox('bad', 'Nessuna porta standard ci sta in questo foro: serve una porta su misura.', []);
+    if (!fits.length) {
+      const isLeaf = sizes.some((s) => s.width === w && s.height === h);
+      const notes = isLeaf
+        ? [`${dims(w, h)} è la misura di una porta standard: hai misurato la porta invece del foro nel muro? Il foro è più grande dell'anta di circa ${cm(data.opening.extraWidth)} in larghezza e ${cm(data.opening.extraHeight)} in altezza.`]
+        : [];
+      return resultBox('bad', 'Nessuna porta standard ci sta in questo foro: serve una porta su misura.', [], notes);
+    }
     const best = fits[0];
-    const rows = fits.map((f) => ({ text: `Porta ${dims(f.size.width, f.size.height)}: foro di circa ${dims(f.needWidth, f.needHeight)}` }));
+    // One row per width: the tallest standard door that fits (210 before 200).
+    const rows = fits.filter((f, i) => fits.findIndex((g) => g.size.width === f.size.width) === i).map((f) => ({ text: `Porta ${dims(f.size.width, f.size.height)}: foro di circa ${dims(f.needWidth, f.needHeight)}` }));
     const notes = ['La luce di passaggio reale dipende dal telaio: controlla la scheda tecnica del modello.'];
     if (best.size.width < data.accessibleWidth.cm) {
       notes.push(`Sotto ${cm(data.accessibleWidth.cm)} di luce netta la porta non va bene come porta d'ingresso accessibile.`);
@@ -356,8 +400,8 @@ class Tool {
 
   /** @param {ItemData} data */
   table(data) {
-    const w = this.num('qm-tab-w');
-    const l = this.num('qm-tab-l');
+    const w = this.num('qm-tab-w', { space: true });
+    const l = this.num('qm-tab-l', { space: true });
     if (!w || !l || !data.shapes || !data.clearance || !data.people) return null;
     const cfg = { people: data.people, shapes: data.shapes, clearance: data.clearance };
     const people = Number(this.val('qm-tab-n'));
@@ -371,21 +415,25 @@ class Tool {
     let head = '';
     if (!res.fits) head = `Non ci sta: un tavolo ${label} per ${people} persone misura circa ${size}.`;
     else if (res.level === 'ok') head = `Ci sta: tavolo ${label} ${size}, con spazio comodo per le sedie.`;
-    else if (res.level === 'warn') head = `Ci sta un tavolo ${label} ${size}, ma lo spazio per le sedie è stretto.`;
+    else if (res.level === 'warn') head = `Ci sta un tavolo ${label} ${size}, con lo spazio minimo per le sedie.`;
     else head = `Il tavolo ${size} entra, ma non resta spazio per sedersi comodi.`;
-    const rows = res.fits ? [{ text: `Spazio minimo intorno al tavolo: ${cm(res.clearance)} (${LEVEL_TEXT[res.level]})`, level: res.level }] : [];
-    return resultBox(res.level, head, rows, [`Consigliati circa ${cm(cfg.clearance.ok)} tra il bordo del tavolo e il muro.`]);
+    const tableLevel = { ok: 'comodo', warn: 'sufficiente', bad: 'troppo stretto' };
+    const rows = res.fits ? [{ text: `Spazio minimo intorno al tavolo: ${cm(res.clearance)} (${tableLevel[res.level]})`, level: res.level }] : [];
+    const warn = formatCm(cfg.clearance.warn, { unit: false });
+    return resultBox(res.level, head, rows, [
+      `Tra il bordo del tavolo e il muro conviene lasciare circa ${warn}–${cm(cfg.clearance.ok)}: ${cm(cfg.clearance.warn)} è il minimo, ${cm(cfg.clearance.ok)} è più comodo.`,
+    ]);
   }
 
   /** @param {ItemData} data */
   wardrobe(data) {
-    const room = this.num('qm-war-room');
-    const bedLength = this.num('qm-war-bed', { max: 400 });
+    const room = this.num('qm-war-room', { space: true });
+    const bedLength = this.num('qm-war-bed', { max: 400, space: true });
     const depth = this.num('qm-war-depth', { optional: true, max: 200 });
     const doors = this.val('qm-war-doors') === 'scorrevole' ? 'scorrevole' : 'battente';
     const door = this.num('qm-war-door', { optional: true, max: 200 });
     if (!room || !bedLength || depth === null || door === null || !data.depth || !data.doorWidth || !data.passage || !data.hinged) return null;
-    const cfg = { depth: data.depth, doorWidth: data.doorWidth, passage: data.passage, hinged: data.hinged };
+    const cfg = { depth: data.depth, doorWidth: data.doorWidth, passage: data.passage, hinged: data.hinged, minDepth: data.minDepth };
     const wardrobeDepth = depth ?? cfg.depth.cm;
     const doorWidth = door ?? cfg.doorWidth.cm;
     const res = checkWardrobe({ roomDepth: room, bedLength, wardrobeDepth, doors, doorWidth }, cfg);
@@ -408,8 +456,12 @@ class Tool {
     const notes = [];
     if (depth === undefined) notes.push(`Profondità dell'armadio non inserita: usiamo ${cm(cfg.depth.cm)}, la misura standard.`);
     if (hinged && door === undefined) notes.push(`Larghezza dell'anta non inserita: usiamo ${cm(cfg.doorWidth.cm)}.`);
-    if (res.level !== 'ok' && res.maxDepth > 0) notes.push(`Con questo letto, per un passaggio comodo l'armadio può essere profondo al massimo ${cm(res.maxDepth)}.`);
-    if (res.level !== 'ok' && res.maxDepth <= 0) notes.push(`Con questo letto non c'è posto per un armadio di fronte con passaggio comodo: valuta un'altra parete.`);
+    if (res.level !== 'ok') {
+      const advice = wardrobeDepthAdvice(res.maxDepth, cfg);
+      if (advice === 'none') notes.push(`Con questo letto non c'è posto per un armadio di fronte con passaggio comodo: valuta un'altra parete.`);
+      else if (advice === 'shallow') notes.push(`Con questo letto, per un passaggio comodo l'armadio può essere profondo al massimo ${cm(res.maxDepth)}: solo armadi poco profondi (alcuni modelli scorrevoli sono profondi circa ${cm(cfg.minDepth?.cm ?? cfg.depth.cm)}).`);
+      else notes.push(`Con questo letto, per un passaggio comodo l'armadio può essere profondo al massimo ${cm(res.maxDepth)}.`);
+    }
     if (hinged && res.level !== 'ok' && res.slidingLevel !== 'bad') {
       notes.push(`Con ante scorrevoli bastano circa ${cm(cfg.passage.ok)}: con questo passaggio il risultato sarebbe «${LEVEL_TEXT[res.slidingLevel]}».`);
     }

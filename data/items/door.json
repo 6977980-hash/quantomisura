@@ -2,9 +2,13 @@
   "type": "door",
   "label": "Porta interna",
   "sizes": [
+    { "id": "60x200", "width": 60, "height": 200, "source": "edilizia-porte" },
     { "id": "60x210", "width": 60, "height": 210, "source": "edilizia-porte" },
+    { "id": "70x200", "width": 70, "height": 200, "source": "edilizia-porte" },
     { "id": "70x210", "width": 70, "height": 210, "source": "edilizia-porte" },
+    { "id": "80x200", "width": 80, "height": 200, "source": "edilizia-porte" },
     { "id": "80x210", "width": 80, "height": 210, "source": "edilizia-porte" },
+    { "id": "90x200", "width": 90, "height": 200, "source": "edilizia-porte" },
     { "id": "90x210", "width": 90, "height": 210, "source": "edilizia-porte" }
   ],
   "opening": { "extraWidth": 10, "extraHeight": 5, "source": "edilizia-porte" },

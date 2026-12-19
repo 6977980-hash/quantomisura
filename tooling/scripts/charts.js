@@ -146,7 +146,7 @@ ${dim(left, x1, `${it(bedL)} cm`, C.muted)}${dim(x1, x2, `${it(pass)} cm`, C.ink
 }
 
 const bed = item('bed');
-const bedSizes = bed.sizes.filter((/** @type {{id:string}} */ s) => !['matrimoniale-200', 'matrimoniale-largo'].includes(s.id));
+const bedSizes = bed.sizes.filter((/** @type {{id:string}} */ s) => !['matrimoniale-200', 'matrimoniale-largo', 'singolo-largo-200', 'una-piazza-e-mezza-200', 'francese-200'].includes(s.id));
 /** @param {string} id */
 const bedChart = (id) => {
   const s = bed.sizes.find((/** @type {{id:string}} */ x) => x.id === id);
@@ -191,7 +191,7 @@ const charts = {
   'porta-standard': frame(
     'Misure porta interna standard',
     'Larghezza dell\'anta 60, 70, 80 o 90 cm, altezza 210 cm (vista frontale)',
-    rectsRow(door.sizes.map((/** @type {any} */ d) => ({ w: d.width, h: d.height, name: `porta ${d.width}`, hi: d.width === 80 })), { person: true }),
+    rectsRow(door.sizes.filter((/** @type {any} */ d) => d.height === 210).map((/** @type {any} */ d) => ({ w: d.width, h: d.height, name: `porta ${d.width}`, hi: d.width === 80 })), { person: true }),
   ),
   'distanza-letto-armadio': frame(
     'Distanza tra letto e armadio: circa 70 cm',

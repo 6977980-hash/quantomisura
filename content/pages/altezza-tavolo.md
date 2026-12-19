@@ -47,7 +47,7 @@ Il piano di lavoro della cucina è alto di solito **85–95 cm** e profondo **62
 
 ## Quanto spazio serve intorno al tavolo?
 
-Ogni persona seduta ha bisogno di **almeno 60 cm** di larghezza di tavolo. Tra il bordo del tavolo e la parete o un mobile conviene lasciare circa **80–90 cm**, per spostare la sedia e alzarsi. Se dietro le sedie si deve anche passare, servono circa **1 metro**; se dietro c'è un mobile con ante o cassetti, **almeno 120 cm**.
+Ogni persona seduta ha bisogno di **almeno 60 cm** di larghezza di tavolo. Tra il bordo del tavolo e la parete o un mobile conviene lasciare circa **80–90 cm** per spostare la sedia e alzarsi: 80 cm è il minimo, 90 cm è più comodo. Se dietro le sedie si deve anche passare, servono circa **1 metro**; se dietro c'è un mobile con ante o cassetti, **almeno 120 cm**.
 
 | Persone | Rettangolare | Quadrato | Rotondo (diametro) |
 |---|---|---|---|
