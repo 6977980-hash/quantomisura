@@ -50,7 +50,9 @@ for (const p of pages) {
       // Loads eagerly (desktop LCP) and offers 600/900/1200 px files (P-01, P-02).
       await expect(chart).not.toHaveAttribute('loading', 'lazy');
       await expect(chart).toHaveAttribute('srcset', /-600\.webp\?v=\w+ 600w, .*-900\.webp\?v=\w+ 900w, .*\.webp\?v=\w+ 1200w$/);
-      await expect.poll(() => chart.evaluate((img) => /** @type {HTMLImageElement} */ (img).naturalWidth)).toBeGreaterThanOrEqual(600);
+      // With srcset, naturalWidth is density-corrected (= slot width), so check that a file loaded.
+      await expect.poll(() => chart.evaluate((img) => /** @type {HTMLImageElement} */ (img).naturalWidth)).toBeGreaterThan(0);
+      expect(await chart.evaluate((img) => /** @type {HTMLImageElement} */ (img).currentSrc)).toMatch(/\/assets\/img\/charts\/[a-z0-9-]+\.webp\?v=\w+$/);
       await expect(chart).toHaveAttribute('alt', /.{30,}/);
       await expect(page.locator('#ci-sta')).toHaveCount(1);
       await expect(page.locator('.qm-ad')).not.toHaveCount(0);
