@@ -32,7 +32,7 @@ Un letto occupa più spazio del suo materasso: nei **154 letti** che abbiamo rac
 
 «In più» è la differenza tra l'ingombro esterno del letto e il materasso: un letto 160 × 200 che fuori misura 175 × 210 cm ha +15 cm in larghezza e +10 cm in lunghezza. Il valore in tabella è la **mediana**: metà dei letti aggiunge meno, metà aggiunge di più. Le ultime due colonne indicano dove cade la metà centrale dei letti (dal 25° al 75° percentile).
 
-Le differenze tra un modello e l'altro sono grandi. Una testiera imbottita alta e spessa allunga il letto di 20–25 cm; alcuni letti con testiera a mensole o con un bordo imbottito molto largo sono più larghi del materasso di oltre 40 cm. Per questo lo strumento qui sopra ti fa scegliere il tipo di letto e, se conosci l'ingombro vero, usa quello.
+Le differenze tra un modello e l'altro sono grandi. Una testiera imbottita alta e spessa allunga il letto di 20–25 cm; alcuni letti con testiera a mensole o con un bordo imbottito molto largo sono più larghi del materasso di oltre 40 cm. Per questo lo strumento qui sopra ti fa scegliere il tipo di letto (parte da «con contenitore», il gruppo più numeroso del campione) e, se conosci l'ingombro vero, usa quello.
 
 <!-- qm:ad -->
 

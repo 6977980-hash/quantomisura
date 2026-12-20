@@ -101,7 +101,7 @@ Default comfort thresholds (editable in JSON, each needs a source before launch)
 bed sides green ≥ 60 cm, yellow 45–59, red < 45; bed foot green ≥ 70, yellow 50–69, red < 50;
 chair space behind table ≥ 90 cm comfortable. Mattress vs frame: frame = mattress + allowance per
 bed type (median of the bed-frame study, data/studies/bed-frames.json, page /ingombro-letto/:
-semplice +8/+8 cm = default, contenitore +12/+9, imbottito +19/+20; user can type the real size).
+semplice +8/+8 cm, contenitore +12/+9 = default (Ali 2026-12-20), imbottito +19/+20; user can type the real size).
 
 Italian legal minimums (D.M. 5 luglio 1975): bedroom ≥ 9 m² (1 person), ≥ 14 m² (2 people),
 ceiling ≥ 2,70 m. Tool shows a note when a bedroom is below these. Source:

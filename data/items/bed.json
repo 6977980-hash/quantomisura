@@ -15,7 +15,7 @@
     { "id": "king-size", "label": "King size", "width": 180, "length": 200, "source": "arredamento-camera-misure" }
   ],
   "frame": {
-    "default": "semplice",
+    "default": "contenitore",
     "source": "studio-ingombro-letti",
     "types": [
       { "id": "semplice", "label": "Struttura semplice (legno o metallo)", "extraWidth": 8, "extraLength": 8 },
