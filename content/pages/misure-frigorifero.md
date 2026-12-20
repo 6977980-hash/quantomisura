@@ -6,7 +6,7 @@ description: Misure frigorifero: standard largo 60 cm, profondo 60 e alto 180 cm
 template: templates/page-misura.php
 parent: soggiorno
 next: misure-lavatrice
-related: misure-lavatrice, altezza-tavolo, misure-porta-standard
+related: misure-lavastoviglie, misure-lavatrice, altezza-tavolo, misure-porta-standard
 checked: 2026-12-20
 item: fridge
 dataset: frigoriferi

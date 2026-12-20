@@ -13,7 +13,7 @@ const dir = new URL('content/pages/', root);
 const sources = JSON.parse(readFileSync(new URL('content/sources.json', root), 'utf8')).sources;
 const sourceUrls = new Set(Object.values(sources).map((/** @type {{url:string}} */ s) => s.url).filter(Boolean));
 const TEMPLATES = ['templates/page-misura.php', 'templates/page-hub.php', 'templates/page-legal.php'];
-const ITEMS = ['bed', 'mattress', 'shower', 'door', 'table', 'wardrobe', 'washer', 'fridge'];
+const ITEMS = ['bed', 'mattress', 'shower', 'door', 'table', 'wardrobe', 'washer', 'fridge', 'dishwasher'];
 
 /**
  * Same front matter rules as qm_parse_front_matter() in inc/content-sync.php.

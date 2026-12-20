@@ -570,8 +570,9 @@ export function fitWashers(input, cfg) {
 
 /**
  * @typedef {object} ApplianceConfig
- * @property {Record<string, { side: number, back: number, top: number }>} margins Recommended free space
- *   (cm) per group: each side, behind, above.
+ * @property {Record<string, { side: number, back: number, top: number, minDepth?: number }>} margins Recommended
+ *   free space (cm) per group: each side, behind, above. minDepth = the group needs a niche at least this deep
+ *   and the models' own depth is not compared (built-in dishwashers: the declared depth includes the door).
  * @property {ApplianceCategory[]} categories Preferred first (the headline suggests the first that fits).
  * @property {{ rows: (number|string)[][] }} models Rows [width, depth, height, capacity, category id, number of models].
  */
@@ -583,8 +584,9 @@ export function fitWashers(input, cfg) {
  * @property {number} total Models of this category.
  * @property {number} comfy Models that fit with the recommended space around them.
  * @property {number} tight Models that fit only without that space.
- * @property {number} maxCapComfy Largest capacity that fits with the recommended space (0 = none).
- * @property {number} maxCapTight Largest capacity that fits at all (0 = none).
+ * @property {number} maxCapComfy Largest capacity that fits with the recommended space, among capacities
+ *   with at least CAP_MIN_MODELS models (so one odd product sheet cannot set it); 0 = none.
+ * @property {number} maxCapTight Same, for models that fit at all.
  * @property {number} maxHeightComfy Tallest model that fits with the recommended space (cm, 0 = none).
  */
 
@@ -609,6 +611,18 @@ export function fitWashers(input, cfg) {
  */
 export const TYPICAL_SHARE = 0.2;
 
+/** A capacity counts for "fino a …" only when at least this many fitting models have it. */
+export const CAP_MIN_MODELS = 10;
+
+/**
+ * Largest capacity held by at least CAP_MIN_MODELS models (else the largest one; 0 when empty).
+ * @param {Map<number, number>} counts capacity -> models
+ */
+function robustMax(counts) {
+  const caps = [...counts.keys()].sort((a, b) => b - a);
+  return caps.find((c) => (counts.get(c) ?? 0) >= CAP_MIN_MODELS) ?? caps[0] ?? 0;
+}
+
 /**
  * Which appliances on sale (EPREL study) fit a space: the width needs `side` cm free on both sides,
  * the depth `back` cm behind, the height `top` cm above.
@@ -626,20 +640,32 @@ export function fitAppliances(input, cfg) {
     .filter((c) => (c.group ?? '') === (cfg.categories.some((x) => x.group) ? input.group : ''))
     .map((c) => ({ id: c.id, label: c.label, total: 0, comfy: 0, tight: 0, maxCapComfy: 0, maxCapTight: 0, maxHeightComfy: 0 }));
   const byId = new Map(categories.map((c) => [c.id, c]));
+  /** @type {Map<string, { comfy: Map<number, number>, any: Map<number, number> }>} */
+  const caps = new Map(categories.map((c) => [c.id, { comfy: new Map(), any: new Map() }]));
+  const add = (/** @type {Map<number, number>} */ m, /** @type {number} */ cap, /** @type {number} */ n) => m.set(cap, (m.get(cap) ?? 0) + n);
   for (const row of cfg.models.rows) {
     const [w, d, h, cap, id, n] = /** @type {[number, number, number, number, string, number]} */ (row);
     const cat = byId.get(id);
-    if (!cat) continue;
+    const capCount = caps.get(id);
+    if (!cat || !capCount) continue;
     cat.total += n;
-    if (w > input.width || d > input.depth || h > input.height) continue;
-    if (w <= maxWidth && d <= maxDepth && h <= maxHeight) {
+    const deep = m.minDepth !== undefined ? input.depth >= m.minDepth : d <= input.depth;
+    const deepComfy = m.minDepth !== undefined ? deep : d <= maxDepth;
+    if (w > input.width || !deep || h > input.height) continue;
+    if (w <= maxWidth && deepComfy && h <= maxHeight) {
       cat.comfy += n;
-      cat.maxCapComfy = Math.max(cat.maxCapComfy, cap);
+      add(capCount.comfy, cap, n);
       cat.maxHeightComfy = Math.max(cat.maxHeightComfy, h);
     } else {
       cat.tight += n;
     }
-    cat.maxCapTight = Math.max(cat.maxCapTight, cap);
+    add(capCount.any, cap, n);
+  }
+  for (const cat of categories) {
+    const c = caps.get(cat.id);
+    if (!c) continue;
+    cat.maxCapComfy = robustMax(c.comfy);
+    cat.maxCapTight = robustMax(c.any);
   }
   const typical = (/** @type {number} */ n, /** @type {number} */ total) => n > 0 && n >= TYPICAL_SHARE * total;
   /** @type {[(c: ApplianceCategoryFit) => boolean, boolean][]} */
