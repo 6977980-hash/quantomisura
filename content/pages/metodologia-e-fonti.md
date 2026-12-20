@@ -27,11 +27,14 @@ Le misure standard dicono come sono fatti la maggior parte dei prodotti, non un 
 
 Lo strumento confronta le misure che inserisci con le misure standard e con alcune regole di comfort, per esempio lo spazio libero da lasciare intorno al letto o dietro le sedie. Le regole e le loro fonti sono indicate nelle pagine di ogni misura. Quando una regola non ha una fonte precisa, la usiamo solo come valore di partenza del calcolo e non la presentiamo come una norma. Oggi sono **stime di QuantoMisura**, non misure prese da una fonte:
 
-- l'ingombro della struttura del letto oltre il materasso (+10 cm in larghezza e +15 cm in lunghezza), che nei letti reali cambia molto da modello a modello: per questo puoi inserire l'ingombro vero del tuo letto;
 - lo spazio da lasciare ai piedi del letto (70 cm comodo, 50 cm minimo), ricavato dalla regola sul passaggio tra letto e armadio;
 - il gioco massimo accettabile tra materasso e rete (5 cm).
 
 Se troviamo una fonte migliore per uno di questi valori, aggiorniamo lo strumento e questa pagina.
+
+## I nostri dati
+
+Quando nessuna fonte dà un numero affidabile, raccogliamo noi i dati. L'ingombro della struttura del letto oltre il materasso, per esempio, viene dal nostro [studio su 154 letti in vendita in Italia](/ingombro-letto/): per ogni tipo di letto (struttura semplice, con contenitore, imbottito) lo strumento usa la mediana dei letti raccolti, e se conosci l'ingombro vero del tuo letto puoi inserirlo. Nella pagina dello studio trovi il metodo, i limiti del campione e il file con tutti i dati.
 
 Il calcolo avviene nel tuo browser: le misure che inserisci non vengono inviate né salvate.
 

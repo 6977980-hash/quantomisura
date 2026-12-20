@@ -128,14 +128,15 @@ function heights(items) {
 
 /**
  * Plan view of a bed in front of a wardrobe along the room depth, to scale, with the passage.
- * Sizes: bed 160 × 190 + default frame (bed.json), wardrobe depth and passage (wardrobe.json).
+ * Sizes: bed 160 × 190 + default frame type (bed.json, bed-frame study), wardrobe depth and passage (wardrobe.json).
  */
 function bedWardrobe() {
   const b = item('bed');
   const wd = item('wardrobe');
   const m = b.sizes.find((/** @type {{id:string}} */ x) => x.id === 'matrimoniale');
-  const bedW = m.width + b.frame.extraWidth;
-  const bedL = m.length + b.frame.extraLength;
+  const f = b.frame.types.find((/** @type {{id:string}} */ x) => x.id === b.frame.default);
+  const bedW = m.width + f.extraWidth;
+  const bedL = m.length + f.extraLength;
   const pass = wd.passage.ok;
   const depth = wd.depth.cm;
   const room = bedL + pass + depth;
@@ -215,6 +216,7 @@ const SHORT = { '80x190': 'Singolo', '90x190': 'Largo', '120x190': 'Piazza e ½'
 const shower = item('shower');
 const showerIds = ['70x70', '80x80', '90x90', '100x100', '70x90', '80x100', '70x120', '90x120'];
 const door = item('door');
+const studyCount = JSON.parse(readFileSync(new URL('data/studies/bed-frames.json', root), 'utf8')).beds.length;
 
 /** @type {Record<string,string>} */
 const charts = {
@@ -243,6 +245,21 @@ const charts = {
     'Misure porta interna standard',
     'Larghezza dell\'anta 60, 70, 80 o 90 cm, altezza 210 cm (vista frontale)',
     rectsRow(door.sizes.filter((/** @type {any} */ d) => d.height === 210).map((/** @type {any} */ d) => ({ w: d.width, h: d.height, name: `porta ${d.width}`, hi: d.width === 80 })), { person: true }),
+  ),
+  // Bed-frame study (data/studies/bed-frames.json -> bed.json frame types): 160 × 190 mattress
+  // plus the median allowance of each bed type.
+  'ingombro-letto': frame(
+    'Quanto è grande un letto matrimoniale 160 × 190',
+    `Il materasso e l'ingombro mediano per tipo di letto (studio su ${studyCount} letti), visti dall'alto`,
+    rectsRow([
+      { w: 160, h: 190, name: 'materasso' },
+      ...bed.frame.types.map((/** @type {{id:string,label:string,extraWidth:number,extraLength:number}} */ t) => ({
+        w: 160 + t.extraWidth,
+        h: 190 + t.extraLength,
+        name: { semplice: 'struttura semplice', contenitore: 'con contenitore', imbottito: 'imbottito' }[t.id] || t.id,
+        hi: t.id === bed.frame.default,
+      })),
+    ]),
   ),
   'distanza-letto-armadio': frame(
     'Distanza tra letto e armadio: circa 70 cm',

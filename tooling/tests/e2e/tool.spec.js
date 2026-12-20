@@ -22,8 +22,10 @@ test.describe('bed tool on a misura page', () => {
     await page.goto('/misura-esempio-letto/');
     await expect(page.locator('#qm-bed-size')).toHaveValue('matrimoniale');
     await expect(page.locator('#qm-tool-type')).toHaveCount(0);
-    await page.fill('#qm-bed-w', '290');
-    await page.fill('#qm-bed-d', '275');
+    // Default bed type "struttura semplice": 160 × 190 + 8 / 8 cm (bed-frame study) = 168 × 198.
+    await expect(page.locator('#qm-bed-type')).toHaveValue('semplice');
+    await page.fill('#qm-bed-w', '288');
+    await page.fill('#qm-bed-d', '268');
     await page.click('#ci-sta button[type="submit"]');
     await expect(result(page)).toHaveAttribute('data-qm-level', 'ok');
     await expect(result(page)).toContainText('Ci sta, con spazio comodo');
@@ -33,14 +35,23 @@ test.describe('bed tool on a misura page', () => {
     const compare = result(page).locator('.qm-compare');
     await expect(compare.locator('tbody tr')).toHaveCount(10);
     await expect(compare.locator('.qm-compare__on')).toContainText(/Matrimoniale\s*160 × 190/);
+    await expect(result(page)).toContainText('Ingombro stimato del letto: 168 × 198 cm');
     await expect(result(page)).toContainText('Misure indicative');
     expect(page.url()).not.toContain('?');
+
+    // An upholstered bed is bigger (+19 / +20 cm): same room, now tight.
+    await page.selectOption('#qm-bed-type', 'imbottito');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toContainText('Ingombro stimato del letto: 179 × 210 cm');
+    await expect(result(page)).toContainText('Lato sinistro: 54,5 cm (stretto)');
+    await expect(result(page)).toContainText('Ai piedi del letto: 58 cm (stretto)');
+    await expect(result(page)).toHaveAttribute('data-qm-level', 'warn');
     expect(problems).toEqual([]);
   });
 
   test('too small room, comma decimals and the legal note', async ({ page }) => {
     await page.goto('/misura-esempio-letto/');
-    await page.fill('#qm-bed-w', '169,5');
+    await page.fill('#qm-bed-w', '167,5');
     await page.fill('#qm-bed-d', '300');
     await page.press('#qm-bed-d', 'Enter');
     await expect(result(page)).toHaveAttribute('data-qm-level', 'bad');

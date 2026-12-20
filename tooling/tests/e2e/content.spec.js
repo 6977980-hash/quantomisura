@@ -94,5 +94,15 @@ test('footer lists the legal and trust pages', async ({ page }) => {
 test('hubs list their pages and the header shows the four categories', async ({ page }) => {
   await page.goto('/camera-da-letto/');
   await expect(page.locator('.qm-nav__link')).toHaveText(['Camera da letto', 'Bagno', 'Porte', 'Soggiorno']);
-  await expect(page.locator('#tutte-le-misure ~ .qm-cards .qm-card')).toHaveCount(8); // 5 beds, mattresses, sheets, bed-wardrobe distance
+  await expect(page.locator('#tutte-le-misure ~ .qm-cards .qm-card')).toHaveCount(9); // 5 beds, mattresses, sheets, bed-wardrobe distance, bed-frame study
+});
+
+test('bed-frame study page: Dataset schema and the bed type select', async ({ page }) => {
+  await page.goto('/ingombro-letto/');
+  const graph = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? '{}')['@graph'];
+  const dataset = graph.find((/** @type {{'@type': string}} */ n) => n['@type'] === 'Dataset');
+  expect(dataset?.name).toBe('Ingombro esterno dei letti in vendita in Italia');
+  expect(dataset?.description?.length).toBeGreaterThan(50);
+  expect(dataset?.distribution?.contentUrl).toMatch(/^https:\/\/raw\.githubusercontent\.com\/.+\/bed-frames\.json$/);
+  await expect(page.locator('#qm-bed-type option')).toHaveText(['Struttura semplice (legno o metallo)', 'Con contenitore o cassetti', 'Imbottito (tessuto o similpelle)']);
 });
