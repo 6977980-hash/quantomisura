@@ -4,7 +4,7 @@
  * item data inlined as JSON (the .htaccess blocks /data), and the two ES modules
  * (assets/js/calc.js = pure maths, assets/js/tool.js = UI) loaded only where the tool is.
  *
- * Front matter "item" picks the tool: bed, mattress, shower, door, table, wardrobe. A suffix preselects a
+ * Front matter "item" picks the tool: bed, mattress, shower, door, table, wardrobe, washer. A suffix preselects a
  * size: "bed-matrimoniale" = bed tool with the double bed selected. '' = universal tool (home).
  *
  * @package QuantoMisura
@@ -25,6 +25,7 @@ function qm_tool_types() {
 		'door'     => 'Porta interna',
 		'table'    => 'Tavolo da pranzo',
 		'wardrobe' => 'Letto e armadio',
+		'washer'   => 'Lavatrice',
 	);
 }
 
@@ -221,6 +222,12 @@ function qm_tool_fields( $type, $variant ) {
 				)
 				. '</div>'
 				. qm_tool_cm_field( 'qm-war-door', 'Larghezza di un\'anta (cm, solo battente)', 'Di solito 45–60 cm. Se lasci vuoto usiamo 50 cm.' );
+		case 'washer':
+			return '<div class="qm-tool__row">'
+				. qm_tool_cm_field( 'qm-was-w', 'Larghezza dello spazio (cm)', 'Da parete a parete, o tra i mobili.' )
+				. qm_tool_cm_field( 'qm-was-d', 'Profondità dello spazio (cm)', 'Dal muro dietro al filo davanti.' )
+				. '</div>'
+				. qm_tool_cm_field( 'qm-was-h', 'Altezza fino al piano (cm, facoltativa)', 'Solo se sopra c\'è un piano di lavoro o un mobile. Altrimenti lascia vuoto.' );
 	}
 	return '';
 }

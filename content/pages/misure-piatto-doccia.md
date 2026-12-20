@@ -6,7 +6,7 @@ description: Misure standard dei piatti doccia: quadrati da 70 a 100 cm, rettang
 template: templates/page-misura.php
 parent: bagno
 next: misure-porta-standard
-related: misure-porta-standard
+related: misure-porta-standard, misure-lavatrice
 checked: 2026-12-19
 item: shower
 image: assets/img/charts/piatto-doccia.webp

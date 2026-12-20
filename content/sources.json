@@ -290,6 +290,70 @@
       "checked": "2026-12-19",
       "status": "ok",
       "quote": "Le misure del letto queen size sono di norma 150X190 cm o 150X200 cm. / Il letto queen size corrisponde alle misure 150x200 cm. / Le dimensioni del letto Queen sono infatti 150 o 160 cm di larghezza per 200 cm di lunghezza."
+    },
+    "studio-lavatrici-eprel": {
+      "title": "Studio QuantoMisura: misure di 7.514 lavatrici in vendita in Italia (banca dati europea EPREL)",
+      "publisher": "QuantoMisura (dati da EPREL, banca dati europea dei prodotti per l'etichettatura energetica), file data/studies/lavatrici.json",
+      "url": "https://quantomisura.com/misure-lavatrice/",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "Mediana per tipo (larghezza × profondità × altezza): standard 60 × 56 × 85 cm (3.452 modelli), slim 60 × 47 × 85 cm (2.334), grande capacità 60 × 64 × 85 cm (680), carica dall'alto 40 × 60 × 88 cm (591), da incasso 60 × 54 × 82 cm (320). Il 90% delle lavatrici a carica frontale è alto 85 cm. Calcolata da tooling/scripts/eprel-study.js e controllata da un test."
+    },
+    "eprel-lavatrici": {
+      "title": "EPREL: lavatrici per uso domestico (washingmachines2019)",
+      "publisher": "Commissione europea, banca dati EPREL",
+      "url": "https://eprel.ec.europa.eu/screen/product/washingmachines2019",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "Scheda informativa di ogni modello registrato: Dimensions in cm: Height, Width, Depth; Rated capacity (kg); Type: free-standing / built-in. 22.776 modelli pubblicati il 2026-12-20."
+    },
+    "ue-2019-2014": {
+      "title": "Regolamento delegato (UE) 2019/2014 sull'etichettatura energetica delle lavatrici",
+      "publisher": "EUR-Lex, Unione europea",
+      "url": "https://eur-lex.europa.eu/eli/reg_del/2019/2014/oj",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "Allegato V, scheda informativa del prodotto: dimensioni in cm (altezza, larghezza, profondità) e capacità nominale in kg, dichiarate dal fornitore."
+    },
+    "haier-misure-lavatrice": {
+      "title": "Guida a misure, dimensioni e capacità della lavatrice",
+      "publisher": "Haier Europe",
+      "url": "https://www.haier-europe.com/it_IT/pages/guida-misure-dimensioni-capacita-lavatrice",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "Standard ~60 × 60 × 85 cm; Slim ~60 × 44–46 × 85 cm; Mini ~51 × 45 × 70 cm (5 kg); Top Loaders ~40 × 60 × 86–90 cm. / lascia sempre un margine di tolleranza di almeno 2-3 cm sui lati e sul retro della macchina."
+    },
+    "samsung-spazio-lavatrice": {
+      "title": "What size washing machine do I need?",
+      "publisher": "Samsung Canada",
+      "url": "https://www.samsung.com/ca/home-appliances/buying-guide/what-size-washing-machine-do-i-need/",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "If you choose undercounter installation you'll need at least 25 mm of clearance on both sides, as well as at least 50 mm of space at the back. / at least 25 mm of space at the top and sides, at least 50 mm-100 mm of rear space (stacked). / You will need at least 550 mm to fully open the doors."
+    },
+    "altroconsumo-lavatrici-slim": {
+      "title": "Lavatrici slim",
+      "publisher": "Altroconsumo",
+      "url": "https://www.altroconsumo.it/elettrodomestici/lavatrici/news/lavatrici-slim",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "profondità variabile tra i 40 e i 50 cm / se quelle standard necessitano generalmente di 60 cm / alcuni modelli addirittura da 33 cm / modello a carica dall'alto, che ha larghezza di 40 cm. Nei test le slim ottengono in media valutazioni inferiori ai modelli tradizionali."
+    },
+    "mediaworld-lavatrici-slim": {
+      "title": "Guida alle migliori lavatrici slim",
+      "publisher": "MediaWorld",
+      "url": "https://www.mediaworld.it/it/content/speciali/guide-acquisto/guida-migliori-lavatrici-slim",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "85 cm per l'altezza, 60 cm per la larghezza / tra i 33 e i 45 cm per la profondità / a fronte dei classici 60 cm / capacità che generalmente oscilla tra i 4 e i 7 chili."
+    },
+    "cosedicasa-mobili-lavanderia": {
+      "title": "Come e dove ricavare la lavanderia? Mobili e soluzioni",
+      "publisher": "Cose di Casa",
+      "url": "https://www.cosedicasa.com/bagno/mobili-per-la-lavanderia-27299",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "lavatrice standard con oblò (misura L 60 x P 60 x H 85/90 cm) / Per inserire tutto in un elemento d'arredo, bisogna aggiungere almeno 6 centimetri. / il mobile chiuso da ante dovrà avere una profondità maggiore di circa 6 cm più dell'elettrodomestico."
     }
   }
 }

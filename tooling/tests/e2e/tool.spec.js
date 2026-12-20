@@ -178,6 +178,25 @@ test.describe('universal tool on the home page', () => {
     await page.click('#ci-sta button[type="submit"]');
     await expect(result(page)).toHaveAttribute('data-qm-level', 'ok');
     await expect(result(page)).toContainText('restano 75 cm');
+
+    await picker.selectOption('washer');
+    await page.fill('#qm-was-w', '65');
+    await page.fill('#qm-was-d', '65');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toHaveAttribute('data-qm-level', 'ok');
+    await expect(result(page)).toContainText('entra una lavatrice standard da 60 cm');
+    await expect(result(page)).toContainText('Altezza non inserita');
+    await page.fill('#qm-was-w', '60');
+    await page.fill('#qm-was-d', '60');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toHaveAttribute('data-qm-level', 'warn');
+    await expect(result(page)).toContainText('senza lo spazio consigliato');
+    await page.fill('#qm-was-w', '45');
+    await page.fill('#qm-was-d', '65');
+    await page.fill('#qm-was-h', '90');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toHaveAttribute('data-qm-level', 'bad');
+    await expect(result(page)).toContainText('il coperchio non si aprirebbe');
     expect(problems).toEqual([]);
   });
 

@@ -106,3 +106,17 @@ test('bed-frame study page: Dataset schema and the bed type select', async ({ pa
   expect(dataset?.distribution?.contentUrl).toMatch(/^https:\/\/raw\.githubusercontent\.com\/.+\/bed-frames\.json$/);
   await expect(page.locator('#qm-bed-type option')).toHaveText(['Struttura semplice (legno o metallo)', 'Con contenitore o cassetti', 'Imbottito (tessuto o similpelle)']);
 });
+
+test('washing machine page: EPREL Dataset schema and the washer tool', async ({ page }) => {
+  await page.goto('/misure-lavatrice/');
+  const graph = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? '{}')['@graph'];
+  const dataset = graph.find((/** @type {{'@type': string}} */ n) => n['@type'] === 'Dataset');
+  expect(dataset?.name).toBe('Misure delle lavatrici in vendita in Italia (banca dati europea EPREL)');
+  expect(dataset?.distribution?.contentUrl).toMatch(/^https:\/\/raw\.githubusercontent\.com\/.+\/lavatrici\.json$/);
+  await expect(page.locator('.qm-tool')).toHaveAttribute('data-qm-item', 'washer');
+  await page.fill('#qm-was-w', '65');
+  await page.fill('#qm-was-d', '55');
+  await page.click('#ci-sta button[type="submit"]');
+  await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
+  await expect(page.locator('.qm-result')).toContainText('Ci sta una lavatrice slim, profonda al massimo 50 cm');
+});

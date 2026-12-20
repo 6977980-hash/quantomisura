@@ -229,7 +229,7 @@ function qm_schema_dataset( $id, $canonical, $description ) {
 		return null;
 	}
 	$study = json_decode( (string) file_get_contents( $file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local theme file.
-	if ( ! is_array( $study ) || empty( $study['title'] ) || empty( $study['beds'] ) ) {
+	if ( ! is_array( $study ) || empty( $study['title'] ) || ( empty( $study['beds'] ) && empty( $study['models'] ) ) ) {
 		return null;
 	}
 	$author = qm_schema_author();
