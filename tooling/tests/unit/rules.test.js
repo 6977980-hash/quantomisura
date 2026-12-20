@@ -18,6 +18,7 @@ import {
   checkWardrobe,
   wardrobeDepthAdvice,
   fitWashers,
+  fitAppliances,
   looksLikeMetres,
   parseCm,
 } from '../../../assets/js/calc.js';
@@ -418,4 +419,63 @@ test('washer: height limit (under a worktop) and the top loader lid', () => {
   assert.deepEqual([top?.comfy, top?.tight, top?.lidBlocked], [0, 0, true]);
   assert.equal(fitWashers({ width: 50, depth: 70, height: 100 }, washerCfg).level, 'bad');
   assert.equal(wcat({ width: 65, depth: 65, height: 85 }, 'standard')?.comfy, 15);
+});
+
+// Fridges (generic appliance fit): hand-made table; the real one is checked in eprel-study.test.js.
+const fridgeCfg = {
+  margins: { libero: { side: 5, back: 5, top: 10 }, incasso: { side: 1, back: 0, top: 0 } },
+  categories: [
+    { id: 'americano', label: 'a', group: 'libero' },
+    { id: 'standard', label: 's', group: 'libero' },
+    { id: 'stretto', label: 'n', group: 'libero' },
+    { id: 'incasso', label: 'i', group: 'incasso' },
+  ],
+  models: {
+    rows: [
+      [91, 70, 179, 530, 'americano', 10],
+      [60, 60, 180, 300, 'standard', 8],
+      [60, 65, 201, 370, 'standard', 2],
+      [52, 60, 180, 250, 'standard', 1],
+      [48, 53, 143, 150, 'stretto', 5],
+      [54, 55, 177, 250, 'incasso', 6],
+      [56, 55, 88, 120, 'incasso', 4],
+    ],
+  },
+};
+/** @param {number} width @param {number} height @param {number} depth @param {string} [group] */
+const fr = (width, height, depth, group = 'libero') => fitAppliances({ width, height, depth, group }, fridgeCfg);
+
+test('appliances: groups, margins, counts and capacity', () => {
+  const r = fr(70, 200, 70);
+  assert.deepEqual(r.categories.map((c) => c.id), ['americano', 'standard', 'stretto']);
+  assert.equal(r.total, 26);
+  assert.deepEqual(r.best, { id: 'standard', comfy: true });
+  assert.equal(r.level, 'ok');
+  const std = r.categories.find((c) => c.id === 'standard');
+  assert.deepEqual([std?.comfy, std?.tight, std?.maxCapComfy, std?.maxHeightComfy], [9, 0, 300, 180]);
+  assert.deepEqual([r.maxWidth, r.maxDepth, r.maxHeight], [60, 65, 190]);
+  assert.equal(fr(69.9, 200, 70).categories.find((c) => c.id === 'standard')?.comfy, 1, 'exact margin inclusive');
+});
+
+test('appliances: a few odd models do not make a type fit (TYPICAL_SHARE)', () => {
+  // 62 cm: only the 52 cm "standard" (1 of 11) has the margin; the 48 cm narrow ones all do.
+  const r = fr(62, 200, 70);
+  assert.deepEqual(r.best, { id: 'stretto', comfy: true }, 'a type that fits comfortably comes first');
+  const std = r.categories.find((c) => c.id === 'standard');
+  assert.deepEqual([std?.comfy, std?.tight], [1, 8], 'the UI adds: a 60 cm one fits without margin');
+  const tight = fr(55, 200, 70);
+  assert.deepEqual(tight.best, { id: 'stretto', comfy: false }, 'only without margin');
+  assert.equal(tight.level, 'warn');
+});
+
+test('appliances: built-in niche and nothing fits', () => {
+  const r = fr(56, 178, 55, 'incasso');
+  assert.deepEqual(r.categories.map((c) => c.id), ['incasso']);
+  assert.deepEqual(r.best, { id: 'incasso', comfy: true });
+  assert.equal(r.categories[0].maxHeightComfy, 177);
+  assert.equal(r.categories[0].comfy, 6, 'the 56 cm wide one needs 58 cm');
+  assert.equal(r.categories[0].tight, 4);
+  const none = fr(40, 80, 40);
+  assert.equal(none.best, null);
+  assert.equal(none.level, 'bad');
 });

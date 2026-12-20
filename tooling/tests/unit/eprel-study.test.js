@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 import {
   CATEGORIES, washerCategory, toCm, washerModels, median, percentile, loadStudy, studyModels,
   categoryStats, depthByCapacity, share, toolRows,
+  FRIDGE_CATEGORIES, fridgeCategory, fridgeModels, fridgeStats, volumeByHeight, builtInHeights,
 } from '../../scripts/eprel-study.js';
 
 const root = new URL('../../../', import.meta.url);
@@ -94,4 +95,72 @@ test('the page and the source show the computed numbers', () => {
   assert.ok(page.includes(`(il ${String(Math.round(share(front, (m) => m.h <= 85) * 1000) / 10).replace('.', ',')}%)`));
   const slim = models.filter((m) => m.cat === 'slim');
   assert.ok(page.includes(`fino a 40 cm, sono solo il ${Math.round(share(slim, (m) => m.d <= 40) * 100)}%`));
+});
+
+// Fridges (data/studies/frigoriferi.json).
+const fridgeStudy = loadStudy('frigoriferi');
+const fridges = /** @type {any[]} */ (studyModels(fridgeStudy));
+const fridgeItem = JSON.parse(readFileSync(new URL('data/items/fridge.json', root), 'utf8'));
+const fridgePage = readFileSync(new URL('content/pages/misure-frigorifero.md', root), 'utf8');
+
+test('fridges: category and record filter', () => {
+  assert.equal(fridgeCategory({ w: 59.5, h: 185, builtIn: false }), 'standard');
+  assert.equal(fridgeCategory({ w: 54, h: 177, builtIn: true }), 'incasso');
+  assert.equal(fridgeCategory({ w: 48, h: 85, builtIn: false }), 'sottotavolo');
+  assert.equal(fridgeCategory({ w: 48, h: 143, builtIn: false }), 'stretto');
+  assert.equal(fridgeCategory({ w: 70, h: 185, builtIn: false }), 'largo');
+  assert.equal(fridgeCategory({ w: 91, h: 179, builtIn: false }), 'americano');
+  const fresh = [{ compartmentType: 'FRESH_FOOD' }];
+  const base = { status: 'PUBLISHED', availabilityInEUEEACountries: 'ALL', onMarketEndDate: null, supplierOrTrademark: 'Marca', totalVolume: 300, dimensionWidth: 595, dimensionDepth: 650, dimensionHeight: 1850, energyConsAnnualV2: 200, designType: 'FREE_STANDING', compartments: fresh };
+  const r = fridgeModels([
+    { ...base, modelIdentifier: 'A', eprelRegistrationNumber: '1' },
+    { ...base, modelIdentifier: 'A-inox', eprelRegistrationNumber: '2' }, // variant
+    { ...base, modelIdentifier: 'W', eprelRegistrationNumber: '3', wineStorageAppliance: true },
+    { ...base, modelIdentifier: 'F', eprelRegistrationNumber: '4', compartments: [{ compartmentType: 'FOUR_STAR' }] }, // freezer only
+    { ...base, modelIdentifier: 'X', eprelRegistrationNumber: '5', totalVolume: 900, dimensionHeight: 850 }, // volume > box
+    { ...base, modelIdentifier: 'B', eprelRegistrationNumber: '6', designType: 'BUILT_IN', dimensionWidth: 540, dimensionDepth: 545, dimensionHeight: 1772 },
+  ], '2026-12-20');
+  assert.equal(r.registrations, 4);
+  assert.equal(r.dropped, 1);
+  assert.deepEqual(r.models.map((m) => [m.model, m.w, m.d, m.h, m.cat]), [['A', 59.5, 65, 185, 'standard'], ['B', 54, 54.5, 177.2, 'incasso']]);
+});
+
+test('fridges: study rows, tool table and categories', () => {
+  assert.deepEqual(fridgeStudy.columns, ['brand', 'model', 'eprel', 'l', 'w', 'd', 'h', 'cat']);
+  const ids = new Set();
+  for (const m of fridges) {
+    assert.ok(m.brand && m.model && /^\d+$/.test(m.eprel), `${m.model}: brand, model, EPREL number`);
+    assert.ok(!ids.has(m.eprel), `${m.eprel}: duplicate`);
+    ids.add(m.eprel);
+    assert.ok(m.l <= (0.75 * m.w * m.d * m.h) / 1000, `${m.eprel}: volume`);
+  }
+  assert.deepEqual(fridgeItem.models.rows, toolRows(fridges, 10));
+  assert.deepEqual(new Set(fridgeItem.categories.map((/** @type {{id:string}} */ c) => c.id)), new Set(FRIDGE_CATEGORIES.map((c) => c.id)));
+  for (const c of fridgeItem.categories) assert.equal(c.group, FRIDGE_CATEGORIES.find((x) => x.id === c.id)?.group);
+});
+
+test('fridges: the page and the source show the computed numbers', () => {
+  const n = it(fridges.length);
+  assert.ok(fridgePage.includes(`seo_title: Misure frigorifero: i dati di ${n} modelli`));
+  assert.ok(fridgePage.includes(`**${n} frigoriferi**`));
+  assert.ok(fridgePage.includes(`${it(fridgeStudy.registrations)} schede`) && fridgePage.includes(`${fridgeStudy.dropped} schede`));
+  const src = sources['studio-frigoriferi-eprel'];
+  assert.ok(src.title.includes(`${n} frigoriferi`));
+  for (const s of fridgeStats(fridges)) {
+    const label = FRIDGE_CATEGORIES.find((c) => c.id === s.id)?.label;
+    const r = (/** @type {{median:number,low:number,high:number}} */ v, u = 'cm') => `${it(v.median)} ${u} (${v.low}–${v.high})`;
+    const row = `| ${label} | ${r(s.w)} | ${r(s.d)} | ${r(s.h)} | ${r(s.l, 'litri')} | ${it(s.count)} |`;
+    assert.ok(fridgePage.includes(row), `page row missing: ${row}`);
+    assert.ok(src.quote.includes(`${s.w.median} × ${s.d.median} × ${s.h.median} cm (${it(s.count)}`), `${s.id} in source quote`);
+  }
+  for (const b of volumeByHeight(fridges)) {
+    const row = `| ${b.label} | ${it(b.count)} | ${Math.round(b.share * 100)}% | ${b.l} litri |`;
+    assert.ok(fridgePage.includes(row), `height row missing: ${row}`);
+  }
+  for (const b of builtInHeights(fridges)) {
+    const row = `| ${b.h} cm | ${it(b.count)} | ${b.l} litri |`;
+    assert.ok(fridgePage.includes(row), `built-in row missing: ${row}`);
+  }
+  const std = fridges.filter((m) => m.cat === 'standard');
+  assert.ok(fridgePage.includes(`solo il ${Math.round(share(std, (m) => m.d <= 60) * 100)}% dei frigoriferi da 60 cm è profondo al massimo 60 cm, e il ${Math.round(share(std, (m) => m.d <= 65) * 100)}% al massimo 65 cm`));
 });

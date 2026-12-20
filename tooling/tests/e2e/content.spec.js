@@ -93,7 +93,7 @@ test('footer lists the legal and trust pages', async ({ page }) => {
 
 test('hubs list their pages and the header shows the four categories', async ({ page }) => {
   await page.goto('/camera-da-letto/');
-  await expect(page.locator('.qm-nav__link')).toHaveText(['Camera da letto', 'Bagno', 'Porte', 'Soggiorno']);
+  await expect(page.locator('.qm-nav__link')).toHaveText(['Camera da letto', 'Bagno', 'Porte', 'Cucina e soggiorno']);
   await expect(page.locator('#tutte-le-misure ~ .qm-cards .qm-card')).toHaveCount(9); // 5 beds, mattresses, sheets, bed-wardrobe distance, bed-frame study
 });
 
@@ -119,4 +119,31 @@ test('washing machine page: EPREL Dataset schema and the washer tool', async ({ 
   await page.click('#ci-sta button[type="submit"]');
   await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
   await expect(page.locator('.qm-result')).toContainText('Ci sta una lavatrice slim, profonda al massimo 50 cm');
+});
+
+test('fridge page: EPREL Dataset schema and the fridge tool (free-standing and built-in)', async ({ page }) => {
+  await page.goto('/misure-frigorifero/');
+  const graph = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? '{}')['@graph'];
+  const dataset = graph.find((/** @type {{'@type': string}} */ n) => n['@type'] === 'Dataset');
+  expect(dataset?.name).toBe('Misure dei frigoriferi in vendita in Italia (banca dati europea EPREL)');
+  await expect(page.locator('.qm-tool')).toHaveAttribute('data-qm-item', 'fridge');
+  await page.fill('#qm-fri-w', '70');
+  await page.fill('#qm-fri-h', '200');
+  await page.fill('#qm-fri-d', '70');
+  await page.click('#ci-sta button[type="submit"]');
+  await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
+  await expect(page.locator('.qm-result')).toContainText('Ci sta un frigorifero standard da 60 cm');
+  await page.selectOption('#qm-fri-type', 'incasso');
+  await page.fill('#qm-fri-w', '56');
+  await page.fill('#qm-fri-h', '178');
+  await page.fill('#qm-fri-d', '55');
+  await page.click('#ci-sta button[type="submit"]');
+  await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
+  await expect(page.locator('.qm-result')).toContainText('Ci sta un frigorifero da incasso alto fino a 178 cm');
+});
+
+test('home tool: no fridge in the picker (its data is too heavy for the home page)', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#qm-tool-type option[value="fridge"]')).toHaveCount(0);
+  await expect(page.locator('#qm-tool-type option[value="washer"]')).toHaveCount(1);
 });

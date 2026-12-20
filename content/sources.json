@@ -354,6 +354,54 @@
       "checked": "2026-12-20",
       "status": "ok",
       "quote": "lavatrice standard con oblò (misura L 60 x P 60 x H 85/90 cm) / Per inserire tutto in un elemento d'arredo, bisogna aggiungere almeno 6 centimetri. / il mobile chiuso da ante dovrà avere una profondità maggiore di circa 6 cm più dell'elettrodomestico."
+    },
+    "studio-frigoriferi-eprel": {
+      "title": "Studio QuantoMisura: misure di 15.859 frigoriferi in vendita in Italia (banca dati europea EPREL)",
+      "publisher": "QuantoMisura (dati da EPREL, banca dati europea dei prodotti per l'etichettatura energetica), file data/studies/frigoriferi.json",
+      "url": "https://quantomisura.com/misure-frigorifero/",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "Mediana per tipo (larghezza × profondità × altezza): standard 60 × 60 × 180 cm (6.719 modelli), largo 70 × 69 × 183 cm (1.032), americano 90 × 69 × 179 cm (1.815), stretto 48 × 53 × 143 cm (415), sottotavolo 48 × 50 × 84 cm (2.407), da incasso 54 × 55 × 177 cm (3.471). Calcolata da tooling/scripts/eprel-study.js e controllata da un test."
+    },
+    "eprel-frigoriferi": {
+      "title": "EPREL: apparecchi di refrigerazione (refrigeratingappliances2019)",
+      "publisher": "Commissione europea, banca dati EPREL",
+      "url": "https://eprel.ec.europa.eu/screen/product/refrigeratingappliances2019",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "Scheda di ogni modello registrato: dimensioni in mm (altezza, larghezza, profondità), volume totale in litri, scomparti, tipo (libera installazione / incasso). 57.674 modelli pubblicati il 2026-12-20."
+    },
+    "ue-2019-2016": {
+      "title": "Regolamento delegato (UE) 2019/2016 sull'etichettatura energetica degli apparecchi di refrigerazione",
+      "publisher": "EUR-Lex, Unione europea",
+      "url": "https://eur-lex.europa.eu/eli/reg_del/2019/2016/oj",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "Allegato V, scheda informativa del prodotto: dimensioni complessive in millimetri (altezza, larghezza, profondità) e volume degli scomparti, dichiarati dal fornitore."
+    },
+    "samsung-spazio-frigorifero": {
+      "title": "How much free space should I allow around my refrigerator?",
+      "publisher": "Samsung (Emirati Arabi Uniti)",
+      "url": "https://www.samsung.com/ae/support/home-appliances/how-much-free-space-should-i-allow-around-my-refrigerator/",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "At least 50mm of clearance on each side. / A minimum of 50mm of space behind the refrigerator. / Ensure 100mm of clearance above the refrigerator. / Ensure enough room to open and close the door fully."
+    },
+    "siemens-frigo-incasso": {
+      "title": "Cos'è un frigorifero da incasso? Misure",
+      "publisher": "Siemens Elettrodomestici (BSH)",
+      "url": "https://www.siemens-home.bsh-group.com/it/inspiration/blog/misure-frigo-incasso",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "I combinati da incasso hanno tutti un'altezza di 177,2 cm, larghezza da 54,1 a 55,8 cm. / Side by side e multiporta da incasso: altezza 212,5 cm, larghezza da 75,6 a 90,8 cm. / L'apparecchio deve essere più piccolo di almeno 2 o 3 centimetri della nicchia."
+    },
+    "bosch-side-by-side": {
+      "title": "Come si installano i frigo-congelatori side-by-side?",
+      "publisher": "Bosch Elettrodomestici (Svizzera)",
+      "url": "https://www.bosch-home.com/ch/it/shop/frigoriferi-congelatori/side-by-side/faq-installazione",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "Side by side americani: un'altezza di 175,6 e 180 cm e una larghezza di 91 e 90 cm. / Side by side europei, abbinati: larghi 120 cm e alti 186 cm."
     }
   }
 }

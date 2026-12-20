@@ -1,14 +1,14 @@
 ---
-title: Soggiorno
+title: Cucina e soggiorno
 slug: soggiorno
-seo_title: Misure soggiorno e zona pranzo
-description: Misure standard per soggiorno e zona pranzo: altezza del tavolo, sedie, spazio intorno al tavolo e misure per 4, 6 o 8 persone. Con «Ci sta?».
+seo_title: Misure cucina e soggiorno
+description: Misure standard per cucina, zona pranzo e soggiorno: frigorifero, altezza del tavolo, sedie e spazio intorno al tavolo per 4, 6 o 8 persone.
 template: templates/page-hub.php
 menu_order: 4
 status: publish
 review: pending
 ---
-Le misure standard per il soggiorno e la zona pranzo. Un tavolo da pranzo è alto **75–80 cm**, le sedie hanno la seduta a circa **45 cm** e ogni persona ha bisogno di **almeno 60 cm** di larghezza di tavolo.
+Le misure standard per la cucina, la zona pranzo e il soggiorno. Un tavolo da pranzo è alto **75–80 cm**, le sedie hanno la seduta a circa **45 cm** e ogni persona ha bisogno di **almeno 60 cm** di larghezza di tavolo.
 
 | Persone | Tavolo rettangolare | Tavolo rotondo (diametro) |
 |---|---|---|
@@ -29,3 +29,15 @@ Altre altezze utili in casa:
 Prima di comprare un tavolo, misura la stanza e togli lo spazio per le sedie su ogni lato dove ci si siede: con un tavolo 160 × 90 cm e 80 cm per lato servono circa 320 × 250 cm.
 
 Nella pagina sull'[altezza del tavolo](/altezza-tavolo/) trovi le fonti, lo spazio per le gambe sotto il tavolo e lo strumento «Ci sta?» per controllare se il tavolo entra nella tua stanza, sedie comprese.
+
+## Il frigorifero in cucina
+
+Un frigorifero standard è largo **60 cm**, profondo circa **60 cm** e alto in mediana **180 cm**; un americano side by side è largo circa **90 cm**.
+
+| Frigorifero | Larghezza × profondità × altezza (mediana) |
+|---|---|
+| Standard | 60 × 60 × 180 cm |
+| Americano | 90 × 69 × 179 cm |
+| Da incasso | 54 × 55 × 177 cm |
+
+Intorno a un frigorifero a libera installazione conviene lasciare circa 5 cm per lato, 5 cm dietro e 10 cm sopra. Le misure di 15.859 frigoriferi in vendita, con lo strumento «Ci sta?» per il tuo spazio o la tua nicchia, sono nella pagina sulle [misure del frigorifero](/misure-frigorifero/).

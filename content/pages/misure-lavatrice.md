@@ -6,7 +6,7 @@ description: Misure lavatrice: standard 60 × 56 × 85 cm, slim profonda 40–50
 template: templates/page-misura.php
 parent: bagno
 next: misure-piatto-doccia
-related: misure-piatto-doccia, misure-porta-standard, altezza-tavolo
+related: misure-piatto-doccia, misure-porta-standard, altezza-tavolo, misure-frigorifero
 checked: 2026-12-20
 item: washer
 dataset: lavatrici

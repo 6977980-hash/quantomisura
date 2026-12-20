@@ -110,6 +110,150 @@ export function washerModels(hits, day) {
   return { models, registrations, dropped };
 }
 
+/**
+ * True when an EPREL record is published, sold in Italy (all EU/EEA countries or Italy listed) and
+ * not withdrawn on the given day.
+ *
+ * @param {any} r EPREL record.
+ * @param {number[]} today [year, month, day]
+ */
+export function onSaleInItaly(r, today) {
+  const where = r.availabilityInEUEEACountries;
+  if (r.status !== 'PUBLISHED' || where === 'NONE') return false;
+  if (where === 'AS_SPECIFIED' && !(r.modelAvailabilityInEUEEACountries || []).includes('IT')) return false;
+  const end = r.onMarketEndDate;
+  return !(Array.isArray(end) && (end[0] - today[0] || end[1] - today[1] || end[2] - today[2]) < 0);
+}
+
+/**
+ * @typedef {object} Fridge
+ * @property {string} brand
+ * @property {string} model
+ * @property {string} eprel
+ * @property {number} l Total volume (litres).
+ * @property {number} w Width (cm).
+ * @property {number} d Depth (cm).
+ * @property {number} h Height (cm).
+ * @property {string} cat Category id (see FRIDGE_CATEGORIES).
+ */
+
+/** Fridge categories, in the order the page and the tool show them. */
+export const FRIDGE_CATEGORIES = [
+  { id: 'standard', label: 'Standard (largo circa 60 cm)', group: 'libero' },
+  { id: 'largo', label: 'Largo (circa 70 cm)', group: 'libero' },
+  { id: 'americano', label: 'Americano (side by side o multiporta)', group: 'libero' },
+  { id: 'stretto', label: 'Stretto (circa 50 cm)', group: 'libero' },
+  { id: 'sottotavolo', label: 'Sottotavolo (alto fino a 90 cm)', group: 'libero' },
+  { id: 'incasso', label: 'Da incasso', group: 'incasso' },
+];
+
+/**
+ * Category of a fridge from its declared size: built-in first, then free-standing by height (up to
+ * 90 cm = under-counter) and width (under 52 cm narrow, up to 65,5 cm standard 60 cm, under 80 cm
+ * wide 70 cm, else American side by side or multi-door).
+ *
+ * @param {{ w: number, h: number, builtIn: boolean }} m
+ */
+export function fridgeCategory(m) {
+  if (m.builtIn) return 'incasso';
+  if (m.h <= 90) return 'sottotavolo';
+  if (m.w < 52) return 'stretto';
+  if (m.w <= 65.5) return 'standard';
+  if (m.w < 80) return 'largo';
+  return 'americano';
+}
+
+/**
+ * Fridges on sale in Italy on the given day (appliances with a fresh-food compartment; wine coolers and
+ * freezers left out), one row per family: same brand, volume, size, energy use and design type.
+ *
+ * @param {any[]} hits Raw EPREL records (refrigeratingappliances2019).
+ * @param {string} day YYYY-MM-DD
+ * @returns {{ models: Fridge[], registrations: number, dropped: number }}
+ */
+export function fridgeModels(hits, day) {
+  const today = day.split('-').map(Number);
+  /** @type {Map<string, Fridge>} */
+  const fam = new Map();
+  let registrations = 0;
+  let dropped = 0;
+  for (const r of hits) {
+    if (!onSaleInItaly(r, today)) continue;
+    if (r.wineStorageAppliance || !(r.compartments || []).some((/** @type {any} */ c) => c.compartmentType === 'FRESH_FOOD')) continue;
+    registrations++;
+    const w = toCm(r.dimensionWidth);
+    const d = toCm(r.dimensionDepth);
+    const h = toCm(r.dimensionHeight);
+    const l = Number(r.totalVolume);
+    // The inside cannot be bigger than 3/4 of the outside box (walls, insulation, compressor).
+    if (!(w >= 35 && w <= 130 && d >= 35 && d <= 95 && h >= 40 && h <= 220 && l >= 20 && l <= 1000 && l <= (0.75 * w * d * h) / 1000)) {
+      dropped++;
+      continue;
+    }
+    const brand = String(r.supplierOrTrademark || '').trim();
+    const key = [brand.toLowerCase(), l, w, d, h, r.energyConsAnnualV2 ?? r.energyConsAnnual, r.designType].join('|');
+    if (fam.has(key)) continue;
+    fam.set(key, { brand, model: String(r.modelIdentifier).trim(), eprel: String(r.eprelRegistrationNumber), l, w, d, h, cat: fridgeCategory({ w, h, builtIn: r.designType === 'BUILT_IN' }) });
+  }
+  const models = [...fam.values()].sort((a, b) => a.brand.localeCompare(b.brand) || a.model.localeCompare(b.model) || a.eprel.localeCompare(b.eprel));
+  return { models, registrations, dropped };
+}
+
+/**
+ * Per fridge category: count and median / middle 80 % of each side and of the volume.
+ * @param {Fridge[]} models
+ */
+export function fridgeStats(models) {
+  return FRIDGE_CATEGORIES.map(({ id, label }) => {
+    const rows = models.filter((m) => m.cat === id);
+    /** @param {'w'|'d'|'h'|'l'} k */
+    const side = (k) => {
+      const v = rows.map((m) => m[k]);
+      return { median: round(median(v)), low: round(percentile(v, 0.1)), high: round(percentile(v, 0.9)) };
+    };
+    return { id, label, count: rows.length, w: side('w'), d: side('d'), h: side('h'), l: side('l') };
+  });
+}
+
+/** Height bands of the standard 60 cm fridges (cm, upper bound included). */
+export const HEIGHT_BANDS = [
+  { label: 'fino a 150 cm', max: 150 },
+  { label: 'da 151 a 175 cm', max: 175 },
+  { label: 'da 176 a 190 cm', max: 190 },
+  { label: 'oltre 190 cm', max: Infinity },
+];
+
+/**
+ * Standard 60 cm fridges by height band: count and median volume.
+ * @param {Fridge[]} models
+ */
+export function volumeByHeight(models) {
+  const std = models.filter((m) => m.cat === 'standard');
+  let min = 0;
+  return HEIGHT_BANDS.map((b) => {
+    const rows = std.filter((m) => m.h > min && m.h <= b.max);
+    min = b.max;
+    return { label: b.label, count: rows.length, l: round(median(rows.map((m) => m.l))), share: rows.length / std.length };
+  });
+}
+
+/**
+ * Most common heights of built-in fridges (whole cm), at least `min` models each, tallest first.
+ * @param {Fridge[]} models @param {number} [min]
+ */
+export function builtInHeights(models, min = 100) {
+  /** @type {Map<number, Fridge[]>} */
+  const by = new Map();
+  for (const m of models.filter((x) => x.cat === 'incasso')) {
+    const h = Math.round(m.h);
+    by.set(h, [...(by.get(h) || []), m]);
+  }
+  return [...by.entries()]
+    .filter(([, rows]) => rows.length >= min)
+    .map(([h, rows]) => ({ h, count: rows.length, l: round(median(rows.map((m) => m.l))) }))
+    .sort((a, b) => b.h - a.h);
+}
+
 /** @param {number[]} values */
 export function median(values) {
   const s = [...values].sort((a, b) => a - b);
@@ -168,17 +312,20 @@ export const share = (models, fn) => models.filter(fn).length / models.length;
 
 /**
  * Tool table: identical sizes grouped, sizes rounded UP to whole cm (a 59,5 cm machine needs 60 cm).
- * Rows are [width, depth, height, kg, category, count].
+ * Rows are [width, depth, height, capacity (kg or litres), category, count]. `step` rounds the
+ * capacity DOWN (litres to 10: fewer rows, and "fino a 300 litri" never overstates).
  *
- * @param {Model[]} models
+ * @param {{ w: number, d: number, h: number, cat: string, kg?: number, l?: number }[]} models
+ * @param {number} [step]
  * @returns {(number|string)[][]}
  */
-export function toolRows(models) {
+export function toolRows(models, step = 0) {
   /** @type {Map<string, (number|string)[]>} */
   const map = new Map();
   for (const m of models) {
     if (m.cat === 'altro') continue;
-    const row = [Math.ceil(m.w), Math.ceil(m.d), Math.ceil(m.h), m.kg, m.cat];
+    const cap = Number(m.kg ?? m.l);
+    const row = [Math.ceil(m.w), Math.ceil(m.d), Math.ceil(m.h), step ? Math.floor(cap / step) * step : cap, m.cat];
     const key = row.join('|');
     const prev = map.get(key);
     if (prev) prev[5] = Number(prev[5]) + 1;
@@ -189,7 +336,8 @@ export function toolRows(models) {
 
 /** Study settings per EPREL product group. */
 export const GROUPS = {
-  washingmachines2019: { study: 'lavatrici', item: 'washer', source: 'studio-lavatrici-eprel' },
+  washingmachines2019: { study: 'lavatrici', item: 'washer', source: 'studio-lavatrici-eprel', capStep: 0 },
+  refrigeratingappliances2019: { study: 'frigoriferi', item: 'fridge', source: 'studio-frigoriferi-eprel', capStep: 10 },
 };
 
 /** @param {string} group */
@@ -229,34 +377,70 @@ export function studyModels(study) {
   return study.models.map((row) => /** @type {Model} */ (Object.fromEntries(study.columns.map((c, i) => [c, row[i]]))));
 }
 
+/**
+ * Study file contents per group (title, method, columns) and the models.
+ * @param {string} group @param {string} day
+ */
+function studyFor(group, day) {
+  const source = { name: 'EPREL, banca dati europea dei prodotti per l\'etichettatura energetica', url: `https://eprel.ec.europa.eu/screen/product/${group}` };
+  const tail = 'Built by tooling/scripts/eprel-study.js, checked by tooling/tests/unit/eprel-study.test.js.';
+  if (group === 'refrigeratingappliances2019') {
+    const { models, registrations, dropped } = fridgeModels(cached(group), day);
+    return {
+      models, registrations, dropped,
+      columns: ['brand', 'model', 'eprel', 'l', 'w', 'd', 'h', 'cat'],
+      title: 'Misure dei frigoriferi in vendita in Italia (banca dati europea EPREL)',
+      source,
+      method: `Every refrigerating appliance registered in EPREL (product group ${group}) with a fresh-food compartment (wine coolers and freezers left out), published, sold in Italy (all EU/EEA countries or Italy listed) and not withdrawn on ${day}: ${registrations} registrations. Sizes are the height, width and depth of the product information sheet (Regulation (EU) 2019/2016, Annex V), declared in mm and converted to cm (values under 300 were already in cm). ${dropped} sheets with implausible values (width outside 35–130, depth 35–95, height 40–220 cm, volume outside 20–1000 litres or more than 3/4 of the outer box) were left out. Variants with the same brand, total volume, size, energy use and design type count once. Categories: incasso = built-in; sottotavolo = free-standing up to 90 cm high; stretto = under 52 cm wide; standard = 52–65,5 cm; largo = up to 80 cm; americano = 80 cm or wider. ${tail}`,
+      variables: ['larghezza (cm)', 'profondità (cm)', 'altezza (cm)', 'volume totale (litri)', 'tipo'],
+    };
+  }
+  const { models, registrations, dropped } = washerModels(cached(group), day);
+  return {
+    models, registrations, dropped,
+    columns: ['brand', 'model', 'eprel', 'kg', 'w', 'd', 'h', 'cat'],
+    title: 'Misure delle lavatrici in vendita in Italia (banca dati europea EPREL)',
+    source,
+    method: `Every washing machine registered in EPREL (product group ${group}), published, sold in Italy (all EU/EEA countries or Italy listed) and not withdrawn on ${day}: ${registrations} registrations. Sizes are the height, width and depth in cm of the product information sheet (Regulation (EU) 2019/2014, Annex V), as declared by the supplier. Values of 300 or more were read as millimetres. ${dropped} sheets with implausible values (width outside 35–75, depth 30–95, height 55–110 cm, capacity outside 3–20 kg) were left out. Variants with the same brand, capacity, size, spin speed, energy use and type count once. Categories: incasso = built-in; alto = free-standing up to 46 cm wide (top loader); slim = 59–61,5 cm wide, depth up to 50 cm; standard = depth 51–62 cm; maxi = deeper; altro = other sizes. ${tail}`,
+    variables: ['larghezza (cm)', 'profondità (cm)', 'altezza (cm)', 'capacità (kg)', 'tipo'],
+  };
+}
+
 /** @param {string} group @param {string} day */
 function build(group, day) {
   const cfg = GROUPS[/** @type {keyof typeof GROUPS} */ (group)];
-  const { models, registrations, dropped } = washerModels(cached(group), day);
-  if (!models.length) throw new Error(`no cached EPREL data for ${group}: run "fetch" first`);
-  const columns = ['brand', 'model', 'eprel', 'kg', 'w', 'd', 'h', 'cat'];
+  const s = studyFor(group, day);
+  if (!s.models.length) throw new Error(`no cached EPREL data for ${group}: run "fetch" first`);
   const study = {
-    title: 'Misure delle lavatrici in vendita in Italia (banca dati europea EPREL)',
+    title: s.title,
     checked: day,
-    source: { name: 'EPREL, banca dati europea dei prodotti per l\'etichettatura energetica', url: `https://eprel.ec.europa.eu/screen/product/${group}` },
-    method: `Every washing machine registered in EPREL (product group ${group}), published, sold in Italy (all EU/EEA countries or Italy listed) and not withdrawn on ${day}: ${registrations} registrations. Sizes are the height, width and depth in cm of the product information sheet (Regulation (EU) 2019/2014, Annex V), as declared by the supplier. Values of 300 or more were read as millimetres. ${dropped} sheets with implausible values (width outside 35–75, depth 30–95, height 55–110 cm, capacity outside 3–20 kg) were left out. Variants with the same brand, capacity, size, spin speed, energy use and type count once. Categories: incasso = built-in; alto = free-standing up to 46 cm wide (top loader); slim = 59–61,5 cm wide, depth up to 50 cm; standard = depth 51–62 cm; maxi = deeper; altro = other sizes. Built by tooling/scripts/eprel-study.js, checked by tooling/tests/unit/eprel-study.test.js.`,
-    variables: ['larghezza (cm)', 'profondità (cm)', 'altezza (cm)', 'capacità (kg)', 'tipo'],
+    source: s.source,
+    method: s.method,
+    variables: s.variables,
     download: `https://raw.githubusercontent.com/6977980-hash/quantomisura/main/data/studies/${cfg.study}.json`,
-    registrations,
-    dropped,
-    columns,
-    models: models.map((m) => columns.map((c) => m[/** @type {keyof Model} */ (c)])),
+    registrations: s.registrations,
+    dropped: s.dropped,
+    columns: s.columns,
+    models: s.models.map((m) => s.columns.map((c) => /** @type {any} */ (m)[c])),
   };
   writeFileSync(new URL(`data/studies/${cfg.study}.json`, root), `${JSON.stringify(study, null, 0).replace(/\],\[/g, '],\n[')}\n`);
   const itemUrl = new URL(`data/items/${cfg.item}.json`, root);
   const item = JSON.parse(readFileSync(itemUrl, 'utf8'));
-  item.models = { source: cfg.source, checked: day, columns: ['w', 'd', 'h', 'kg', 'cat', 'n'], rows: toolRows(models) };
+  item.models = { source: cfg.source, checked: day, columns: ['w', 'd', 'h', s.columns[3], 'cat', 'n'], rows: toolRows(s.models, cfg.capStep) };
   writeFileSync(itemUrl, `${JSON.stringify(item, null, 2).replace(/\[\n\s+([^\]{}]*?)\n\s+\]/g, (_, inner) => `[${inner.replace(/\s*\n\s*/g, ' ')}]`)}\n`);
-  console.log(`${models.length} models (${registrations} registrations, ${dropped} dropped)`);
+  console.log(`${s.models.length} models (${s.registrations} registrations, ${s.dropped} dropped)`);
 }
 
 /** @param {string} name */
 function stats(name) {
+  if (name === 'frigoriferi') {
+    const fridges = /** @type {Fridge[]} */ (/** @type {unknown} */ (studyModels(loadStudy(name))));
+    console.log(`${fridges.length} fridges`);
+    console.table(fridgeStats(fridges).map((s) => ({ id: s.id, n: s.count, w: `${s.w.median} (${s.w.low}-${s.w.high})`, d: `${s.d.median} (${s.d.low}-${s.d.high})`, h: `${s.h.median} (${s.h.low}-${s.h.high})`, l: `${s.l.median} (${s.l.low}-${s.l.high})` })));
+    console.table(volumeByHeight(fridges));
+    console.table(builtInHeights(fridges));
+    return;
+  }
   const models = studyModels(loadStudy(name));
   console.log(`${models.length} models`);
   console.table(categoryStats(models).map((s) => ({ id: s.id, n: s.count, w: `${s.w.median} (${s.w.low}-${s.w.high})`, d: `${s.d.median} (${s.d.low}-${s.d.high})`, h: `${s.h.median} (${s.h.low}-${s.h.high})`, kg: `${s.kg.median} (${s.kg.low}-${s.kg.high})` })));
