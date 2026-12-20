@@ -86,6 +86,8 @@ test('feeds, archives and internal search are 404 (pages-only site)', async ({ r
     const response = await request.get(path, { maxRedirects: 0 });
     expect(response.status(), path).toBe(404);
     expect(response.headers()['content-type'], path).toContain('text/html');
+    // Same lean 404 page as everywhere else: no core block stylesheets (audit X-02).
+    expect(await response.text(), path).not.toMatch(/wp-block-(?!styles-placeholder)[a-z-]+-(inline-)?css/);
   }
 });
 

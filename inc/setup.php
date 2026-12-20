@@ -169,7 +169,9 @@ function qm_redirect_thin_archives() {
 		header( 'Content-Type: text/html; charset=' . get_option( 'blog_charset' ) );
 		if ( is_feed() ) {
 			// set_404() keeps the feed flag, so core would still print the (empty) feed: show the
-			// 404 template now instead.
+			// 404 template now instead. Clear the flag first: on feeds core loads every block
+			// stylesheet (wp_should_load_separate_core_block_assets() is false), ~50 KB of CSS.
+			$wp_query->is_feed = false;
 			include get_404_template();
 			exit;
 		}
@@ -189,7 +191,8 @@ add_filter(
 );
 
 /* -------------------------------------------------------------------------
- * Security headers (front end). HSTS is left to Hostinger/Cloudflare (HTTPS layer).
+ * Security headers (front end). HSTS: one year, this host only (no includeSubDomains, no
+ * preload), sent only over HTTPS; http and www already redirect to https://quantomisura.com.
  * ---------------------------------------------------------------------- */
 
 /**
@@ -203,5 +206,8 @@ function qm_security_headers() {
 	header( 'X-Frame-Options: SAMEORIGIN' );
 	header( 'Referrer-Policy: strict-origin-when-cross-origin' );
 	header( 'Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()' );
+	if ( is_ssl() ) {
+		header( 'Strict-Transport-Security: max-age=31536000' );
+	}
 }
 add_action( 'send_headers', 'qm_security_headers' );

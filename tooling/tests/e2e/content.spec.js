@@ -47,7 +47,12 @@ for (const p of pages) {
       const chart = page.locator('.qm-chart img');
       await expect(chart).toHaveCount(1);
       await chart.scrollIntoViewIfNeeded();
-      await expect.poll(() => chart.evaluate((img) => /** @type {HTMLImageElement} */ (img).naturalWidth)).toBe(1200);
+      // Loads eagerly (desktop LCP) and offers 600/900/1200 px files (P-01, P-02).
+      await expect(chart).not.toHaveAttribute('loading', 'lazy');
+      await expect(chart).toHaveAttribute('srcset', /-600\.webp\?v=\w+ 600w, .*-900\.webp\?v=\w+ 900w, .*\.webp\?v=\w+ 1200w$/);
+      // With srcset, naturalWidth is density-corrected (= slot width), so check that a file loaded.
+      await expect.poll(() => chart.evaluate((img) => /** @type {HTMLImageElement} */ (img).naturalWidth)).toBeGreaterThan(0);
+      expect(await chart.evaluate((img) => /** @type {HTMLImageElement} */ (img).currentSrc)).toMatch(/\/assets\/img\/charts\/[a-z0-9-]+\.webp\?v=\w+$/);
       await expect(chart).toHaveAttribute('alt', /.{30,}/);
       await expect(page.locator('#ci-sta')).toHaveCount(1);
       await expect(page.locator('.qm-ad')).not.toHaveCount(0);

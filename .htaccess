@@ -10,6 +10,13 @@ Options -Indexes
 	RewriteRule ^ - [F]
 </IfModule>
 
+# Public assets are versioned (?v=<file hash>, qm_asset_url()), so browsers may keep them a year.
+<IfModule mod_headers.c>
+	<FilesMatch "\.(css|js|mjs|svg|webp|avif|png|jpe?g|gif|ico|woff2)$">
+		Header set Cache-Control "public, max-age=31536000, immutable"
+	</FilesMatch>
+</IfModule>
+
 # Fallback if mod_rewrite is missing: still block the sensitive file types.
 <IfModule !mod_rewrite.c>
 	<FilesMatch "\.(md|json|lock|xml|dist|yml|yaml|sh|log|txt|php)$">
