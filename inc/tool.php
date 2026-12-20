@@ -4,7 +4,7 @@
  * item data inlined as JSON (the .htaccess blocks /data), and the two ES modules
  * (assets/js/calc.js = pure maths, assets/js/tool.js = UI) loaded only where the tool is.
  *
- * Front matter "item" picks the tool: bed, mattress, shower, door, table, wardrobe, washer. A suffix preselects a
+ * Front matter "item" picks the tool: bed, mattress, shower, door, table, wardrobe, washer, fridge. A suffix preselects a
  * size: "bed-matrimoniale" = bed tool with the double bed selected. '' = universal tool (home).
  *
  * @package QuantoMisura
@@ -26,7 +26,18 @@ function qm_tool_types() {
 		'table'    => 'Tavolo da pranzo',
 		'wardrobe' => 'Letto e armadio',
 		'washer'   => 'Lavatrice',
+		'fridge'   => 'Frigorifero',
 	);
+}
+
+/**
+ * Tool types in the universal tool on the home page. The fridge table (thousands of EPREL models)
+ * is too heavy to inline on every home page view: it lives on its own page only.
+ *
+ * @return string[]
+ */
+function qm_tool_home_types() {
+	return array_values( array_diff( array_keys( qm_tool_types() ), array( 'fridge' ) ) );
 }
 
 /**
@@ -228,6 +239,21 @@ function qm_tool_fields( $type, $variant ) {
 				. qm_tool_cm_field( 'qm-was-d', 'Profondità dello spazio (cm)', 'Dal muro dietro al filo davanti.' )
 				. '</div>'
 				. qm_tool_cm_field( 'qm-was-h', 'Altezza fino al piano (cm, facoltativa)', 'Solo se sopra c\'è un piano di lavoro o un mobile. Altrimenti lascia vuoto.' );
+		case 'fridge':
+			return qm_tool_select(
+				'qm-fri-type',
+				'Che spazio hai?',
+				array(
+					'libero'  => 'Spazio libero (frigorifero a libera installazione)',
+					'incasso' => 'Nicchia in un mobile colonna (frigorifero da incasso)',
+				),
+				'libero'
+			)
+				. '<div class="qm-tool__row">'
+				. qm_tool_cm_field( 'qm-fri-w', 'Larghezza dello spazio (cm)', 'Tra le pareti o i mobili.' )
+				. qm_tool_cm_field( 'qm-fri-h', 'Altezza dello spazio (cm)', 'Dal pavimento al pensile o al soffitto.' )
+				. '</div>'
+				. qm_tool_cm_field( 'qm-fri-d', 'Profondità dello spazio (cm)', 'Dal muro dietro al filo davanti.' );
 	}
 	return '';
 }
@@ -240,7 +266,7 @@ function qm_tool_fields( $type, $variant ) {
  */
 function qm_tool( $item = '' ) {
 	$parsed = qm_tool_parse_item( $item );
-	$types  = '' === $parsed['type'] ? array_keys( qm_tool_types() ) : array( $parsed['type'] );
+	$types  = '' === $parsed['type'] ? qm_tool_home_types() : array( $parsed['type'] );
 	$active = '' === $parsed['type'] ? 'bed' : $parsed['type'];
 
 	$data   = array();
@@ -259,7 +285,7 @@ function qm_tool( $item = '' ) {
 
 	$picker = '';
 	if ( count( $types ) > 1 ) {
-		$picker = qm_tool_select( 'qm-tool-type', 'Cosa vuoi controllare?', qm_tool_types(), $active );
+		$picker = qm_tool_select( 'qm-tool-type', 'Cosa vuoi controllare?', array_intersect_key( qm_tool_types(), array_flip( $types ) ), $active );
 	}
 
 	qm_tool_enqueue();

@@ -5,7 +5,7 @@
 // Run after changing sizes: cd tooling && node scripts/charts.js [name ...]   (commit the WebP files)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
-import { loadStudy as loadEprel, studyModels, categoryStats } from './eprel-study.js';
+import { loadStudy as loadEprel, studyModels, categoryStats, fridgeStats } from './eprel-study.js';
 
 const root = new URL('../../', import.meta.url);
 const OUT = new URL('assets/img/charts/', root);
@@ -222,6 +222,10 @@ const washers = studyModels(loadEprel('lavatrici'));
 const washerStats = categoryStats(washers);
 /** @type {Record<string,string>} */
 const WASHER_NAME = { standard: 'standard', slim: 'slim', maxi: 'grande capacità', alto: 'carica dall\'alto', incasso: 'da incasso' };
+// Fridge study (data/studies/frigoriferi.json): median width × height per type, front view.
+const fridges = /** @type {any[]} */ (studyModels(loadEprel('frigoriferi')));
+/** @type {Record<string,string>} */
+const FRIDGE_NAME = { standard: 'standard', largo: 'largo', americano: 'americano', stretto: 'stretto', sottotavolo: 'sottotavolo', incasso: 'da incasso' };
 const studyCount = JSON.parse(readFileSync(new URL('data/studies/bed-frames.json', root), 'utf8')).beds.length;
 
 /** @type {Record<string,string>} */
@@ -276,6 +280,11 @@ const charts = {
     'Misure lavatrice: larghezza × profondità',
     `Misure mediane per tipo, viste dall'alto (${String(washers.length).replace(/\B(?=(\d{3})+(?!\d))/g, '.')} lavatrici in vendita, dati EPREL)`,
     rectsRow(washerStats.map((s) => ({ w: s.w.median, h: s.d.median, name: WASHER_NAME[s.id], hi: s.id === 'standard' }))),
+  ),
+  frigorifero: frame(
+    'Misure frigorifero: larghezza × altezza',
+    `Misure mediane per tipo, viste di fronte (${String(fridges.length).replace(/\B(?=(\d{3})+(?!\d))/g, '.')} frigoriferi in vendita, dati EPREL)`,
+    rectsRow(fridgeStats(fridges).map((s) => ({ w: s.w.median, h: s.h.median, name: FRIDGE_NAME[s.id], hi: s.id === 'standard' })), { person: true }),
   ),
   // Sheets: sources carillo-lenzuola (lenzuolo sopra 250 × 290 matrimoniale, 160 × 290 singolo),
   // ikea-valevag (materassi 160 × 200 e 90 × 200).

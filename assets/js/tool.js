@@ -20,6 +20,8 @@ import {
   checkWardrobe,
   wardrobeDepthAdvice,
   fitWashers,
+  fitAppliances,
+  TYPICAL_SHARE,
   looksLikeMetres,
 } from 'qm-calc';
 
@@ -47,7 +49,8 @@ import {
  * @property {import('./calc.js').WardrobeConfig['hinged']} [hinged]
  * @property {import('./calc.js').WardrobeConfig['minDepth']} [minDepth]
  * @property {{ fromDepth: number, upTo: number }} [longer] Longer shower trays exist from this length.
- * @property {import('./calc.js').WasherConfig['categories']} [categories]
+ * @property {(import('./calc.js').WasherConfig['categories'][number] & { group?: string })[]} [categories]
+ * @property {import('./calc.js').ApplianceConfig['margins']} [margins]
  * @property {import('./calc.js').WasherConfig['models'] & { checked?: string }} [models]
  */
 
@@ -295,6 +298,7 @@ class Tool {
     else if (type === 'table') node = this.table(data);
     else if (type === 'wardrobe') node = this.wardrobe(data);
     else if (type === 'washer') node = this.washer(data);
+    else if (type === 'fridge') node = this.fridge(data);
     if (!node) {
       node = el('p', 'qm-tool__hint qm-tool__hint--err', 'Controlla i valori segnati in rosso.');
       const first = this.root.querySelector('[aria-invalid="true"]');
@@ -525,6 +529,61 @@ class Tool {
     notes.push(`Davanti lascia almeno ${cm(cfg.clearance.front)} liberi per aprire l'oblò e caricare il bucato.`);
     if (h === undefined) notes.push('Altezza non inserita: se sopra la lavatrice c\'è un piano o un mobile, inserisci l\'altezza fino al piano.');
     notes.push('Dati: le lavatrici in vendita in Italia registrate nella banca dati europea delle etichette energetiche (EPREL). Le misure sono quelle dichiarate dal produttore: oblò, manopole e tubi possono sporgere di qualche centimetro.');
+    return resultBox(res.level, head, rows, notes);
+  }
+
+  /** @param {ItemData} data */
+  fridge(data) {
+    const w = this.num('qm-fri-w', { max: 500, space: true });
+    const h = this.num('qm-fri-h', { max: 400, space: true });
+    const d = this.num('qm-fri-d', { max: 300, space: true });
+    if (!w || !h || !d || !data.margins || !data.categories || !data.models) return null;
+    const group = this.val('qm-fri-type') === 'incasso' ? 'incasso' : 'libero';
+    const cfg = { margins: data.margins, categories: data.categories.map((c) => ({ id: c.id, label: c.label, group: c.group })), models: data.models };
+    const res = fitAppliances({ width: w, depth: d, height: h, group }, cfg);
+    const m = cfg.margins[group];
+    const best = res.best;
+    const cat = (/** @type {string} */ id) => res.categories.find((c) => c.id === id);
+    const bestCat = best ? cat(best.id) : undefined;
+    const maxL = bestCat ? (best?.comfy ? bestCat.maxCapComfy : bestCat.maxCapTight) : 0;
+    /** @type {Record<string, string>} */
+    const WHAT = {
+      americano: 'un frigorifero americano (side by side o multiporta)',
+      largo: 'un frigorifero largo circa 70 cm',
+      standard: 'un frigorifero standard da 60 cm',
+      stretto: 'solo un frigorifero stretto, largo circa 50 cm',
+      sottotavolo: 'solo un frigorifero sottotavolo, alto fino a 90 cm',
+      incasso: 'un frigorifero da incasso',
+    };
+
+    let head = '';
+    if (!best) head = group === 'incasso' ? 'Nessun frigorifero da incasso in vendita entra in questa nicchia.' : 'Non ci sta nessun frigorifero in vendita: lo spazio è troppo piccolo.';
+    else if (!best.comfy) head = `Ci entra ${WHAT[best.id].replace('solo ', '')} (fino a ${num(maxL)} litri), ma senza lo spazio consigliato intorno.`;
+    else if (best.id === 'incasso') head = `Ci sta un frigorifero da incasso alto fino a ${cm(bestCat?.maxHeightComfy ?? 0)}, fino a ${num(maxL)} litri.`;
+    else head = `Ci sta ${WHAT[best.id]}, fino a ${num(maxL)} litri.`;
+    // A bigger type that fits, but only without the recommended space: say so (e.g. a 60 cm fridge in 62 cm).
+    const bestIndex = res.categories.findIndex((c) => c.id === best?.id);
+    const bigger = best?.comfy ? res.categories.slice(0, Math.max(0, bestIndex)).find((c) => c.tight > 0 && c.comfy + c.tight >= TYPICAL_SHARE * c.total) : undefined;
+    if (bigger) head = `${head.replace('Ci sta solo ', 'Ci sta comodo ')} Anche ${WHAT[bigger.id].replace('solo ', '')} ci entra, ma senza lo spazio consigliato.`;
+
+    const rows = res.categories.filter((c) => c.total > 0).map((c) => {
+      /** @type {Level} */
+      const level = c.comfy > 0 ? 'ok' : c.tight > 0 ? 'warn' : 'bad';
+      let text = `${c.label}: ${num(c.comfy)} modelli su ${num(c.total)} (${pct(c.comfy, c.total)})`;
+      if (c.comfy > 0) text += `, fino a ${num(c.maxCapComfy)} litri`;
+      if (c.tight > 0) text += `; altri ${num(c.tight)} solo senza margine`;
+      return { text, level };
+    });
+
+    const notes = [];
+    if (group === 'libero') {
+      notes.push(`Spazio consigliato: ${cm(m.side)} per lato, ${cm(m.back)} dietro e ${cm(m.top)} sopra per l'aria. Il frigorifero può quindi essere largo al massimo ${cm(Math.max(0, res.maxWidth))}, profondo ${cm(Math.max(0, res.maxDepth))} e alto ${cm(Math.max(0, res.maxHeight))}.`);
+      notes.push('La porta deve potersi aprire del tutto: se un lato tocca il muro, controlla nel manuale quanto spazio serve dal lato delle cerniere.');
+    } else {
+      notes.push(`Per l'incasso il frigorifero deve essere almeno ${cm(2 * m.side)} più stretto della nicchia; l'altezza e la profondità devono rientrare nella nicchia. Fanno fede le misure di nicchia del manuale del modello.`);
+    }
+    if (res.comfy > 0) notes.push(`In totale ci stanno ${num(res.comfy)} dei ${num(res.total)} frigoriferi di questo tipo in vendita (${pct(res.comfy, res.total)}).`);
+    notes.push('Dati: i frigoriferi in vendita in Italia registrati nella banca dati europea delle etichette energetiche (EPREL), con le misure dichiarate dal produttore. Maniglie e cerniere possono sporgere di qualche centimetro.');
     return resultBox(res.level, head, rows, notes);
   }
 }

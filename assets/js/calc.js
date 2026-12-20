@@ -560,3 +560,106 @@ export function fitWashers(input, cfg) {
   const level = !best ? 'bad' : best.comfy ? 'ok' : 'warn';
   return { level, best, categories, maxWidth, maxDepth, total: sum('total'), comfy: sum('comfy'), tight: sum('tight') };
 }
+
+/**
+ * @typedef {object} ApplianceCategory
+ * @property {string} id
+ * @property {string} label
+ * @property {string} [group] Only categories of the chosen group are checked (e.g. libero / incasso).
+ */
+
+/**
+ * @typedef {object} ApplianceConfig
+ * @property {Record<string, { side: number, back: number, top: number }>} margins Recommended free space
+ *   (cm) per group: each side, behind, above.
+ * @property {ApplianceCategory[]} categories Preferred first (the headline suggests the first that fits).
+ * @property {{ rows: (number|string)[][] }} models Rows [width, depth, height, capacity, category id, number of models].
+ */
+
+/**
+ * @typedef {object} ApplianceCategoryFit
+ * @property {string} id
+ * @property {string} label
+ * @property {number} total Models of this category.
+ * @property {number} comfy Models that fit with the recommended space around them.
+ * @property {number} tight Models that fit only without that space.
+ * @property {number} maxCapComfy Largest capacity that fits with the recommended space (0 = none).
+ * @property {number} maxCapTight Largest capacity that fits at all (0 = none).
+ * @property {number} maxHeightComfy Tallest model that fits with the recommended space (cm, 0 = none).
+ */
+
+/**
+ * @typedef {object} ApplianceResult
+ * @property {Level} level ok = the best category fits with the recommended space; warn = only without it; bad = nothing.
+ * @property {{ id: string, comfy: boolean } | null} best Category to suggest, in config order: the first
+ *   where at least TYPICAL_SHARE of the models fit with the recommended space; else the first where that
+ *   share fits at all (without the space); else the first with any model that fits.
+ * @property {ApplianceCategoryFit[]} categories Categories of the chosen group, config order.
+ * @property {number} maxWidth Widest appliance with the recommended space (cm).
+ * @property {number} maxDepth
+ * @property {number} maxHeight
+ * @property {number} total
+ * @property {number} comfy
+ * @property {number} tight
+ */
+
+/**
+ * Share of a category's models that must fit before the headline suggests that category: a handful of
+ * unusual models (e.g. 8 of 6.720 standard fridges are only 52 cm wide) does not make it a fit.
+ */
+export const TYPICAL_SHARE = 0.2;
+
+/**
+ * Which appliances on sale (EPREL study) fit a space: the width needs `side` cm free on both sides,
+ * the depth `back` cm behind, the height `top` cm above.
+ *
+ * @param {{ width: number, depth: number, height: number, group: string }} input Space in cm.
+ * @param {ApplianceConfig} cfg
+ * @returns {ApplianceResult}
+ */
+export function fitAppliances(input, cfg) {
+  const m = cfg.margins[input.group] ?? { side: 0, back: 0, top: 0 };
+  const maxWidth = r1(input.width - 2 * m.side);
+  const maxDepth = r1(input.depth - m.back);
+  const maxHeight = r1(input.height - m.top);
+  const categories = cfg.categories
+    .filter((c) => (c.group ?? '') === (cfg.categories.some((x) => x.group) ? input.group : ''))
+    .map((c) => ({ id: c.id, label: c.label, total: 0, comfy: 0, tight: 0, maxCapComfy: 0, maxCapTight: 0, maxHeightComfy: 0 }));
+  const byId = new Map(categories.map((c) => [c.id, c]));
+  for (const row of cfg.models.rows) {
+    const [w, d, h, cap, id, n] = /** @type {[number, number, number, number, string, number]} */ (row);
+    const cat = byId.get(id);
+    if (!cat) continue;
+    cat.total += n;
+    if (w > input.width || d > input.depth || h > input.height) continue;
+    if (w <= maxWidth && d <= maxDepth && h <= maxHeight) {
+      cat.comfy += n;
+      cat.maxCapComfy = Math.max(cat.maxCapComfy, cap);
+      cat.maxHeightComfy = Math.max(cat.maxHeightComfy, h);
+    } else {
+      cat.tight += n;
+    }
+    cat.maxCapTight = Math.max(cat.maxCapTight, cap);
+  }
+  const typical = (/** @type {number} */ n, /** @type {number} */ total) => n > 0 && n >= TYPICAL_SHARE * total;
+  /** @type {[(c: ApplianceCategoryFit) => boolean, boolean][]} */
+  const steps = [
+    [(c) => typical(c.comfy, c.total), true],
+    [(c) => typical(c.comfy + c.tight, c.total), false],
+    [(c) => c.comfy > 0, true],
+    [(c) => c.tight > 0, false],
+  ];
+  /** @type {{ id: string, comfy: boolean } | null} */
+  let best = null;
+  for (const [test, comfy] of steps) {
+    const c = categories.find(test);
+    if (c) {
+      best = { id: c.id, comfy };
+      break;
+    }
+  }
+  /** @type {Level} */
+  const level = !best ? 'bad' : best.comfy ? 'ok' : 'warn';
+  const sum = (/** @type {'total'|'comfy'|'tight'} */ k) => categories.reduce((a, c) => a + c[k], 0);
+  return { level, best, categories, maxWidth, maxDepth, maxHeight, total: sum('total'), comfy: sum('comfy'), tight: sum('tight') };
+}

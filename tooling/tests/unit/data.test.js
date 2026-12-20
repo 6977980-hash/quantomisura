@@ -23,8 +23,8 @@ function collect(node, out = []) {
   return out;
 }
 
-test('the seven tool items exist', () => {
-  assert.deepEqual(files.sort(), ['bed.json', 'door.json', 'mattress.json', 'shower.json', 'table.json', 'wardrobe.json', 'washer.json']);
+test('the eight tool items exist', () => {
+  assert.deepEqual(files.sort(), ['bed.json', 'door.json', 'fridge.json', 'mattress.json', 'shower.json', 'table.json', 'wardrobe.json', 'washer.json']);
 });
 
 for (const file of files) {
