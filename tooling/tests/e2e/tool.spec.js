@@ -230,8 +230,9 @@ test.describe('universal tool on the home page', () => {
     const compare = result(page).locator('.qm-compare');
     await expect(compare.locator('thead')).toContainText('Dietro la testata');
     const single = compare.locator('tbody tr').filter({ hasText: /Singolo\s*80 × 190/ });
-    await expect(single.locator('td').nth(0)).toHaveText('105');
-    await expect(single.locator('td').nth(2)).toHaveText('72,5');
+    // Singolo 80 × 190 + default frame (+8 / +8) = 88 × 198: (300 − 88) / 2 = 106, (350 − 198) / 2 = 76.
+    await expect(single.locator('td').nth(0)).toHaveText('106');
+    await expect(single.locator('td').nth(2)).toHaveText('76');
   });
 
   test('result keeps the ad below the tool, never inside it', async ({ page }) => {
