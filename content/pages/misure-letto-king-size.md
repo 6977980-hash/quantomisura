@@ -5,7 +5,7 @@ description: Il letto king size in Italia misura di solito 180 × 200 cm, 20 cm 
 template: templates/page-misura.php
 parent: camera-da-letto
 next: misure-materassi
-related: misure-letto-matrimoniale, misure-letto-alla-francese, misure-materassi, misure-lenzuola, distanza-letto-armadio
+related: misure-letto-matrimoniale, misure-letto-alla-francese, misure-materassi, misure-lenzuola, distanza-letto-armadio, ingombro-letto
 checked: 2026-12-19
 item: bed-king-size
 image: assets/img/charts/letto-king-size.webp
@@ -33,7 +33,7 @@ La larghezza: il matrimoniale italiano è largo 160 cm, il king size 180 cm. Con
 
 ## Quanto spazio serve per un king size?
 
-Conviene lasciare **almeno 60 cm** liberi su ogni lato da cui si sale. Con due lati liberi servono quindi circa **300 cm** di larghezza della stanza (60 + 180 + 60 cm), più l'ingombro della struttura e della testiera. Ai piedi del letto, se c'è un armadio, un passaggio di **70 cm** è considerato ideale.
+Conviene lasciare **almeno 60 cm** liberi su ogni lato da cui si sale. Con due lati liberi servono quindi circa **300 cm** di larghezza della stanza (60 + 180 + 60 cm), più l'[ingombro della struttura](/ingombro-letto/) e della testiera. Ai piedi del letto, se c'è un armadio, un passaggio di **70 cm** è considerato ideale.
 
 <!-- qm:ad -->
 

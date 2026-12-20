@@ -14,7 +14,15 @@
     { "id": "matrimoniale-largo", "label": "Matrimoniale largo", "width": 180, "length": 190, "source": "wiki-bed-size" },
     { "id": "king-size", "label": "King size", "width": 180, "length": 200, "source": "arredamento-camera-misure" }
   ],
-  "frame": { "extraWidth": 10, "extraLength": 15, "source": "bed-frame-allowance" },
+  "frame": {
+    "default": "semplice",
+    "source": "studio-ingombro-letti",
+    "types": [
+      { "id": "semplice", "label": "Struttura semplice (legno o metallo)", "extraWidth": 8, "extraLength": 8 },
+      { "id": "contenitore", "label": "Con contenitore o cassetti", "extraWidth": 12, "extraLength": 9 },
+      { "id": "imbottito", "label": "Imbottito (tessuto o similpelle)", "extraWidth": 19, "extraLength": 20 }
+    ]
+  },
   "thresholds": {
     "side": { "ok": 60, "warn": 50, "source": "arredamento-camera-misure arredamento-camera-piccola" },
     "foot": { "ok": 70, "warn": 50, "source": "bed-foot-passage" }

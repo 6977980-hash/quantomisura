@@ -149,7 +149,12 @@ function qm_tool_fields( $type, $variant ) {
 				$sizes[ (string) $size['id'] ] = sprintf( '%s (%d × %d cm)', $size['label'], $size['width'], $size['length'] );
 			}
 			$selected = isset( $sizes[ $variant ] ) ? $variant : (string) ( $data['default'] ?? '' );
+			$types    = array();
+			foreach ( (array) ( $data['frame']['types'] ?? array() ) as $type ) {
+				$types[ (string) $type['id'] ] = (string) $type['label'];
+			}
 			return qm_tool_select( 'qm-bed-size', 'Letto (misura del materasso)', $sizes, $selected )
+				. qm_tool_select( 'qm-bed-type', 'Tipo di letto', $types, (string) ( $data['frame']['default'] ?? '' ) )
 				. '<div class="qm-tool__row">'
 				. qm_tool_cm_field( 'qm-bed-w', 'Larghezza della parete (cm)', 'La parete dove va la testata.' )
 				. qm_tool_cm_field( 'qm-bed-d', 'Profondità della stanza (cm)', 'Dalla parete della testata a quella di fronte.' )

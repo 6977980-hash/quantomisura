@@ -5,7 +5,7 @@ description: Il letto singolo standard misura 80 × 190 cm; esistono anche 80 ×
 template: templates/page-misura.php
 parent: camera-da-letto
 next: misure-letto-una-piazza-e-mezza
-related: misure-letto-una-piazza-e-mezza, misure-letto-matrimoniale, misure-materassi, misure-lenzuola, distanza-letto-armadio
+related: misure-letto-una-piazza-e-mezza, misure-letto-matrimoniale, misure-materassi, misure-lenzuola, distanza-letto-armadio, ingombro-letto
 checked: 2026-12-19
 item: bed-singolo
 image: assets/img/charts/letto-singolo.webp
@@ -37,7 +37,7 @@ Il 190 cm è lo standard italiano. Chi è alto sta più comodo con un 200 cm: si
 
 ## Quanto spazio serve per un letto singolo?
 
-Conviene lasciare **almeno 60 cm** liberi sul lato da cui si sale; in una stanza piccola si scende a circa 50 cm. Un singolo da 80 cm contro la parete occupa quindi circa 140 cm di larghezza della stanza, più l'ingombro della struttura. Tra letto e armadio un passaggio di **70 cm** è considerato ideale.
+Conviene lasciare **almeno 60 cm** liberi sul lato da cui si sale; in una stanza piccola si scende a circa 50 cm. Un singolo da 80 cm contro la parete occupa quindi circa 140 cm di larghezza della stanza, più l'[ingombro della struttura](/ingombro-letto/). Tra letto e armadio un passaggio di **70 cm** è considerato ideale.
 
 <!-- qm:ad -->
 

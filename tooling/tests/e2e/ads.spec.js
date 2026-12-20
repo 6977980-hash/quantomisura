@@ -112,7 +112,9 @@ test.describe('ads on (test ids)', () => {
     const report = await htmlvalidate.validateString(html);
     const messages = report.results.flatMap((r) => r.messages.map((m) => `${m.ruleId} (line ${m.line}): ${m.message}`));
     expect(messages, 'HTML validation').toEqual([]);
-    await page.mouse.wheel(0, 200);
+    // Scroll far enough that the after-tool unit enters the 600 px fill margin (the bed tool has a
+    // "Tipo di letto" select since 0.14.0, so the unit sits lower on mobile).
+    await page.mouse.wheel(0, 500);
     await expect.poll(() => page.evaluate(() => /** @type {any} */ (window).__qmFills)).toBeGreaterThan(0);
     expect(problems).toEqual([]);
   });

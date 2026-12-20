@@ -5,8 +5,8 @@ description: Il letto matrimoniale standard in Italia misura 160 × 190 cm (anch
 template: templates/page-misura.php
 parent: camera-da-letto
 next: misure-materassi
-related: misure-letto-king-size, misure-letto-alla-francese, misure-letto-una-piazza-e-mezza, misure-materassi, misure-lenzuola, distanza-letto-armadio
-checked: 2026-12-19
+related: misure-letto-king-size, misure-letto-alla-francese, misure-letto-una-piazza-e-mezza, misure-materassi, misure-lenzuola, distanza-letto-armadio, ingombro-letto
+checked: 2026-12-20
 item: bed-matrimoniale
 image: assets/img/charts/letto-matrimoniale.webp
 image_alt: Disegno in scala dei letti standard italiani: il matrimoniale 160 × 190 cm a confronto con singolo, una piazza e mezza, alla francese e king size
@@ -51,7 +51,9 @@ In Italia il «queen size» non è una misura standard: molti negozi chiamano co
 
 ## Il letto occupa più spazio del materasso?
 
-Sì. Le misure della tabella sono quelle del materasso. Struttura, giroletto e testiera aggiungono centimetri sia in larghezza sia in lunghezza, e quanto dipende dal modello: un letto imbottito o contenitore può essere molto più ingombrante di una semplice rete con piedi. Prima di comprare, cerca nella scheda prodotto la voce **«ingombro»** o **«dimensioni esterne»** e inserisci quei numeri nello strumento qui sopra.
+Sì. Le misure della tabella sono quelle del materasso. Struttura, giroletto e testiera aggiungono centimetri sia in larghezza sia in lunghezza. Nel nostro [studio su 154 letti](/ingombro-letto/) la struttura aggiunge in mediana 8 cm in larghezza e 8 cm in lunghezza se è semplice, 12 cm in larghezza e 9 cm in lunghezza se ha il contenitore, circa 20 cm se è imbottita. I matrimoniali 160 × 190 imbottiti del campione occupano in mediana **194 × 210 cm**.
+
+Prima di comprare, cerca nella scheda prodotto la voce **«ingombro»** o **«dimensioni esterne»** e inserisci quei numeri nello strumento qui sopra; se non li conosci, scegli almeno il tipo di letto.
 
 <!-- qm:ad -->
 

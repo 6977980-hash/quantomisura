@@ -6,7 +6,7 @@ description: Il letto a una piazza e mezza misura 120 × 190 cm. Differenze con 
 template: templates/page-misura.php
 parent: camera-da-letto
 next: misure-materassi
-related: misure-letto-singolo, misure-letto-alla-francese, misure-letto-matrimoniale, misure-materassi, misure-lenzuola, distanza-letto-armadio
+related: misure-letto-singolo, misure-letto-alla-francese, misure-letto-matrimoniale, misure-materassi, misure-lenzuola, distanza-letto-armadio, ingombro-letto
 checked: 2026-12-19
 item: bed-una-piazza-e-mezza
 image: assets/img/charts/letto-una-piazza-e-mezza.webp
@@ -39,7 +39,7 @@ Per una notte sì, ma è stretto: in due si hanno **60 cm a testa**, meno degli 
 
 ## Quanto spazio serve intorno al letto?
 
-Conviene lasciare **almeno 60 cm** liberi sul lato da cui si sale; in una stanza piccola si scende a circa 50 cm. Un letto da 120 cm appoggiato alla parete su un lato occupa quindi circa 180 cm di larghezza della stanza, più l'ingombro della struttura. Tra letto e armadio un passaggio di **70 cm** è considerato ideale.
+Conviene lasciare **almeno 60 cm** liberi sul lato da cui si sale; in una stanza piccola si scende a circa 50 cm. Un letto da 120 cm appoggiato alla parete su un lato occupa quindi circa 180 cm di larghezza della stanza, più l'[ingombro della struttura](/ingombro-letto/). Tra letto e armadio un passaggio di **70 cm** è considerato ideale.
 
 <!-- qm:ad -->
 

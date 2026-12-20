@@ -103,6 +103,32 @@ export function worstLevel(levels) {
 const r1 = (n) => Math.round(n * 10) / 10;
 
 /**
+ * @typedef {object} FrameType
+ * @property {string} id
+ * @property {string} label
+ * @property {number} extraWidth Median outer width minus mattress width (cm), from the bed-frame study.
+ * @property {number} extraLength Median outer length minus mattress length (cm).
+ */
+
+/**
+ * @typedef {object} FrameTypes
+ * @property {string} default
+ * @property {FrameType[]} types
+ */
+
+/**
+ * Frame allowance of a bed type (falls back to the default type).
+ *
+ * @param {FrameTypes} frame
+ * @param {string} [id]
+ * @returns {{ extraWidth: number, extraLength: number }}
+ */
+export function frameAllowance(frame, id) {
+  const t = frame.types.find((x) => x.id === id) || frame.types.find((x) => x.id === frame.default) || frame.types[0];
+  return { extraWidth: t.extraWidth, extraLength: t.extraLength };
+}
+
+/**
  * @typedef {object} BedConfig
  * @property {{ extraWidth: number, extraLength: number }} frame
  * @property {{ side: Threshold, foot: Threshold }} thresholds

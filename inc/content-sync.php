@@ -26,6 +26,7 @@
  *   related      comma-separated slugs for "Misure correlate" (optional)
  *   checked      date the facts were last checked, YYYY-MM-DD (optional)
  *   item         "Ci sta?" tool: bed, mattress, shower, door, table; "-<size id>" preselects a size (e.g. bed-matrimoniale)
+ *   dataset      name of a data study in data/studies/<name>.json: adds a Dataset node to the page's JSON-LD
  *   front_page   true = this page is the static home page (sets Settings > Reading)
  *
  * @package QuantoMisura
@@ -170,6 +171,7 @@ function qm_content_sync() {
 				'_qm_related'     => implode( ',', qm_slug_list( $meta['related'] ?? '' ) ),
 				'_qm_checked'     => qm_valid_date( $meta['checked'] ?? '' ),
 				'_qm_item'        => sanitize_key( $meta['item'] ?? '' ),
+				'_qm_dataset'     => sanitize_key( $meta['dataset'] ?? '' ),
 				'_qm_seo_title'   => $meta['seo_title'] ?? '',
 				'_qm_image'       => qm_valid_image_path( $meta['image'] ?? '' ),
 				'_qm_image_alt'   => sanitize_text_field( $meta['image_alt'] ?? '' ),

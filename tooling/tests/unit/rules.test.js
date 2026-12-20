@@ -9,6 +9,7 @@ import {
   largestComfortableBed,
   compareBeds,
   frameSmallerThanMattress,
+  frameAllowance,
   bedroomArea,
   matchMattress,
   fitShowerTrays,
@@ -27,10 +28,12 @@ const mattress = item('mattress');
 const shower = item('shower');
 const door = item('door');
 const table = item('table');
-const bedCfg = { frame: bed.frame, thresholds: bed.thresholds, legal: bed.legal };
+// Fixed allowance (+10 / +15 cm) keeps the expected numbers below readable; the real per-type
+// allowances come from the bed-frame study and are checked in bed-study.test.js.
+const bedCfg = { frame: { extraWidth: 10, extraLength: 15 }, thresholds: bed.thresholds, legal: bed.legal };
 /** @param {string} id */
 const bedSize = (id) => bed.sizes.find((/** @type {{id: string}} */ s) => s.id === id);
-const matr = bedSize('matrimoniale'); // 160 x 190 -> footprint 170 x 205 with the default frame
+const matr = bedSize('matrimoniale'); // 160 x 190 -> footprint 170 x 205 with the test frame
 
 test('levelFor: exact thresholds are inclusive', () => {
   const t = { ok: 60, warn: 50 };
@@ -337,4 +340,15 @@ test('T-10: every table shape/people pair offered has a size, except the ones th
   for (const shape of Object.values(table.shapes)) {
     for (const size of Object.values(shape.sizes)) assert.equal(size.length, 2);
   }
+});
+
+test('frameAllowance: each bed type, unknown id falls back to the default type', () => {
+  const def = bed.frame.types.find((/** @type {{id: string}} */ t) => t.id === bed.frame.default);
+  assert.ok(def, 'default type exists');
+  for (const t of bed.frame.types) assert.deepEqual(frameAllowance(bed.frame, t.id), { extraWidth: t.extraWidth, extraLength: t.extraLength });
+  assert.deepEqual(frameAllowance(bed.frame, 'nope'), { extraWidth: def.extraWidth, extraLength: def.extraLength });
+  assert.deepEqual(frameAllowance(bed.frame), { extraWidth: def.extraWidth, extraLength: def.extraLength });
+  const imb = checkBed({ roomWidth: 400, roomDepth: 400, placement: 'testata', bed: matr }, { ...bedCfg, frame: frameAllowance(bed.frame, 'imbottito') });
+  const sem = checkBed({ roomWidth: 400, roomDepth: 400, placement: 'testata', bed: matr }, { ...bedCfg, frame: frameAllowance(bed.frame, 'semplice') });
+  assert.ok(imb.footprint.width > sem.footprint.width && imb.footprint.length > sem.footprint.length);
 });

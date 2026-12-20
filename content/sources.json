@@ -34,14 +34,45 @@
       "decision": "Ali 2026-12-18: keep the current value as the tool's default.",
       "quote": "La fonte dà 70 cm come passaggio ideale tra letto e armadio, non ai piedi del letto in generale. Lo applichiamo al passaggio ai piedi del letto: da confermare."
     },
-    "bed-frame-allowance": {
-      "title": "Ingombro del letto oltre il materasso (+10 cm larghezza, +15 cm lunghezza)",
-      "publisher": "Valore di default della SPEC",
-      "url": "",
-      "checked": "2026-12-14",
-      "status": "default",
-      "decision": "Ali 2026-12-18: keep the current value as the tool's default.",
-      "quote": "Nessuna fonte trovata: l'ingombro reale dipende dal modello (es. un letto Tomasella 160x190 misura 186x227 fuori). L'utente può inserire l'ingombro reale."
+    "studio-ingombro-letti": {
+      "title": "Studio QuantoMisura: ingombro esterno di 154 letti (52 modelli) in vendita in Italia",
+      "publisher": "QuantoMisura (dati dalle schede prodotto di IKEA Italia, Conforama Italia e Tomasella), file data/studies/bed-frames.json",
+      "url": "https://quantomisura.com/ingombro-letto/",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "Mediana dell'ingombro oltre il materasso: struttura semplice +8 cm in larghezza e +8 cm in lunghezza, con contenitore +12 e +9 cm, imbottito +19 e +20 cm. Calcolata da tooling/scripts/bed-study.js e controllata da un test."
+    },
+    "ikea-letti": {
+      "title": "IKEA Italia, letti: schede prodotto delle strutture letto",
+      "publisher": "IKEA Italia",
+      "url": "https://www.ikea.com/it/it/cat/letti-bm003/",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "Ogni scheda indica Larghezza, Lunghezza, Larghezza materasso e Lunghezza materasso (es. MALM con contenitore 160x200: 175 x 210 cm). 104 righe nello studio."
+    },
+    "conforama-letti": {
+      "title": "Conforama Italia, letti: schede prodotto",
+      "publisher": "Conforama Italia",
+      "url": "https://www.conforama.it/camera-da-letto/letti",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "Dettagli: Larghezza (cm) e Profondità (cm) del letto (es. Alessia 160x190: 195 x 208). Solo schede che indicano 160x190; 8 righe nello studio."
+    },
+    "tomasella-letti-imbottiti": {
+      "title": "Tomasella, letti imbottiti: misure disponibili",
+      "publisher": "Tomasella",
+      "url": "https://www.tomasella.it/prodotti/notte/letti-imbottiti/",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "Misure disponibili: Dimensioni rete e Dimensioni letto per ogni misura (es. Altea 160 x 190: L 195 P 205)."
+    },
+    "tomasella-letti-legno": {
+      "title": "Tomasella, letti in legno: misure disponibili",
+      "publisher": "Tomasella",
+      "url": "https://www.tomasella.it/prodotti/notte/letti-legno/",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "Misure disponibili: Dimensioni rete e Dimensioni letto per ogni misura (es. Joker 160 x 190: L 176 P 205,6)."
     },
     "dm-1975": {
       "title": "D.M. 5 luglio 1975 (requisiti igienico-sanitari dei locali d'abitazione), art. 1 e 2",

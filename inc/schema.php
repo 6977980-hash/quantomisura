@@ -214,6 +214,54 @@ function qm_schema_tool( $canonical ) {
 }
 
 /**
+ * Dataset node for a page that publishes a data study (front matter "dataset", SPEC §6).
+ * Facts come from data/studies/<name>.json; null when the page has none or the file is missing.
+ *
+ * @param int    $id        Page id.
+ * @param string $canonical Canonical URL of the page.
+ * @param string $description Page meta description.
+ * @return array<string,mixed>|null
+ */
+function qm_schema_dataset( $id, $canonical, $description ) {
+	$name = sanitize_key( (string) get_post_meta( $id, '_qm_dataset', true ) );
+	$file = QM_DIR . '/data/studies/' . $name . '.json';
+	if ( '' === $name || ! is_readable( $file ) ) {
+		return null;
+	}
+	$study = json_decode( (string) file_get_contents( $file ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local theme file.
+	if ( ! is_array( $study ) || empty( $study['title'] ) || empty( $study['beds'] ) ) {
+		return null;
+	}
+	$author = qm_schema_author();
+	$node   = array(
+		'@type'               => 'Dataset',
+		'@id'                 => $canonical . '#dataset',
+		'name'                => (string) $study['title'],
+		'description'         => '' !== $description ? $description : (string) $study['title'],
+		'url'                 => $canonical,
+		'inLanguage'          => 'it-IT',
+		'isAccessibleForFree' => true,
+		'creator'             => array( '@id' => $author['@id'] ),
+		'publisher'           => array( '@id' => qm_schema_id( 'organization' ) ),
+		'spatialCoverage'     => 'Italia',
+		'variableMeasured'    => array_map( 'strval', (array) ( $study['variables'] ?? array() ) ),
+		'mainEntityOfPage'    => array( '@id' => $canonical . '#webpage' ),
+	);
+	if ( ! empty( $study['checked'] ) ) {
+		$node['dateModified']     = (string) $study['checked'];
+		$node['temporalCoverage'] = (string) $study['checked'];
+	}
+	if ( ! empty( $study['download'] ) ) {
+		$node['distribution'] = array(
+			'@type'          => 'DataDownload',
+			'encodingFormat' => 'application/json',
+			'contentUrl'     => esc_url_raw( (string) $study['download'] ),
+		);
+	}
+	return $node;
+}
+
+/**
  * The whole @graph for the current request (empty on 404 and non-page requests).
  *
  * @return array<int,array<string,mixed>>
@@ -313,6 +361,11 @@ function qm_schema_graph() {
 			$article['image'] = $webpage['primaryImageOfPage']['url'];
 		}
 		$graph[] = $article;
+	}
+
+	$dataset = qm_schema_dataset( $id, $canonical, $description );
+	if ( $dataset ) {
+		$graph[] = $dataset;
 	}
 
 	if ( qm_page_has_tool() ) {

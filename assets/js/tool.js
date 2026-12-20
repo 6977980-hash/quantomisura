@@ -11,6 +11,7 @@ import {
   largestComfortableBed,
   compareBeds,
   frameSmallerThanMattress,
+  frameAllowance,
   bedroomArea,
   matchMattress,
   fitShowerTrays,
@@ -30,7 +31,7 @@ import {
  * @typedef {object} ItemData
  * @property {any[]} [sizes] Sizes (shape depends on the item type).
  * @property {string} [default]
- * @property {BedConfig['frame']} [frame]
+ * @property {import('./calc.js').FrameTypes} [frame]
  * @property {BedConfig['thresholds']} [thresholds]
  * @property {BedConfig['legal']} [legal]
  * @property {{ cm: number }} [tolerance]
@@ -299,7 +300,8 @@ class Tool {
     const sizes = /** @type {BedSize[]} */ (data.sizes || []);
     const bed = sizes.find((s) => s.id === this.val('qm-bed-size'));
     if (!w || !d || rw === null || rl === null || !bed || !data.frame || !data.thresholds || !data.legal) return null;
-    const cfg = { frame: data.frame, thresholds: data.thresholds, legal: data.legal };
+    const type = data.frame.types.find((t) => t.id === this.val('qm-bed-type')) || data.frame.types[0];
+    const cfg = { frame: frameAllowance(data.frame, type.id), thresholds: data.thresholds, legal: data.legal };
     const placement = /** @type {import('./calc.js').BedPlacement} */ (this.val('qm-bed-pos'));
     if ((rw && !rl) || (!rw && rl)) {
       this.flag(rw ? 'qm-bed-rl' : 'qm-bed-rw', 'Inserisci sia la larghezza sia la lunghezza totale del letto, oppure lascia vuoti entrambi i campi.');
@@ -325,7 +327,7 @@ class Tool {
       ? res.clearances.map((c) => ({ text: `${SIDE_TEXT[c.side]}: ${cm(c.cm)} (${LEVEL_TEXT[c.level]})`, level: c.level }))
       : [];
     const notes = [];
-    if (!real) notes.push(`Ingombro stimato del letto: ${dims(res.footprint.width, res.footprint.length)}, cioè il materasso più ${cm(cfg.frame.extraWidth)} in larghezza e ${cm(cfg.frame.extraLength)} in lunghezza per la struttura. È una stima: un letto imbottito o contenitore può essere molto più grande. Se conosci l'ingombro reale, inseriscilo.`);
+    if (!real) notes.push(`Ingombro stimato del letto: ${dims(res.footprint.width, res.footprint.length)}, cioè il materasso più ${cm(cfg.frame.extraWidth)} in larghezza e ${cm(cfg.frame.extraLength)} in lunghezza: è la mediana dei letti «${type.label.toLowerCase()}» del nostro studio. Ogni modello è diverso: se conosci l'ingombro reale, inseriscilo.`);
     if (res.fits) notes.push(`Se davanti ai piedi del letto c'è un armadio, togli la sua profondità (di solito circa 60 cm) dallo spazio ai piedi: tra letto e armadio è ideale un passaggio di circa ${cm(cfg.thresholds.foot.ok)}.`);
     const best = largestComfortableBed({ roomWidth: w, roomDepth: d, placement }, sizes, cfg);
     notes.push(best ? `Il letto standard più grande che ci sta comodo: ${best.label} (${dims(best.width, best.length)}).` : 'Nessun letto standard ci sta con spazio comodo in questa posizione.');
