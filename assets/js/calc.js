@@ -481,3 +481,82 @@ export function wardrobeDepthAdvice(maxDepth, cfg) {
   if (maxDepth < cfg.depth.cm) return 'shallow';
   return 'standard';
 }
+
+/**
+ * @typedef {object} WasherConfig
+ * @property {{ side: number, back: number, front: number }} clearance Recommended free space (cm) on each side, behind, in front.
+ * @property {{ id: string, label: string, short: string }[]} categories
+ * @property {{ rows: (number|string)[][] }} models Rows [width, depth, height, kg, category id, number of models].
+ */
+
+/**
+ * @typedef {object} WasherCategoryFit
+ * @property {string} id
+ * @property {string} label
+ * @property {string} short
+ * @property {number} total Models of this category.
+ * @property {number} comfy Models that fit with the recommended space around them.
+ * @property {number} tight Models that fit only without that space (0 < margin < recommended).
+ * @property {number} maxKgComfy Largest capacity that fits with the recommended space (0 = none).
+ * @property {number} maxKgTight Largest capacity that fits at all (0 = none).
+ * @property {boolean} lidBlocked Top loader under a worktop: the lid cannot open.
+ */
+
+/**
+ * @typedef {object} WasherResult
+ * @property {Level} level ok = the best type fits with the recommended space; warn = only without it; bad = nothing fits.
+ * @property {{ id: string, comfy: boolean } | null} best Type to suggest: a front loader (standard, maxi, slim,
+ *   built-in) before a top loader, and one that fits with the recommended space before one that fits only without it.
+ * @property {WasherCategoryFit[]} categories In the config order.
+ * @property {number} maxWidth Widest machine with the recommended space (cm).
+ * @property {number} maxDepth Deepest machine with the recommended space (cm).
+ * @property {number} total Models in the data.
+ * @property {number} comfy Models that fit with the recommended space.
+ * @property {number} tight Models that fit only without it.
+ */
+
+/**
+ * Which washing machines on sale fit a space. Width needs `side` cm free on both sides, depth `back` cm
+ * behind (hoses). Height (optional, e.g. under a worktop) only needs to be at least the machine height;
+ * a top loader cannot open its lid under a worktop, so with a height limit it never fits.
+ *
+ * @param {{ width: number, depth: number, height?: number }} input Space in cm (height undefined = no limit above).
+ * @param {WasherConfig} cfg
+ * @returns {WasherResult}
+ */
+export function fitWashers(input, cfg) {
+  const maxWidth = r1(input.width - 2 * cfg.clearance.side);
+  const maxDepth = r1(input.depth - cfg.clearance.back);
+  const height = input.height ?? Infinity;
+  const categories = cfg.categories.map((c) => ({ id: c.id, label: c.label, short: c.short, total: 0, comfy: 0, tight: 0, maxKgComfy: 0, maxKgTight: 0, lidBlocked: false }));
+  const byId = new Map(categories.map((c) => [c.id, c]));
+  for (const row of cfg.models.rows) {
+    const [w, d, h, kg, id, n] = /** @type {[number, number, number, number, string, number]} */ (row);
+    const cat = byId.get(id);
+    if (!cat) continue;
+    cat.total += n;
+    if (w > input.width || d > input.depth || h > height) continue;
+    if (id === 'alto' && input.height !== undefined) {
+      cat.lidBlocked = true;
+      continue;
+    }
+    if (w <= maxWidth && d <= maxDepth) {
+      cat.comfy += n;
+      cat.maxKgComfy = Math.max(cat.maxKgComfy, kg);
+    } else {
+      cat.tight += n;
+    }
+    cat.maxKgTight = Math.max(cat.maxKgTight, kg);
+  }
+  const sum = (/** @type {'total'|'comfy'|'tight'} */ k) => categories.reduce((a, c) => a + c[k], 0);
+  const front = ['standard', 'maxi', 'slim', 'incasso'].map((id) => byId.get(id)).filter((c) => c !== undefined);
+  const top = byId.get('alto');
+  /** @type {{ id: string, comfy: boolean } | null} */
+  let best = null;
+  const pick = (/** @type {WasherCategoryFit[]} */ list, /** @type {'comfy'|'tight'} */ k) => list.find((c) => c[k] > 0);
+  const found = pick(front, 'comfy') || pick(front, 'tight') || (top && top.comfy > 0 ? top : undefined) || (top && top.tight > 0 ? top : undefined);
+  if (found) best = { id: found.id, comfy: found.comfy > 0 };
+  /** @type {Level} */
+  const level = !best ? 'bad' : best.comfy ? 'ok' : 'warn';
+  return { level, best, categories, maxWidth, maxDepth, total: sum('total'), comfy: sum('comfy'), tight: sum('tight') };
+}

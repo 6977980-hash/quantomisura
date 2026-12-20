@@ -6,7 +6,7 @@ description: Le porte interne standard sono larghe 60, 70, 80 o 90 cm e alte 210
 template: templates/page-misura.php
 parent: porte-e-finestre
 next: misure-piatto-doccia
-related: misure-piatto-doccia
+related: misure-piatto-doccia, misure-lavatrice
 checked: 2026-12-19
 item: door
 image: assets/img/charts/porta-standard.webp

@@ -19,6 +19,7 @@ import {
   checkTable,
   checkWardrobe,
   wardrobeDepthAdvice,
+  fitWashers,
   looksLikeMetres,
 } from 'qm-calc';
 
@@ -46,6 +47,8 @@ import {
  * @property {import('./calc.js').WardrobeConfig['hinged']} [hinged]
  * @property {import('./calc.js').WardrobeConfig['minDepth']} [minDepth]
  * @property {{ fromDepth: number, upTo: number }} [longer] Longer shower trays exist from this length.
+ * @property {import('./calc.js').WasherConfig['categories']} [categories]
+ * @property {import('./calc.js').WasherConfig['models'] & { checked?: string }} [models]
  */
 
 const NOTE = 'Misure indicative: controlla sempre le misure reali del prodotto e del tuo spazio prima di comprare.';
@@ -60,6 +63,14 @@ const SIDE_TEXT = {
 
 /** @param {number} cm */
 const cm = (cm) => formatCm(cm);
+/** Italian number: thousands dot from 1.000 (toLocaleString leaves 4 digits ungrouped), comma decimal. @param {number} n */
+const num = (n) => String(n).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+/** Percentage, whole (or "meno dell'1%"). @param {number} part @param {number} total */
+const pct = (part, total) => {
+  if (!total || !part) return '0%';
+  const p = Math.round((part / total) * 100);
+  return p === 0 ? 'meno dell\'1%' : `${p}%`;
+};
 /** @param {number} w @param {number} l */
 const dims = (w, l) => `${formatCm(w, { unit: false })} × ${formatCm(l)}`;
 
@@ -283,6 +294,7 @@ class Tool {
     else if (type === 'door') node = this.door(data);
     else if (type === 'table') node = this.table(data);
     else if (type === 'wardrobe') node = this.wardrobe(data);
+    else if (type === 'washer') node = this.washer(data);
     if (!node) {
       node = el('p', 'qm-tool__hint qm-tool__hint--err', 'Controlla i valori segnati in rosso.');
       const first = this.root.querySelector('[aria-invalid="true"]');
@@ -468,6 +480,51 @@ class Tool {
       notes.push(`Con ante scorrevoli bastano circa ${cm(cfg.passage.ok)}: con questo passaggio il risultato sarebbe «${LEVEL_TEXT[res.slidingLevel]}».`);
     }
     if (!hinged) notes.push('Le ante scorrevoli si aprono una alla volta e alcuni modelli sono più profondi di 60 cm: controlla la scheda del prodotto.');
+    return resultBox(res.level, head, rows, notes);
+  }
+
+  /** @param {ItemData} data */
+  washer(data) {
+    const w = this.num('qm-was-w', { max: 500, space: true });
+    const d = this.num('qm-was-d', { max: 300, space: true });
+    const h = this.num('qm-was-h', { optional: true, max: 300, space: true });
+    if (!w || !d || h === null || !data.clearance || !data.categories || !data.models) return null;
+    // "clearance" is shared with the table data (a Threshold there): washer.json has side/back/front.
+    const clearance = /** @type {import('./calc.js').WasherConfig['clearance']} */ (/** @type {unknown} */ (data.clearance));
+    const cfg = { clearance, categories: data.categories, models: data.models };
+    const res = fitWashers({ width: w, depth: d, height: h }, cfg);
+    const side = cfg.clearance.side;
+    const back = cfg.clearance.back;
+    const best = res.best;
+    const maxKg = Math.max(0, ...res.categories.map((c) => c.maxKgComfy));
+    const tightKg = Math.max(0, ...res.categories.filter((c) => c.id !== 'alto').map((c) => c.maxKgTight));
+
+    let head = '';
+    if (!best && res.categories.some((c) => c.lidBlocked)) head = 'Sotto il piano entrerebbe solo una lavatrice a carica dall\'alto, ma il coperchio non si aprirebbe: non ci sta.';
+    else if (!best) head = 'Non ci sta nessuna lavatrice in vendita: lo spazio è troppo piccolo.';
+    else if (!best.comfy && best.id !== 'alto') head = `Una lavatrice da 60 cm ci entra (fino a ${num(tightKg)} kg), ma senza lo spazio consigliato: ${cm(side)} per lato e ${cm(back)} dietro.`;
+    else if (!best.comfy) head = `Ci entra solo una lavatrice a carica dall'alto, ma senza lo spazio consigliato: ${cm(side)} per lato e ${cm(back)} dietro.`;
+    else if (best.id === 'standard' || best.id === 'maxi') head = `Ci sta: entra una lavatrice standard da 60 cm, fino a ${num(maxKg)} kg.`;
+    else if (best.id === 'slim') head = `Ci sta una lavatrice slim, profonda al massimo ${cm(Math.floor(res.maxDepth))}.`;
+    else if (best.id === 'incasso') head = 'Ci sta una lavatrice da incasso.';
+    else head = 'Ci sta solo una lavatrice a carica dall\'alto, larga circa 40 cm.';
+
+    const rows = res.categories.filter((c) => c.total > 0).map((c) => {
+      /** @type {Level} */
+      const level = c.comfy > 0 ? 'ok' : c.tight > 0 ? 'warn' : 'bad';
+      let text = `${c.label}: ${num(c.comfy)} modelli su ${num(c.total)} (${pct(c.comfy, c.total)})`;
+      if (c.comfy > 0) text += `, fino a ${num(c.maxKgComfy)} kg`;
+      else if (c.tight > 0) text += `; altri ${num(c.tight)} solo senza margine`;
+      else if (c.lidBlocked) text = `${c.label}: sotto un piano il coperchio non si apre`;
+      return { text, level };
+    });
+
+    const notes = [];
+    if (res.maxWidth > 0 && res.maxDepth > 0) notes.push(`Con ${cm(side)} liberi per lato e ${cm(back)} dietro per i tubi, la lavatrice può essere larga al massimo ${cm(res.maxWidth)} e profonda al massimo ${cm(res.maxDepth)}.`);
+    if (res.comfy > 0) notes.push(`In totale ci stanno ${num(res.comfy)} delle ${num(res.total)} lavatrici in vendita dei cinque tipi qui sopra (${pct(res.comfy, res.total)}).`);
+    notes.push(`Davanti lascia almeno ${cm(cfg.clearance.front)} liberi per aprire l'oblò e caricare il bucato.`);
+    if (h === undefined) notes.push('Altezza non inserita: se sopra la lavatrice c\'è un piano o un mobile, inserisci l\'altezza fino al piano.');
+    notes.push('Dati: le lavatrici in vendita in Italia registrate nella banca dati europea delle etichette energetiche (EPREL). Le misure sono quelle dichiarate dal produttore: oblò, manopole e tubi possono sporgere di qualche centimetro.');
     return resultBox(res.level, head, rows, notes);
   }
 }

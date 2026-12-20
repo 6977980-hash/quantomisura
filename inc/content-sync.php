@@ -25,7 +25,7 @@
  *   next         slug of the "Prossima domanda" page (optional)
  *   related      comma-separated slugs for "Misure correlate" (optional)
  *   checked      date the facts were last checked, YYYY-MM-DD (optional)
- *   item         "Ci sta?" tool: bed, mattress, shower, door, table; "-<size id>" preselects a size (e.g. bed-matrimoniale)
+ *   item         "Ci sta?" tool: bed, mattress, shower, door, table, wardrobe, washer; "-<size id>" preselects a size (e.g. bed-matrimoniale)
  *   dataset      name of a data study in data/studies/<name>.json: adds a Dataset node to the page's JSON-LD
  *   front_page   true = this page is the static home page (sets Settings > Reading)
  *

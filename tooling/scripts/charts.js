@@ -5,6 +5,7 @@
 // Run after changing sizes: cd tooling && node scripts/charts.js [name ...]   (commit the WebP files)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
+import { loadStudy as loadEprel, studyModels, categoryStats } from './eprel-study.js';
 
 const root = new URL('../../', import.meta.url);
 const OUT = new URL('assets/img/charts/', root);
@@ -216,6 +217,11 @@ const SHORT = { '80x190': 'Singolo', '90x190': 'Largo', '120x190': 'Piazza e ½'
 const shower = item('shower');
 const showerIds = ['70x70', '80x80', '90x90', '100x100', '70x90', '80x100', '70x120', '90x120'];
 const door = item('door');
+// Washing machine study (data/studies/lavatrici.json): median width × depth per type, from EPREL.
+const washers = studyModels(loadEprel('lavatrici'));
+const washerStats = categoryStats(washers);
+/** @type {Record<string,string>} */
+const WASHER_NAME = { standard: 'standard', slim: 'slim', maxi: 'grande capacità', alto: 'carica dall\'alto', incasso: 'da incasso' };
 const studyCount = JSON.parse(readFileSync(new URL('data/studies/bed-frames.json', root), 'utf8')).beds.length;
 
 /** @type {Record<string,string>} */
@@ -265,6 +271,11 @@ const charts = {
     'Distanza tra letto e armadio: circa 70 cm',
     'Matrimoniale con struttura, passaggio comodo e armadio profondo 60 cm, visti dall\'alto',
     bedWardrobe(),
+  ),
+  lavatrice: frame(
+    'Misure lavatrice: larghezza × profondità',
+    `Misure mediane per tipo, viste dall'alto (${String(washers.length).replace(/\B(?=(\d{3})+(?!\d))/g, '.')} lavatrici in vendita, dati EPREL)`,
+    rectsRow(washerStats.map((s) => ({ w: s.w.median, h: s.d.median, name: WASHER_NAME[s.id], hi: s.id === 'standard' }))),
   ),
   // Sheets: sources carillo-lenzuola (lenzuolo sopra 250 × 290 matrimoniale, 160 × 290 singolo),
   // ikea-valevag (materassi 160 × 200 e 90 × 200).

@@ -17,6 +17,7 @@ import {
   checkTable,
   checkWardrobe,
   wardrobeDepthAdvice,
+  fitWashers,
   looksLikeMetres,
   parseCm,
 } from '../../../assets/js/calc.js';
@@ -351,4 +352,70 @@ test('frameAllowance: each bed type, unknown id falls back to the default type',
   const imb = checkBed({ roomWidth: 400, roomDepth: 400, placement: 'testata', bed: matr }, { ...bedCfg, frame: frameAllowance(bed.frame, 'imbottito') });
   const sem = checkBed({ roomWidth: 400, roomDepth: 400, placement: 'testata', bed: matr }, { ...bedCfg, frame: frameAllowance(bed.frame, 'semplice') });
   assert.ok(imb.footprint.width > sem.footprint.width && imb.footprint.length > sem.footprint.length);
+});
+
+// Washing machines: a small hand-made table keeps the expected numbers readable; the real table
+// (data/items/washer.json) is checked against the EPREL study in eprel-study.test.js.
+const washerCfg = {
+  clearance: { side: 2.5, back: 5, front: 55 },
+  categories: ['standard', 'slim', 'maxi', 'alto', 'incasso'].map((id) => ({ id, label: id, short: id })),
+  models: {
+    rows: [
+      [60, 56, 85, 9, 'standard', 10],
+      [60, 60, 85, 10, 'standard', 5],
+      [60, 47, 85, 7, 'slim', 8],
+      [60, 40, 85, 6, 'slim', 2],
+      [60, 64, 85, 12, 'maxi', 4],
+      [40, 60, 88, 7, 'alto', 3],
+      [60, 54, 82, 8, 'incasso', 2],
+      [60, 55, 85, 9, 'unknown', 99],
+    ],
+  },
+};
+/** @param {{ width: number, depth: number, height?: number }} s @param {string} id */
+const wcat = (s, id) => fitWashers(s, washerCfg).categories.find((c) => c.id === id);
+
+test('washer: comfortable fit, counts and capacity', () => {
+  const r = fitWashers({ width: 65, depth: 65 }, washerCfg);
+  assert.equal(r.level, 'ok');
+  assert.deepEqual(r.best, { id: 'standard', comfy: true });
+  assert.equal(r.total, 34, 'unknown categories are ignored');
+  assert.equal(r.maxWidth, 60);
+  assert.equal(r.maxDepth, 60);
+  const std = wcat({ width: 65, depth: 65 }, 'standard');
+  assert.deepEqual([std?.comfy, std?.tight, std?.maxKgComfy], [15, 0, 10]);
+  assert.deepEqual([wcat({ width: 65, depth: 65 }, 'maxi')?.comfy, wcat({ width: 65, depth: 65 }, 'maxi')?.tight], [0, 4]);
+});
+
+test('washer: exact margins are inclusive; 60 cm niche fits only without margin', () => {
+  assert.equal(wcat({ width: 65, depth: 61 }, 'standard')?.comfy, 10);
+  assert.equal(wcat({ width: 64.9, depth: 61 }, 'standard')?.comfy, 0);
+  const niche = fitWashers({ width: 60, depth: 60 }, washerCfg);
+  assert.equal(niche.level, 'warn');
+  assert.deepEqual(niche.best, { id: 'standard', comfy: false });
+  assert.equal(niche.comfy, 0, 'no margin behind for anything 60 cm deep');
+  assert.equal(niche.tight, 3 + 2 + 2 + 8 + 10 + 5, 'everything up to 60 cm deep fits without margin');
+});
+
+test('washer: shallow space -> slim; narrow space -> top loader; nothing fits', () => {
+  const shallow = fitWashers({ width: 65, depth: 53 }, washerCfg);
+  assert.deepEqual(shallow.best, { id: 'slim', comfy: true });
+  assert.equal(shallow.categories.find((c) => c.id === 'slim')?.maxKgComfy, 7);
+  const narrow = fitWashers({ width: 50, depth: 70 }, washerCfg);
+  assert.deepEqual(narrow.best, { id: 'alto', comfy: true });
+  assert.equal(narrow.level, 'ok');
+  const none = fitWashers({ width: 39, depth: 39 }, washerCfg);
+  assert.equal(none.level, 'bad');
+  assert.equal(none.best, null);
+  assert.equal(none.comfy + none.tight, 0);
+});
+
+test('washer: height limit (under a worktop) and the top loader lid', () => {
+  const under = fitWashers({ width: 65, depth: 65, height: 84 }, washerCfg);
+  assert.deepEqual(under.best, { id: 'incasso', comfy: true });
+  assert.equal(under.categories.find((c) => c.id === 'standard')?.comfy, 0);
+  const top = wcat({ width: 50, depth: 70, height: 100 }, 'alto');
+  assert.deepEqual([top?.comfy, top?.tight, top?.lidBlocked], [0, 0, true]);
+  assert.equal(fitWashers({ width: 50, depth: 70, height: 100 }, washerCfg).level, 'bad');
+  assert.equal(wcat({ width: 65, depth: 65, height: 85 }, 'standard')?.comfy, 15);
 });

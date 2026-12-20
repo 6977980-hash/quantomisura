@@ -1,12 +1,12 @@
 ---
 title: Misure letto king size
 slug: misure-letto-king-size
-description: Il letto king size in Italia misura di solito 180 × 200 cm, 20 cm più largo del matrimoniale. Spazio necessario in camera e strumento «Ci sta?».
+description: Il letto king size in Italia misura di solito 180 × 200 cm, 20 cm più largo del matrimoniale. Differenze, spazio in camera e strumento «Ci sta?».
 template: templates/page-misura.php
 parent: camera-da-letto
 next: misure-materassi
 related: misure-letto-matrimoniale, misure-letto-alla-francese, misure-materassi, misure-lenzuola, distanza-letto-armadio, ingombro-letto
-checked: 2026-12-19
+checked: 2026-12-20
 item: bed-king-size
 image: assets/img/charts/letto-king-size.webp
 image_alt: Disegno in scala dei letti standard italiani: il king size 180 × 200 cm a confronto con matrimoniale, alla francese, una piazza e mezza e singolo
@@ -27,9 +27,22 @@ Il letto king size venduto in Italia misura di solito **180 × 200 cm** (materas
 
 <!-- qm:tool -->
 
-## King size e matrimoniale: che differenza c'è?
+## Che differenza c'è tra king size e matrimoniale?
 
-La larghezza: il matrimoniale italiano è largo 160 cm, il king size 180 cm. Con il king size ognuno ha 90 cm, come un singolo largo, invece di 80 cm. La lunghezza più diffusa per il king size è 200 cm, oggi la lunghezza più comune tra i letti venduti in Europa.
+La differenza principale è la larghezza: il matrimoniale italiano è largo **160 cm**, il king size **180 cm**, cioè 20 cm in più. Di solito il king size è anche più lungo, **200 cm** invece di 190. Con il king size ognuno ha 90 cm, come un singolo largo, invece di 80 cm.
+
+| | Matrimoniale standard | King size |
+|---|---|---|
+| Materasso | 160 × 190 cm | 180 × 200 cm |
+| Spazio a testa | 80 cm | 90 cm |
+| Superficie del materasso | 3,04 m² | 3,6 m² (+18%) |
+| Ingombro con contenitore (stima) | circa 172 × 199 cm | circa 192 × 209 cm |
+| Larghezza della stanza con 60 cm per lato (struttura inclusa) | circa 292 cm | circa 312 cm |
+| Lenzuolo con angoli | 160 × 190 o 160 × 200 cm | 180 × 200 cm |
+
+L'ingombro è stimato con la mediana dei letti con contenitore del nostro [studio su 154 letti](/ingombro-letto/) (+12 cm in larghezza, +9 cm in lunghezza): ogni modello è diverso, controlla la scheda del prodotto.
+
+**Quale scegliere?** Il king size conviene se in due volete più spazio e la parete del letto è larga almeno 3,1 m circa, struttura compresa. In una camera più stretta, il matrimoniale lascia passaggi più comodi ai lati. Esiste anche una via di mezzo, il matrimoniale largo **180 × 190 cm**: largo come un king size ma 10 cm più corto. Il materasso, le lenzuola e la rete devono avere tutti la stessa misura: un materasso 180 × 200 non entra in un letto 160 × 190.
 
 ## Quanto spazio serve per un king size?
 

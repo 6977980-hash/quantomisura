@@ -1,8 +1,8 @@
 ---
 title: Bagno
 slug: bagno
-seo_title: Misure bagno: piatti doccia standard
-description: Misure standard per il bagno: piatti doccia quadrati e rettangolari, misura minima e comoda, spessori. Con lo strumento «Ci sta?» per la tua nicchia.
+seo_title: Misure bagno: piatto doccia e lavatrice
+description: Misure standard per il bagno: piatti doccia quadrati e rettangolari, lavatrici standard, slim e a carica dall'alto. Con lo strumento «Ci sta?».
 template: templates/page-hub.php
 menu_order: 2
 status: publish
@@ -26,3 +26,15 @@ Tre cose da controllare prima di comprare:
 Se rifai il bagno, controlla anche la **porta**: negli edifici nuovi o ristrutturati soggetti alle norme sulle barriere architettoniche le porte interne devono avere almeno 75 cm di luce netta, quindi un'anta da 70 cm non basta. Le misure delle porte sono nella pagina sulla [porta standard](/misure-porta-standard/).
 
 Tutte le misure del piatto doccia, con le fonti e lo strumento «Ci sta?» per la tua nicchia, sono nella pagina sulle [misure del piatto doccia](/misure-piatto-doccia/).
+
+## La lavatrice in bagno
+
+Se la lavatrice va in bagno, conta soprattutto la profondità. Una lavatrice standard è larga **60 cm** e alta **85 cm**, ma la profondità cambia molto:
+
+| Lavatrice | Larghezza × profondità × altezza (mediana) |
+|---|---|
+| Standard | 60 × 56 × 85 cm |
+| Slim | 60 × 47 × 85 cm |
+| Carica dall'alto | 40 × 60 × 88 cm |
+
+Intorno lascia circa 2,5 cm per lato e 5 cm dietro per i tubi, e davanti circa 55 cm per aprire l'oblò. Le misure di 7.514 lavatrici in vendita, con lo strumento «Ci sta?» per il tuo spazio, sono nella pagina sulle [misure della lavatrice](/misure-lavatrice/).
