@@ -6,7 +6,7 @@ description: L'altezza standard di un tavolo da pranzo è 75–80 cm, con sedia 
 template: templates/page-misura.php
 parent: soggiorno
 next: misure-porta-standard
-related: misure-frigorifero, misure-lavatrice
+related: misure-frigorifero, misure-lavastoviglie, misure-lavatrice
 checked: 2026-12-14
 item: table
 image: assets/img/charts/altezza-tavolo.webp

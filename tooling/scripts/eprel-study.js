@@ -254,6 +254,104 @@ export function builtInHeights(models, min = 100) {
     .sort((a, b) => b.h - a.h);
 }
 
+/**
+ * @typedef {object} Dishwasher
+ * @property {string} brand
+ * @property {string} model
+ * @property {string} eprel
+ * @property {number} c Rated capacity (place settings, "coperti").
+ * @property {number} w Width (cm).
+ * @property {number} d Depth (cm).
+ * @property {number} h Height (cm).
+ * @property {string} cat Category id (see DISHWASHER_CATEGORIES).
+ */
+
+/** Dishwasher categories, in the order the page and the tool show them. */
+export const DISHWASHER_CATEGORIES = [
+  { id: 'incasso-60', label: 'Da incasso 60 cm', group: 'incasso' },
+  { id: 'incasso-45', label: 'Da incasso 45 cm (slim)', group: 'incasso' },
+  { id: 'libera-60', label: 'Libera installazione 60 cm', group: 'libero' },
+  { id: 'libera-45', label: 'Libera installazione 45 cm (slim)', group: 'libero' },
+  { id: 'compatta', label: 'Compatta (da appoggio)', group: 'libero' },
+];
+
+/**
+ * Category of a dishwasher: under 70 cm high = compact (table-top), else built-in or free-standing,
+ * 60 cm (52 cm wide or more) or 45 cm (slim).
+ *
+ * @param {{ w: number, h: number, builtIn: boolean }} m
+ */
+export function dishwasherCategory(m) {
+  if (m.h < 70) return 'compatta';
+  const size = m.w >= 52 ? '60' : '45';
+  return `${m.builtIn ? 'incasso' : 'libera'}-${size}`;
+}
+
+/**
+ * Dishwashers on sale in Italy on the given day, one row per family: same brand, place settings, size,
+ * energy use and type.
+ *
+ * @param {any[]} hits Raw EPREL records (dishwashers2019).
+ * @param {string} day YYYY-MM-DD
+ * @returns {{ models: Dishwasher[], registrations: number, dropped: number }}
+ */
+export function dishwasherModels(hits, day) {
+  const today = day.split('-').map(Number);
+  /** @type {Map<string, Dishwasher>} */
+  const fam = new Map();
+  let registrations = 0;
+  let dropped = 0;
+  for (const r of hits) {
+    if (!onSaleInItaly(r, today)) continue;
+    registrations++;
+    const w = toCm(r.dimensionWidth);
+    const d = toCm(r.dimensionDepth);
+    const h = toCm(r.dimensionHeight);
+    const c = Number(r.ratedCapacity);
+    if (!(w >= 35 && w <= 90 && d >= 35 && d <= 75 && h >= 35 && h <= 95 && c >= 2 && c <= 17)) {
+      dropped++;
+      continue;
+    }
+    const brand = String(r.supplierOrTrademark || '').trim();
+    const key = [brand.toLowerCase(), c, w, d, h, r.energyConsPer100Cycle, r.type].join('|');
+    if (fam.has(key)) continue;
+    fam.set(key, { brand, model: String(r.modelIdentifier).trim(), eprel: String(r.eprelRegistrationNumber), c, w, d, h, cat: dishwasherCategory({ w, h, builtIn: r.type === 'BUILT_IN' }) });
+  }
+  const models = [...fam.values()].sort((a, b) => a.brand.localeCompare(b.brand) || a.model.localeCompare(b.model) || a.eprel.localeCompare(b.eprel));
+  return { models, registrations, dropped };
+}
+
+/**
+ * Per dishwasher category: count and median / middle 80 % of each side and of the place settings.
+ * Sizes keep one decimal (59,8 cm), place settings whole.
+ * @param {Dishwasher[]} models
+ */
+export function dishwasherStats(models) {
+  const r1 = (/** @type {number} */ n) => Math.round(n * 10) / 10;
+  return DISHWASHER_CATEGORIES.map(({ id, label }) => {
+    const rows = models.filter((m) => m.cat === id);
+    /** @param {'w'|'d'|'h'|'c'} k */
+    const side = (k) => {
+      const v = rows.map((m) => m[k]);
+      const f = k === 'c' ? round : r1;
+      return { median: f(median(v)), low: f(percentile(v, 0.1)), high: f(percentile(v, 0.9)) };
+    };
+    return { id, label, count: rows.length, w: side('w'), d: side('d'), h: side('h'), c: side('c') };
+  });
+}
+
+/**
+ * Most common heights of 60 cm built-in dishwashers (one decimal), at least `min` models each.
+ * @param {Dishwasher[]} models @param {number} [min]
+ */
+export function dishwasherHeights(models, min = 30) {
+  const rows = models.filter((m) => m.cat === 'incasso-60');
+  /** @type {Map<number, number>} */
+  const by = new Map();
+  for (const m of rows) by.set(m.h, (by.get(m.h) || 0) + 1);
+  return [...by.entries()].filter(([, n]) => n >= min).map(([h, count]) => ({ h, count, share: count / rows.length })).sort((a, b) => a.h - b.h);
+}
+
 /** @param {number[]} values */
 export function median(values) {
   const s = [...values].sort((a, b) => a - b);
@@ -315,17 +413,19 @@ export const share = (models, fn) => models.filter(fn).length / models.length;
  * Rows are [width, depth, height, capacity (kg or litres), category, count]. `step` rounds the
  * capacity DOWN (litres to 10: fewer rows, and "fino a 300 litri" never overstates).
  *
- * @param {{ w: number, d: number, h: number, cat: string, kg?: number, l?: number }[]} models
+ * @param {{ w: number, d: number, h: number, cat: string, kg?: number, l?: number, c?: number }[]} models
  * @param {number} [step]
+ * @param {number} [unit] Sizes are rounded up to this many cm (0,5 keeps the 81,5 cm dishwashers).
  * @returns {(number|string)[][]}
  */
-export function toolRows(models, step = 0) {
+export function toolRows(models, step = 0, unit = 1) {
+  const up = (/** @type {number} */ n) => Math.ceil(n / unit) * unit;
   /** @type {Map<string, (number|string)[]>} */
   const map = new Map();
   for (const m of models) {
     if (m.cat === 'altro') continue;
-    const cap = Number(m.kg ?? m.l);
-    const row = [Math.ceil(m.w), Math.ceil(m.d), Math.ceil(m.h), step ? Math.floor(cap / step) * step : cap, m.cat];
+    const cap = Number(m.kg ?? m.l ?? m.c);
+    const row = [up(m.w), up(m.d), up(m.h), step ? Math.floor(cap / step) * step : cap, m.cat];
     const key = row.join('|');
     const prev = map.get(key);
     if (prev) prev[5] = Number(prev[5]) + 1;
@@ -336,8 +436,9 @@ export function toolRows(models, step = 0) {
 
 /** Study settings per EPREL product group. */
 export const GROUPS = {
-  washingmachines2019: { study: 'lavatrici', item: 'washer', source: 'studio-lavatrici-eprel', capStep: 0 },
-  refrigeratingappliances2019: { study: 'frigoriferi', item: 'fridge', source: 'studio-frigoriferi-eprel', capStep: 10 },
+  washingmachines2019: { study: 'lavatrici', item: 'washer', source: 'studio-lavatrici-eprel', capStep: 0, unit: 1 },
+  refrigeratingappliances2019: { study: 'frigoriferi', item: 'fridge', source: 'studio-frigoriferi-eprel', capStep: 10, unit: 1 },
+  dishwashers2019: { study: 'lavastoviglie', item: 'dishwasher', source: 'studio-lavastoviglie-eprel', capStep: 0, unit: 0.5 },
 };
 
 /** @param {string} group */
@@ -384,6 +485,17 @@ export function studyModels(study) {
 function studyFor(group, day) {
   const source = { name: 'EPREL, banca dati europea dei prodotti per l\'etichettatura energetica', url: `https://eprel.ec.europa.eu/screen/product/${group}` };
   const tail = 'Built by tooling/scripts/eprel-study.js, checked by tooling/tests/unit/eprel-study.test.js.';
+  if (group === 'dishwashers2019') {
+    const { models, registrations, dropped } = dishwasherModels(cached(group), day);
+    return {
+      models, registrations, dropped,
+      columns: ['brand', 'model', 'eprel', 'c', 'w', 'd', 'h', 'cat'],
+      title: 'Misure delle lavastoviglie in vendita in Italia (banca dati europea EPREL)',
+      source,
+      method: `Every household dishwasher registered in EPREL (product group ${group}), published, sold in Italy (all EU/EEA countries or Italy listed) and not withdrawn on ${day}: ${registrations} registrations. Sizes are the height, width and depth in cm of the product information sheet (Regulation (EU) 2019/2017, Annex V), as declared by the supplier (values of 300 or more read as mm). ${dropped} sheets with implausible values (width outside 35–90, depth 35–75, height 35–95 cm, place settings outside 2–17) were left out. Variants with the same brand, place settings, size, energy use and type count once. Categories: compatta = under 70 cm high; otherwise built-in (incasso) or free-standing (libera), 60 cm (52 cm or wider) or 45 cm. ${tail}`,
+      variables: ['larghezza (cm)', 'profondità (cm)', 'altezza (cm)', 'coperti', 'tipo'],
+    };
+  }
   if (group === 'refrigeratingappliances2019') {
     const { models, registrations, dropped } = fridgeModels(cached(group), day);
     return {
@@ -426,13 +538,20 @@ function build(group, day) {
   writeFileSync(new URL(`data/studies/${cfg.study}.json`, root), `${JSON.stringify(study, null, 0).replace(/\],\[/g, '],\n[')}\n`);
   const itemUrl = new URL(`data/items/${cfg.item}.json`, root);
   const item = JSON.parse(readFileSync(itemUrl, 'utf8'));
-  item.models = { source: cfg.source, checked: day, columns: ['w', 'd', 'h', s.columns[3], 'cat', 'n'], rows: toolRows(s.models, cfg.capStep) };
+  item.models = { source: cfg.source, checked: day, columns: ['w', 'd', 'h', s.columns[3], 'cat', 'n'], rows: toolRows(s.models, cfg.capStep, cfg.unit) };
   writeFileSync(itemUrl, `${JSON.stringify(item, null, 2).replace(/\[\n\s+([^\]{}]*?)\n\s+\]/g, (_, inner) => `[${inner.replace(/\s*\n\s*/g, ' ')}]`)}\n`);
   console.log(`${s.models.length} models (${s.registrations} registrations, ${s.dropped} dropped)`);
 }
 
 /** @param {string} name */
 function stats(name) {
+  if (name === 'lavastoviglie') {
+    const dws = /** @type {Dishwasher[]} */ (/** @type {unknown} */ (studyModels(loadStudy(name))));
+    console.log(`${dws.length} dishwashers`);
+    console.table(dishwasherStats(dws).map((s) => ({ id: s.id, n: s.count, w: `${s.w.median} (${s.w.low}-${s.w.high})`, d: `${s.d.median} (${s.d.low}-${s.d.high})`, h: `${s.h.median} (${s.h.low}-${s.h.high})`, c: `${s.c.median} (${s.c.low}-${s.c.high})` })));
+    console.table(dishwasherHeights(dws));
+    return;
+  }
   if (name === 'frigoriferi') {
     const fridges = /** @type {Fridge[]} */ (/** @type {unknown} */ (studyModels(loadStudy(name))));
     console.log(`${fridges.length} fridges`);

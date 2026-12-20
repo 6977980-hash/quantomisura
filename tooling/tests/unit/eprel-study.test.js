@@ -7,6 +7,7 @@ import {
   CATEGORIES, washerCategory, toCm, washerModels, median, percentile, loadStudy, studyModels,
   categoryStats, depthByCapacity, share, toolRows,
   FRIDGE_CATEGORIES, fridgeCategory, fridgeModels, fridgeStats, volumeByHeight, builtInHeights,
+  DISHWASHER_CATEGORIES, dishwasherCategory, dishwasherModels, dishwasherStats, dishwasherHeights,
 } from '../../scripts/eprel-study.js';
 
 const root = new URL('../../../', import.meta.url);
@@ -163,4 +164,62 @@ test('fridges: the page and the source show the computed numbers', () => {
   }
   const std = fridges.filter((m) => m.cat === 'standard');
   assert.ok(fridgePage.includes(`solo il ${Math.round(share(std, (m) => m.d <= 60) * 100)}% dei frigoriferi da 60 cm è profondo al massimo 60 cm, e il ${Math.round(share(std, (m) => m.d <= 65) * 100)}% al massimo 65 cm`));
+});
+
+const dishStudy = loadStudy('lavastoviglie');
+const dishes = /** @type {any[]} */ (studyModels(dishStudy));
+const dishItem = JSON.parse(readFileSync(new URL('data/items/dishwasher.json', root), 'utf8'));
+const dishPage = readFileSync(new URL('content/pages/misure-lavastoviglie.md', root), 'utf8');
+/** Italian decimal comma, thousands dot. @param {number} n */
+const itd = (n) => { const [i, d] = String(n).split('.'); return it(Number(i)) + (d ? `,${d}` : ''); };
+
+test('dishwashers: category and record filter', () => {
+  assert.equal(dishwasherCategory({ w: 59.8, h: 81.5, builtIn: true }), 'incasso-60');
+  assert.equal(dishwasherCategory({ w: 44.8, h: 82, builtIn: true }), 'incasso-45');
+  assert.equal(dishwasherCategory({ w: 60, h: 85, builtIn: false }), 'libera-60');
+  assert.equal(dishwasherCategory({ w: 45, h: 85, builtIn: false }), 'libera-45');
+  assert.equal(dishwasherCategory({ w: 55, h: 44.8, builtIn: false }), 'compatta');
+  const base = { supplierOrTrademark: 'B', modelIdentifier: 'X1', eprelRegistrationNumber: '1', ratedCapacity: 14, dimensionWidth: 60, dimensionDepth: 55, dimensionHeight: 82, energyConsPer100Cycle: 70, type: 'BUILT_IN', status: 'PUBLISHED', onMarketStartDate: [2022, 1, 1], placementCountries: [{ country: 'IT' }] };
+  const r = dishwasherModels([
+    base,
+    { ...base, modelIdentifier: 'X1-white', eprelRegistrationNumber: '2' },
+    { ...base, eprelRegistrationNumber: '3', dimensionHeight: 820 },
+    { ...base, eprelRegistrationNumber: '4', dimensionHeight: 820, energyConsPer100Cycle: 75 },
+    { ...base, eprelRegistrationNumber: '5', ratedCapacity: 40 },
+  ], '2026-12-20');
+  assert.equal(r.registrations, 5);
+  assert.equal(r.dropped, 1, '40 place settings is not plausible');
+  assert.equal(r.models.length, 2, 'variants and mm typed as cm count once');
+});
+
+test('dishwashers: study rows, tool table and categories', () => {
+  assert.deepEqual(dishStudy.columns, ['brand', 'model', 'eprel', 'c', 'w', 'd', 'h', 'cat']);
+  for (const m of dishes) assert.ok(DISHWASHER_CATEGORIES.some((c) => c.id === m.cat), m.eprel);
+  assert.deepEqual(dishItem.models.rows, toolRows(dishes, 0, 0.5));
+  assert.deepEqual(dishItem.categories.map((/** @type {{id:string,group:string}} */ c) => [c.id, c.group]), DISHWASHER_CATEGORIES.map((c) => [c.id, c.group]));
+});
+
+test('dishwashers: the page and the source show the computed numbers', () => {
+  const n = it(dishes.length);
+  assert.ok(dishPage.includes(`seo_title: Misure lavastoviglie: i dati di ${n} modelli`));
+  assert.ok(dishPage.includes(`**${n} lavastoviglie**`));
+  assert.ok(dishPage.includes(`${it(dishStudy.registrations)} schede`) && dishPage.includes(`${dishStudy.dropped} schede`));
+  const src = sources['studio-lavastoviglie-eprel'];
+  assert.ok(src.title.includes(`${n} lavastoviglie`));
+  for (const s of dishwasherStats(dishes)) {
+    const r = (/** @type {{median:number,low:number,high:number}} */ v, u = ' cm') => `${itd(v.median)}${u} (${itd(v.low)}–${itd(v.high)})`;
+    const row = `| ${s.label} | ${r(s.w)} | ${r(s.d)} | ${r(s.h)} | ${r(s.c, '')} | ${it(s.count)} |`;
+    assert.ok(dishPage.includes(row), `page row missing: ${row}`);
+    assert.ok(src.quote.includes(`${itd(s.w.median)} × ${itd(s.d.median)} × ${itd(s.h.median)} cm (${it(s.count)}`), `${s.id} in source quote`);
+  }
+  const heights = dishwasherHeights(dishes);
+  for (const b of heights) {
+    const row = `| ${itd(b.h)} cm | ${it(b.count)} | ${Math.round(b.share * 100)}% |`;
+    assert.ok(dishPage.includes(row), `height row missing: ${row}`);
+  }
+  const in60 = dishes.filter((m) => m.cat === 'incasso-60');
+  const l60 = dishes.filter((m) => m.cat === 'libera-60');
+  assert.ok(dishPage.includes(`L'${Math.round(share(in60, (m) => m.h <= 82) * 100)}% delle lavastoviglie da incasso da 60 cm è alto al massimo 82 cm`));
+  assert.ok(dishPage.includes(`Di solito 82 cm (${Math.round(share(in60, (m) => m.h === 82) * 100)}% dei modelli da 60 cm)`));
+  assert.ok(dishPage.includes(`**85 cm** (il ${Math.round(share(l60, (m) => m.h === 85) * 100)}% dei modelli da 60 cm)`));
 });

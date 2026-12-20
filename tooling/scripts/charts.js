@@ -5,7 +5,7 @@
 // Run after changing sizes: cd tooling && node scripts/charts.js [name ...]   (commit the WebP files)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
-import { loadStudy as loadEprel, studyModels, categoryStats, fridgeStats } from './eprel-study.js';
+import { loadStudy as loadEprel, studyModels, categoryStats, fridgeStats, dishwasherStats } from './eprel-study.js';
 
 const root = new URL('../../', import.meta.url);
 const OUT = new URL('assets/img/charts/', root);
@@ -226,6 +226,10 @@ const WASHER_NAME = { standard: 'standard', slim: 'slim', maxi: 'grande capacit�
 const fridges = /** @type {any[]} */ (studyModels(loadEprel('frigoriferi')));
 /** @type {Record<string,string>} */
 const FRIDGE_NAME = { standard: 'standard', largo: 'largo', americano: 'americano', stretto: 'stretto', sottotavolo: 'sottotavolo', incasso: 'da incasso' };
+// Dishwasher study (data/studies/lavastoviglie.json): median width × height per type, front view.
+const dishwashers = /** @type {any[]} */ (studyModels(loadEprel('lavastoviglie')));
+/** @type {Record<string,string>} */
+const DISH_NAME = { 'incasso-60': 'incasso 60', 'incasso-45': 'incasso 45', 'libera-60': 'libera 60', 'libera-45': 'libera 45', compatta: 'compatta' };
 const studyCount = JSON.parse(readFileSync(new URL('data/studies/bed-frames.json', root), 'utf8')).beds.length;
 
 /** @type {Record<string,string>} */
@@ -285,6 +289,11 @@ const charts = {
     'Misure frigorifero: larghezza × altezza',
     `Misure mediane per tipo, viste di fronte (${String(fridges.length).replace(/\B(?=(\d{3})+(?!\d))/g, '.')} frigoriferi in vendita, dati EPREL)`,
     rectsRow(fridgeStats(fridges).map((s) => ({ w: s.w.median, h: s.h.median, name: FRIDGE_NAME[s.id], hi: s.id === 'standard' })), { person: true }),
+  ),
+  lavastoviglie: frame(
+    'Misure lavastoviglie: larghezza × altezza',
+    `Misure mediane per tipo, viste di fronte (${String(dishwashers.length).replace(/\B(?=(\d{3})+(?!\d))/g, '.')} lavastoviglie in vendita, dati EPREL)`,
+    rectsRow(dishwasherStats(dishwashers).map((s) => ({ w: s.w.median, h: s.h.median, name: DISH_NAME[s.id], hi: s.id === 'incasso-60' })), { person: true }),
   ),
   // Sheets: sources carillo-lenzuola (lenzuolo sopra 250 × 290 matrimoniale, 160 × 290 singolo),
   // ikea-valevag (materassi 160 × 200 e 90 × 200).

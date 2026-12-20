@@ -2,7 +2,7 @@
 title: Cucina e soggiorno
 slug: soggiorno
 seo_title: Misure cucina e soggiorno
-description: Misure standard per cucina, zona pranzo e soggiorno: frigorifero, altezza del tavolo, sedie e spazio intorno al tavolo per 4, 6 o 8 persone.
+description: Misure standard per cucina e soggiorno: frigorifero, lavastoviglie, altezza del tavolo, sedie e spazio intorno al tavolo per 4, 6 o 8 persone.
 template: templates/page-hub.php
 menu_order: 4
 status: publish
@@ -41,3 +41,9 @@ Un frigorifero standard è largo **60 cm**, profondo circa **60 cm** e alto in m
 | Da incasso | 54 × 55 × 177 cm |
 
 Intorno a un frigorifero a libera installazione conviene lasciare circa 5 cm per lato, 5 cm dietro e 10 cm sopra. Le misure di 15.859 frigoriferi in vendita, con lo strumento «Ci sta?» per il tuo spazio o la tua nicchia, sono nella pagina sulle [misure del frigorifero](/misure-frigorifero/).
+
+## La lavastoviglie in cucina
+
+Una lavastoviglie da incasso è larga **60 cm** (45 cm la slim), profonda **55 cm** e alta in mediana **82 cm**; una a libera installazione è alta circa **85 cm** e profonda 60 cm.
+
+Il vano sotto il piano deve essere profondo almeno 55 cm, e davanti servono circa 60 cm liberi per aprire la porta. Le misure di 3.009 lavastoviglie in vendita, con lo strumento «Ci sta?» per il tuo vano, sono nella pagina sulle [misure della lavastoviglie](/misure-lavastoviglie/).

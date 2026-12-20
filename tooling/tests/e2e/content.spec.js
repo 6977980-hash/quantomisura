@@ -142,8 +142,27 @@ test('fridge page: EPREL Dataset schema and the fridge tool (free-standing and b
   await expect(page.locator('.qm-result')).toContainText('Ci sta un frigorifero da incasso alto fino a 178 cm');
 });
 
+test('dishwasher page: EPREL Dataset schema and the dishwasher tool (built-in niche depth)', async ({ page }) => {
+  await page.goto('/misure-lavastoviglie/');
+  const graph = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? '{}')['@graph'];
+  const dataset = graph.find((/** @type {{'@type': string}} */ n) => n['@type'] === 'Dataset');
+  expect(dataset?.name).toBe('Misure delle lavastoviglie in vendita in Italia (banca dati europea EPREL)');
+  await expect(page.locator('.qm-tool')).toHaveAttribute('data-qm-item', 'dishwasher');
+  await page.fill('#qm-dish-w', '60');
+  await page.fill('#qm-dish-h', '82');
+  await page.fill('#qm-dish-d', '55');
+  await page.click('#ci-sta button[type="submit"]');
+  await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
+  await expect(page.locator('.qm-result')).toContainText('Ci sta una lavastoviglie da incasso da 60 cm');
+  await page.fill('#qm-dish-d', '50');
+  await page.click('#ci-sta button[type="submit"]');
+  await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'bad');
+  await expect(page.locator('.qm-result')).toContainText('servono almeno 55 cm');
+});
+
 test('home tool: no fridge in the picker (its data is too heavy for the home page)', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('#qm-tool-type option[value="fridge"]')).toHaveCount(0);
   await expect(page.locator('#qm-tool-type option[value="washer"]')).toHaveCount(1);
+  await expect(page.locator('#qm-tool-type option[value="dishwasher"]')).toHaveCount(1);
 });

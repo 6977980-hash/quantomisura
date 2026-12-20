@@ -4,7 +4,7 @@
  * item data inlined as JSON (the .htaccess blocks /data), and the two ES modules
  * (assets/js/calc.js = pure maths, assets/js/tool.js = UI) loaded only where the tool is.
  *
- * Front matter "item" picks the tool: bed, mattress, shower, door, table, wardrobe, washer, fridge. A suffix preselects a
+ * Front matter "item" picks the tool: bed, mattress, shower, door, table, wardrobe, washer, fridge, dishwasher. A suffix preselects a
  * size: "bed-matrimoniale" = bed tool with the double bed selected. '' = universal tool (home).
  *
  * @package QuantoMisura
@@ -19,14 +19,15 @@ defined( 'ABSPATH' ) || exit;
  */
 function qm_tool_types() {
 	return array(
-		'bed'      => 'Letto',
-		'mattress' => 'Materasso',
-		'shower'   => 'Piatto doccia',
-		'door'     => 'Porta interna',
-		'table'    => 'Tavolo da pranzo',
-		'wardrobe' => 'Letto e armadio',
-		'washer'   => 'Lavatrice',
-		'fridge'   => 'Frigorifero',
+		'bed'        => 'Letto',
+		'mattress'   => 'Materasso',
+		'shower'     => 'Piatto doccia',
+		'door'       => 'Porta interna',
+		'table'      => 'Tavolo da pranzo',
+		'wardrobe'   => 'Letto e armadio',
+		'washer'     => 'Lavatrice',
+		'fridge'     => 'Frigorifero',
+		'dishwasher' => 'Lavastoviglie',
 	);
 }
 
@@ -254,6 +255,21 @@ function qm_tool_fields( $type, $variant ) {
 				. qm_tool_cm_field( 'qm-fri-h', 'Altezza dello spazio (cm)', 'Dal pavimento al pensile o al soffitto.' )
 				. '</div>'
 				. qm_tool_cm_field( 'qm-fri-d', 'Profondità dello spazio (cm)', 'Dal muro dietro al filo davanti.' );
+		case 'dishwasher':
+			return qm_tool_select(
+				'qm-dish-type',
+				'Che spazio hai?',
+				array(
+					'incasso' => 'Vano sotto il piano della cucina (lavastoviglie da incasso)',
+					'libero'  => 'Spazio libero (lavastoviglie a libera installazione)',
+				),
+				'incasso'
+			)
+				. '<div class="qm-tool__row">'
+				. qm_tool_cm_field( 'qm-dish-w', 'Larghezza dello spazio (cm)', 'Tra i mobili o le pareti.' )
+				. qm_tool_cm_field( 'qm-dish-h', 'Altezza dello spazio (cm)', 'Dal pavimento al piano di lavoro (sotto).' )
+				. '</div>'
+				. qm_tool_cm_field( 'qm-dish-d', 'Profondità dello spazio (cm)', 'Dal muro dietro al filo dei mobili.' );
 	}
 	return '';
 }

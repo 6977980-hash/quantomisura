@@ -402,6 +402,46 @@
       "checked": "2026-12-20",
       "status": "ok",
       "quote": "Side by side americani: un'altezza di 175,6 e 180 cm e una larghezza di 91 e 90 cm. / Side by side europei, abbinati: larghi 120 cm e alti 186 cm."
+    },
+    "studio-lavastoviglie-eprel": {
+      "title": "Studio QuantoMisura: misure di 3.009 lavastoviglie in vendita in Italia (banca dati europea EPREL)",
+      "publisher": "QuantoMisura (dati da EPREL, banca dati europea dei prodotti per l'etichettatura energetica), file data/studies/lavastoviglie.json",
+      "url": "https://quantomisura.com/misure-lavastoviglie/",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "Mediana per tipo (larghezza × profondità × altezza): da incasso 60 cm 60 × 55 × 82 cm (1.108 modelli), da incasso 45 cm 45 × 55 × 82 cm (416), libera installazione 60 cm 60 × 60 × 85 cm (827), libera installazione 45 cm 45 × 60 × 85 cm (338), compatta 50 × 47 × 44,8 cm (320). Calcolata da tooling/scripts/eprel-study.js e controllata da un test."
+    },
+    "eprel-lavastoviglie": {
+      "title": "EPREL: lavastoviglie per uso domestico (dishwashers2019)",
+      "publisher": "Commissione europea, banca dati EPREL",
+      "url": "https://eprel.ec.europa.eu/screen/product/dishwashers2019",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "Scheda di ogni modello registrato: dimensioni in cm (altezza, larghezza, profondità), capacità nominale in coperti, tipo (libera installazione / da incasso). 14.901 modelli pubblicati il 2026-12-20."
+    },
+    "ue-2019-2017": {
+      "title": "Regolamento delegato (UE) 2019/2017 sull'etichettatura energetica delle lavastoviglie per uso domestico",
+      "publisher": "EUR-Lex, Unione europea",
+      "url": "https://eur-lex.europa.eu/eli/reg_del/2019/2017/oj",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "Allegato V, scheda informativa del prodotto: dimensioni in cm (altezza, larghezza, profondità) e capacità nominale in coperti, dichiarate dal fornitore."
+    },
+    "bosch-lavastoviglie-incasso": {
+      "title": "Misure lavastoviglie da incasso",
+      "publisher": "Bosch Elettrodomestici Italia",
+      "url": "https://www.bosch-home.com/it/scopri-bosch/bosch-stories/misure-lavastoviglie-da-incasso",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "Le lavastoviglie da incasso standard sono larghe 60 cm; le slim 45 cm. / sia le lavastoviglie standard, sia i modelli slim hanno una profondità minima di 55 cm / un'altezza che può arrivare fino a 86,5 cm / compatte: altezza da 45 a 60 cm / fino a 14 coperti le standard, fino a 10 le 45 cm."
+    },
+    "bosch-smv6ycx05e": {
+      "title": "Scheda tecnica lavastoviglie da incasso Serie 6 SMV6YCX05E",
+      "publisher": "Bosch (PDF)",
+      "url": "https://media3.bosch-home.com/Documents/specsheet/it-IT/SMV6YCX05E.pdf",
+      "checked": "2026-12-20",
+      "status": "ok",
+      "quote": "Dimensioni del vano per l'installazione (AxLxP): 815-875 x 600 x 550 mm / Profondità con porta aperta a 90 gradi: 1150 mm / Regolazione massima dei piedini: 60 mm."
     }
   }
 }

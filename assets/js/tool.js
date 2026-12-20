@@ -51,6 +51,7 @@ import {
  * @property {{ fromDepth: number, upTo: number }} [longer] Longer shower trays exist from this length.
  * @property {(import('./calc.js').WasherConfig['categories'][number] & { group?: string })[]} [categories]
  * @property {import('./calc.js').ApplianceConfig['margins']} [margins]
+ * @property {{ cm: number }} [door] Free space in front of a dishwasher to open the door.
  * @property {import('./calc.js').WasherConfig['models'] & { checked?: string }} [models]
  */
 
@@ -299,6 +300,7 @@ class Tool {
     else if (type === 'wardrobe') node = this.wardrobe(data);
     else if (type === 'washer') node = this.washer(data);
     else if (type === 'fridge') node = this.fridge(data);
+    else if (type === 'dishwasher') node = this.dishwasher(data);
     if (!node) {
       node = el('p', 'qm-tool__hint qm-tool__hint--err', 'Controlla i valori segnati in rosso.');
       const first = this.root.querySelector('[aria-invalid="true"]');
@@ -584,6 +586,48 @@ class Tool {
     }
     if (res.comfy > 0) notes.push(`In totale ci stanno ${num(res.comfy)} dei ${num(res.total)} frigoriferi di questo tipo in vendita (${pct(res.comfy, res.total)}).`);
     notes.push('Dati: i frigoriferi in vendita in Italia registrati nella banca dati europea delle etichette energetiche (EPREL), con le misure dichiarate dal produttore. Maniglie e cerniere possono sporgere di qualche centimetro.');
+    return resultBox(res.level, head, rows, notes);
+  }
+
+  /** @param {ItemData} data */
+  dishwasher(data) {
+    const w = this.num('qm-dish-w', { max: 500, space: true });
+    const h = this.num('qm-dish-h', { max: 300, space: true });
+    const d = this.num('qm-dish-d', { max: 300, space: true });
+    if (!w || !h || !d || !data.margins || !data.categories || !data.models) return null;
+    const group = this.val('qm-dish-type') === 'libero' ? 'libero' : 'incasso';
+    const cfg = { margins: data.margins, categories: data.categories.map((c) => ({ id: c.id, label: c.label, group: c.group })), models: data.models };
+    const res = fitAppliances({ width: w, depth: d, height: h, group }, cfg);
+    const best = res.best;
+    const bestCat = best ? res.categories.find((c) => c.id === best.id) : undefined;
+    const minDepth = cfg.margins.incasso?.minDepth ?? 55;
+    /** @type {Record<string, string>} */
+    const WHAT = {
+      'incasso-60': 'una lavastoviglie da incasso da 60 cm',
+      'incasso-45': 'solo una lavastoviglie da incasso slim da 45 cm',
+      'libera-60': 'una lavastoviglie a libera installazione da 60 cm',
+      'libera-45': 'solo una lavastoviglie slim da 45 cm',
+      compatta: 'solo una lavastoviglie compatta da appoggio',
+    };
+
+    let head = '';
+    if (!best && group === 'incasso' && d < minDepth) head = `Il vano è profondo ${cm(d)}: per una lavastoviglie da incasso servono almeno ${cm(minDepth)}.`;
+    else if (!best) head = group === 'incasso' ? 'Nessuna lavastoviglie da incasso in vendita entra in questo vano.' : 'Non ci sta nessuna lavastoviglie in vendita: lo spazio è troppo piccolo.';
+    else head = `Ci sta ${WHAT[best.id]}, fino a ${num(bestCat?.maxCapComfy ?? 0)} coperti.`;
+    const bestIndex = res.categories.findIndex((c) => c.id === best?.id);
+    const bigger = res.categories.slice(0, Math.max(0, bestIndex)).find((c) => c.comfy > 0);
+    if (bigger && best) head += ` Entrano anche ${num(bigger.comfy)} modelli «${bigger.label.toLowerCase()}», ma sono pochi: controlla bene la scheda.`;
+
+    const rows = res.categories.filter((c) => c.total > 0).map((c) => ({
+      text: `${c.label}: ${num(c.comfy)} modelli su ${num(c.total)} (${pct(c.comfy, c.total)})${c.comfy > 0 ? `, fino a ${num(c.maxCapComfy)} coperti` : ''}`,
+      /** @type {Level} */
+      level: c.comfy > 0 ? 'ok' : 'bad',
+    }));
+
+    const notes = [];
+    if (group === 'incasso') notes.push(`Il vano standard è largo 60 cm (45 cm per le slim) e profondo almeno ${cm(minDepth)}; l'altezza si regola di qualche centimetro con i piedini. Fanno fede le misure del vano nella scheda del modello.`);
+    if (data.door) notes.push(`Davanti servono circa ${cm(data.door.cm)} liberi per aprire la porta e tirare fuori i cestelli.`);
+    notes.push('Dati: le lavastoviglie in vendita in Italia registrate nella banca dati europea delle etichette energetiche (EPREL), con le misure dichiarate dal produttore.');
     return resultBox(res.level, head, rows, notes);
   }
 }

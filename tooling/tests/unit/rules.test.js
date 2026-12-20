@@ -19,6 +19,7 @@ import {
   wardrobeDepthAdvice,
   fitWashers,
   fitAppliances,
+  CAP_MIN_MODELS,
   looksLikeMetres,
   parseCm,
 } from '../../../assets/js/calc.js';
@@ -478,4 +479,29 @@ test('appliances: built-in niche and nothing fits', () => {
   const none = fr(40, 80, 40);
   assert.equal(none.best, null);
   assert.equal(none.level, 'bad');
+});
+
+// Dishwashers: built-in niche needs a minimum depth (the sheet depth can include the door), and the
+// largest capacity needs CAP_MIN_MODELS models.
+const dishRows = [
+  ...Array.from({ length: 12 }, () => [60, 55, 82, 14, 'incasso-60', 1]),
+  [60, 57, 82, 16, 'incasso-60', 3],
+  [60, 60, 85, 13, 'libera-60', 5],
+];
+const dishCfg = {
+  margins: { incasso: { side: 0, back: 0, top: 0, minDepth: 55 }, libero: { side: 0, back: 0, top: 0 } },
+  categories: [{ id: 'incasso-60', label: 'i', group: 'incasso' }, { id: 'libera-60', label: 'l', group: 'libero' }],
+  models: { rows: dishRows },
+};
+
+test('appliances: minDepth niche and capacity held by enough models', () => {
+  const r = fitAppliances({ width: 60, height: 82, depth: 55, group: 'incasso' }, dishCfg);
+  const c = r.categories[0];
+  assert.equal(c.comfy, 15, 'the 57 cm deep sheet (door included) still fits a 55 cm niche');
+  assert.equal(CAP_MIN_MODELS, 10);
+  assert.equal(c.maxCapComfy, 14, 'only 3 models have 16 place settings');
+  assert.equal(fitAppliances({ width: 60, height: 82, depth: 54, group: 'incasso' }, dishCfg).level, 'bad');
+  const free = fitAppliances({ width: 60, height: 85, depth: 58, group: 'libero' }, dishCfg);
+  assert.equal(free.best, null, 'free-standing still uses the model depth');
+  assert.equal(fitAppliances({ width: 60, height: 85, depth: 60, group: 'libero' }, dishCfg).categories[0].maxCapComfy, 13, 'fewer than 10 models: the largest');
 });
