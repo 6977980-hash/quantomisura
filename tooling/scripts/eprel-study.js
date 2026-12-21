@@ -518,6 +518,9 @@ function studyFor(group, day) {
   };
 }
 
+/** EPREL public-data reuse terms (API terms and conditions, in force since 3 June 2024): the licence of every EPREL study. */
+const EPREL_LICENSE = 'https://ec.europa.eu/assets/move-ener/eprel/EPREL%20Public/Public%20API%20Term%20and%20Conditions/API_TERMS_AND_CONDITIONS_EN.pdf';
+
 /** @param {string} group @param {string} day */
 function build(group, day) {
   const cfg = GROUPS[/** @type {keyof typeof GROUPS} */ (group)];
@@ -530,6 +533,7 @@ function build(group, day) {
     method: s.method,
     variables: s.variables,
     download: `https://raw.githubusercontent.com/6977980-hash/quantomisura/main/data/studies/${cfg.study}.json`,
+    license: EPREL_LICENSE,
     registrations: s.registrations,
     dropped: s.dropped,
     columns: s.columns,

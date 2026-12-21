@@ -4,6 +4,7 @@
   "method": "One row per model and mattress size, copied from the retailer's or maker's product page (outer width × length, mattress size). Variants of the same model with the same outer size (colours, number of drawers, sold with or without mattress) count once. Only pages that state the mattress size. Types: imbottito = upholstered (fabric or faux leather), contenitore = storage or drawers, not upholstered, semplice = everything else. Allowance = outer size minus mattress size; medians in tooling/scripts/bed-study.js, checked by tooling/tests/unit/bed-study.test.js.",
   "variables": ["Larghezza esterna del letto (cm)", "Lunghezza esterna del letto (cm)", "Larghezza del materasso (cm)", "Lunghezza del materasso (cm)", "Tipo di letto"],
   "download": "https://raw.githubusercontent.com/6977980-hash/quantomisura/main/data/studies/bed-frames.json",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
   "retailers": [
     {
       "brand": "IKEA",
