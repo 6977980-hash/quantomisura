@@ -39,7 +39,7 @@ In linea generale, il D.M. 5 luglio 1975 chiede per una camera da letto per due 
 
 Ci sono eccezioni: nei comuni di montagna sopra i 1.000 m l'altezza può scendere a 2,55 m, e dal 2024 la legge «Salva casa» (L. 105/2024) permette in certi casi, con l'asseverazione di un tecnico, locali alti fino a 2,40 m ([art. 24 del D.P.R. 380/2001](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:2001-06-06;380~art24), comma 5-bis). Anche regioni e comuni possono avere regole proprie: per un caso concreto chiedi all'ufficio tecnico del tuo Comune o a un tecnico abilitato.
 
-Se la parete dove appoggi la testiera misura almeno 3 metri, c'è posto anche per due comodini piccoli ai lati del letto.
+Se la parete dove appoggi la testiera misura almeno 3 metri, c'è posto anche per due comodini piccoli ai lati del letto. Per provare insieme letto, comodini, armadio e porta usa la [pianta della camera in scala](/progettare-camera-da-letto/).
 
 ## Meglio 160 × 190 o 160 × 200?
 

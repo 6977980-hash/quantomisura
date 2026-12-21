@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 import { loadStudy as loadBeds, outerBySize } from './bed-study.js';
+import { frameAllowance } from '../../assets/js/calc.js';
 import { loadStudy as loadEprel, studyModels, categoryStats, fridgeStats, dishwasherStats } from './eprel-study.js';
 
 const root = new URL('../../', import.meta.url);
@@ -178,7 +179,7 @@ function bedroomPlan() {
   const ns = item('nightstand');
   const door = item('door').accessibleWidth.cm;
   const m = b.sizes.find((/** @type {{id:string}} */ x) => x.id === 'matrimoniale');
-  const f = b.frame.types.find((/** @type {{id:string}} */ x) => x.id === b.frame.default);
+  const f = frameAllowance(b.frame, b.frame.default, m); // same estimate as the planner's example
   const room = { w: 350, d: 400 };
   const bed = { w: m.width + f.extraWidth, d: m.length + f.extraLength };
   const ward = { w: 4 * wd.doorWidth.cm, d: wd.depth.cm };
@@ -318,16 +319,16 @@ const charts = {
     'Larghezza dell\'anta 60, 70, 80 o 90 cm, altezza 210 cm (vista frontale)',
     rectsRow(door.sizes.filter((/** @type {any} */ d) => d.height === 210).map((/** @type {any} */ d) => ({ w: d.width, h: d.height, name: `porta ${d.width}`, hi: d.width === 80 })), { person: true }),
   ),
-  // Bed-frame study (data/studies/bed-frames.json -> bed.json frame types): 160 × 190 mattress
-  // plus the median allowance of each bed type.
+  // Bed-frame study: median outer size of each bed type for one mattress. 160 × 200 because it is the
+  // double-bed size with enough beds of all three types (there is no simple 160 × 190 frame in the study).
   'ingombro-letto': frame(
-    'Quanto è grande un letto matrimoniale 160 × 190',
+    'Quanto è grande un letto matrimoniale 160 × 200',
     `Il materasso e l'ingombro mediano per tipo di letto (studio su ${studyCount} letti), visti dall'alto`,
     rectsRow([
-      { w: 160, h: 190, name: 'materasso' },
-      ...bed.frame.types.map((/** @type {{id:string,label:string,extraWidth:number,extraLength:number}} */ t) => ({
-        w: 160 + t.extraWidth,
-        h: 190 + t.extraLength,
+      { w: 160, h: 200, name: 'materasso' },
+      ...bed.frame.types.map((/** @type {{id:string}} */ t) => ({ id: t.id, extra: frameAllowance(bed.frame, t.id, { width: 160, length: 200 }) })).map((/** @type {{id:string,extra:{extraWidth:number,extraLength:number}}} */ t) => ({
+        w: 160 + t.extra.extraWidth,
+        h: 200 + t.extra.extraLength,
         name: { semplice: 'struttura semplice', contenitore: 'con contenitore', imbottito: 'imbottito' }[t.id] || t.id,
         hi: t.id === bed.frame.default,
       })),

@@ -23,7 +23,7 @@ Le misure più comuni in vendita in Italia. Ogni voce porta alla pagina con la t
 | [Letto matrimoniale](/misure-letto-matrimoniale/) | 160 × 190 cm (anche 160 × 200) |
 | [Letto king size](/misure-letto-king-size/) | 180 × 200 cm |
 | [Materassi](/misure-materassi/) | stessa misura della rete del letto |
-| [Ingombro del letto](/ingombro-letto/) | la struttura aggiunge di solito da 8 a 20 cm |
+| [Ingombro del letto](/ingombro-letto/) | la struttura aggiunge di solito da 8 a 20 cm, anche oltre 30 cm in alcuni letti imbottiti |
 | [Lenzuola matrimoniali](/misure-lenzuola/) | lenzuolo sopra circa 240–270 × 270–300 cm |
 | [Distanza tra letto e armadio](/distanza-letto-armadio/) | circa 70 cm (ante scorrevoli), 80–100 cm (ante a battente) |
 | [Piatto doccia](/misure-piatto-doccia/) | quadrato da 70 × 70 a 100 × 100 cm |
@@ -35,7 +35,7 @@ Le misure più comuni in vendita in Italia. Ogni voce porta alla pagina con la t
 
 ## Come si usa lo strumento «Ci sta?»
 
-1. **Scegli cosa vuoi controllare**: letto, materasso, piatto doccia, porta interna, tavolo da pranzo, letto e armadio, lavatrice, frigorifero o lavastoviglie. Per lavatrice, frigorifero e lavastoviglie puoi partire da un esempio e poi cambiare le misure.
+1. **Scegli cosa vuoi controllare**: letto, materasso, piatto doccia, porta interna, tavolo da pranzo, altezza di sedia e tavolo, letto e armadio, lavatrice, frigorifero o lavastoviglie. Per lavatrice, frigorifero e lavastoviglie puoi partire da un esempio e poi cambiare le misure.
 2. **Scegli la misura o il tipo** quando lo strumento lo chiede, per esempio la misura del materasso o il tipo di letto.
 3. **Scrivi le misure del tuo spazio in centimetri**: per una parete di 3,50 m scrivi 350.
 4. **Premi «Verifica»** e leggi il risultato: ti dice se ci sta, se lo spazio intorno è comodo o solo al limite e, quando serve, quale misura standard entra.
@@ -55,7 +55,7 @@ Lo strumento è gratuito e non serve registrarsi. Il risultato è una stima basa
 
 ### Le misure di un letto sono quelle del materasso o del letto intero?
 
-Le misure standard, come 160 × 190 cm per il matrimoniale, sono quelle del materasso e della rete. Il letto completo è più grande: nei 154 letti che abbiamo raccolto la struttura aggiunge di solito da 8 a 20 cm (valore mediano), secondo il tipo di letto.
+Le misure standard, come 160 × 190 cm per il matrimoniale, sono quelle del materasso e della rete. Il letto completo è più grande: nei 154 letti che abbiamo raccolto la struttura aggiunge di solito da 8 a 20 cm (valore mediano), secondo il tipo di letto; in alcuni letti imbottiti anche oltre 30 cm.
 
 ### Quanto spazio serve intorno a un letto?
 

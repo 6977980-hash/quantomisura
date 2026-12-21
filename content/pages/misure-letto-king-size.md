@@ -52,7 +52,7 @@ Conviene lasciare **almeno 60 cm** liberi su ogni lato da cui si sale. Con due l
 
 ## Quanto deve essere grande la camera per un king size?
 
-In linea generale, salvo deroghe e regole locali, il minimo di legge per una camera da letto per due persone è **14 m²** (D.M. 5 luglio 1975), ma un king size occupa da solo 3,6 m² di materasso. In una camera vicina al minimo, il king size lascia poco spazio per armadio e passaggi: prova le tue misure con lo strumento «Ci sta?» qui sopra.
+In linea generale, salvo deroghe e regole locali, il minimo di legge per una camera da letto per due persone è **14 m²** (D.M. 5 luglio 1975), ma un king size occupa da solo 3,6 m² di materasso. In una camera vicina al minimo, il king size lascia poco spazio per armadio e passaggi: prova le tue misure con lo strumento «Ci sta?» qui sopra, oppure disponi letto e mobili nella [pianta della camera in scala](/progettare-camera-da-letto/).
 
 ## Domande frequenti
 

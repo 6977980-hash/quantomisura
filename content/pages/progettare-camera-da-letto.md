@@ -22,7 +22,7 @@ Per arredare una camera da letto servono **almeno 60 cm** liberi sui lati del le
 | Lati del letto | da 60 cm | 50–59 cm |
 | Ai piedi del letto | da 70 cm | 50–69 cm |
 | Davanti all'armadio (ante scorrevoli) | da 70 cm | 50–69 cm |
-| Davanti all'armadio (ante a battente) | da 80 cm e più largo di un'anta | 50–79 cm |
+| Davanti all'armadio (ante a battente) | da 80 cm (con ante oltre 55 cm: larghezza dell'anta + 25 cm) | da 50 cm, se l'anta si apre tutta |
 | Dietro la scrivania (sedia) | da 90 cm | 80–89 cm |
 | Davanti al comò (cassetti) | da 90 cm | 60–89 cm |
 | Davanti al termosifone | da 50 cm | 10–49 cm |
@@ -45,21 +45,21 @@ La pianta **si salva da sola nel tuo browser**: quando torni su questa pagina la
 
 ## Quali misure usa la pianta?
 
-I letti hanno la misura del materasso più l'ingombro mediano di una struttura con contenitore: per esempio un matrimoniale 160 × 190 diventa circa **172 × 199 cm** (dal nostro [studio sull'ingombro dei letti](/ingombro-letto/)). Se conosci la misura esterna del tuo letto, scrivila: è quella che conta.
+I letti hanno la misura del materasso più l'ingombro mediano di una struttura con contenitore: per esempio un matrimoniale 160 × 190 diventa circa **176 × 209 cm**, la mediana dei letti di quella misura nel nostro [studio sull'ingombro dei letti](/ingombro-letto/). Se conosci la misura esterna del tuo letto, scrivila: è quella che conta.
 
 Gli altri mobili partono da misure comuni, che puoi cambiare:
 
 - **Comodino**: 45 × 40 cm. I comodini sono larghi di solito 40–60 cm e profondi 30–45 cm.
 - **Armadio**: profondo 60 cm, con quattro ante a battente da 50 cm (200 cm di larghezza).
 - **Scrivania**: 120 × 60 cm. La profondità va di solito da 60 a 80 cm.
-- **Comò**: 100 × 45 cm. I comò sono larghi in genere 80–120 cm; 35–45 cm è la profondità più comune in camera.
+- **Comò**: 100 × 45 cm. I comò sono larghi in genere 80–120 cm. Per la profondità le fonti non sono uguali: 35–45 cm è la misura più comune secondo una guida, un'altra dice di contare almeno 50–55 cm.
 - **Finestra**: 120 cm, una larghezza molto diffusa nelle case italiane.
 - **Termosifone**: 80 × 10 cm, cioè dieci elementi in alluminio da 8 cm.
 - **Porta**: 80 cm, la larghezza che lascia passare anche una sedia a rotelle ([misure della porta standard](/misure-porta-standard/)).
 
 ## Quanto spazio serve intorno al letto?
 
-Sui lati da cui si sale servono **almeno 60 cm**; in una camera piccola si scende a **50 cm**, ma è stretto. Ai piedi del letto e tra letto e armadio calcola circa **70 cm**. Con ante a battente il passaggio davanti all'armadio deve essere almeno largo quanto un'anta, se no l'anta aperta tocca il letto: per aprire e passare comodi servono **80–100 cm** ([distanza tra letto e armadio](/distanza-letto-armadio/)).
+Sui lati da cui si sale servono **almeno 60 cm**; in una camera piccola si scende a **50 cm**, ma è stretto. Ai piedi del letto e tra letto e armadio calcola circa **70 cm**. Con ante a battente il passaggio davanti all'armadio deve essere almeno largo quanto un'anta, se no l'anta aperta tocca il letto: per aprire e passare comodi servono **80–100 cm**, per esempio almeno 85 cm con ante da 60 cm ([distanza tra letto e armadio](/distanza-letto-armadio/)).
 
 I comodini stanno accanto alla testata: per questo la pianta misura il passaggio lungo il letto senza contarli. Se un lato del letto è contro il muro, la pianta lo indica e controlla solo l'altro lato.
 
@@ -101,7 +101,7 @@ Sì: la porta si apre verso l'interno e la pianta controlla che l'anta non urti 
 
 ## Fonti
 
-- [Misure camera da letto](https://www.arredamento.it/misure-camera-da-letto.asp) (arredamento.it): almeno 60 cm liberi intorno al letto; passaggio di almeno 70 cm tra letto e armadio; armadio a battente profondo 60 cm.
+- [Misure camera da letto](https://www.arredamento.it/misure-camera-da-letto.asp) (arredamento.it): almeno 60 cm liberi intorno al letto; passaggio di almeno 70 cm tra letto e armadio; armadio a battente profondo 60 cm; comò profondo almeno 50–55 cm.
 - [Camera matrimoniale piccola](https://www.arredamento.it/camera-matrimoniale-piccola.asp) (arredamento.it): passaggio di 50–60 cm intorno al letto in una camera piccola.
 - [Misure armadio camera da letto](https://www.arredamento.it/misure-armadio-camera-da-letto.asp) (arredamento.it): 80–100 cm per aprire le ante e passare.
 - [La guida completa all'armadio perfetto](https://www.arredamento.it/la-guida-completa-allarmadio-perfetto) (arredamento.it): ante da 45, 50 e 60 cm.

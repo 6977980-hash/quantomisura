@@ -11,7 +11,7 @@ checked: 2026-12-21
 item: bed-matrimoniale
 dataset: bed-frames
 image: assets/img/charts/ingombro-letto.webp
-image_alt: Disegno in scala visto dall'alto: materasso 160 × 190 cm e ingombro mediano del letto con struttura semplice, con contenitore e imbottito
+image_alt: Disegno in scala visto dall'alto: materasso 160 × 200 cm e ingombro mediano del letto con struttura semplice, con contenitore e imbottito
 menu_order: 7
 status: publish
 review: pending
@@ -32,7 +32,7 @@ Un letto occupa più spazio del suo materasso: nei **154 letti** che abbiamo rac
 
 «In più» è la differenza tra l'ingombro esterno del letto e il materasso: un letto 160 × 200 che fuori misura 175 × 210 cm ha +15 cm in larghezza e +10 cm in lunghezza. Il valore in tabella è la **mediana**: metà dei letti aggiunge meno, metà aggiunge di più. Le ultime due colonne indicano dove cade la metà centrale dei letti (dal 25° al 75° percentile).
 
-Le differenze tra un modello e l'altro sono grandi. Una testiera imbottita alta e spessa allunga il letto di 20–25 cm; alcuni letti con testiera a mensole o con un bordo imbottito molto largo sono più larghi del materasso di oltre 40 cm. Per questo lo strumento qui sopra ti fa scegliere il tipo di letto (parte da «con contenitore», il gruppo più numeroso del campione) e, se conosci l'ingombro vero, usa quello.
+Le differenze tra un modello e l'altro sono grandi. Una testiera imbottita alta e spessa allunga il letto di 20–25 cm; alcuni letti con testiera a mensole o con un bordo imbottito molto largo sono più larghi del materasso di oltre 40 cm. Per questo lo strumento qui sopra ti fa scegliere il tipo di letto (parte da «con contenitore», il gruppo più numeroso del campione) e, se conosci l'ingombro vero, usa quello. Per la stima prende la mediana dei letti con lo stesso materasso quando nel campione sono almeno 8, altrimenti i valori di questa tabella.
 
 <!-- qm:ad -->
 

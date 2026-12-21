@@ -108,6 +108,9 @@ test('footprints on the king, distanza and ingombro pages come from the study', 
   const m200 = row(160, 200, 'contenitore');
   assert.ok(page.includes(`con un materasso 160 × 200 è ${m200.outerWidth} × ${m200.outerLength} cm`), 'ingombro: FAQ 160 × 200');
 
+  const plan = read('progettare-camera-da-letto');
+  assert.ok(plan.includes(`un matrimoniale 160 × 190 diventa circa **${m190.outerWidth} × ${m190.outerLength} cm**`), 'planner: example bed (K-06)');
+
   const mat = read('misure-letto-matrimoniale');
   assert.ok(mat.includes(`I matrimoniali 160 × 190 imbottiti del campione occupano in mediana **${i190.outerWidth} × ${i190.outerLength} cm**`), 'matrimoniale: imbottito');
 });

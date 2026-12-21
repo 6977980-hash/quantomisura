@@ -34,7 +34,7 @@ Valore mediano e, tra parentesi, l'intervallo in cui cade l'80% dei modelli (dal
 
 ## Quanto è profonda una lavatrice?
 
-Dipende soprattutto dalla capacità: più chili di bucato, più profondo il cestello. Una lavatrice da 60 cm è profonda in mediana **44 cm se carica 6 kg, 54 cm se ne carica 8 e 63 cm se ne carica 12**. Se lo spazio è poco profondo, scegli prima la profondità e poi guarda quanti chili trovi in quella misura.
+Dipende soprattutto dalla capacità: dai 6 kg in su, più chili di bucato richiedono in genere una lavatrice più profonda. Una lavatrice da 60 cm è profonda in mediana **44 cm se carica 6 kg, 54 cm se ne carica 8 e 63 cm se ne carica 12**. Se lo spazio è poco profondo, scegli prima la profondità e poi guarda quanti chili trovi in quella misura.
 
 | Capacità | Profondità mediana | 80% dei modelli | Modelli |
 |---|---|---|---|
@@ -47,7 +47,7 @@ Dipende soprattutto dalla capacità: più chili di bucato, più profondo il cest
 | 11 kg | 61 cm | 57–67 cm | 115 |
 | 12 kg | 63 cm | 60–66 cm | 295 |
 
-Lavatrici a carica frontale larghe 60 cm (standard, slim e grande capacità).
+Lavatrici a carica frontale larghe 60 cm (standard, slim e grande capacità). La riga dei 5 kg fa eccezione perché i modelli sono pochi e divisi in due gruppi: 72 su 138 sono profondi 50 cm, gli altri quasi tutti da 40 a 47 cm. Per questo la mediana è più alta di quella dei 6 kg.
 
 La profondità è quella dichiarata dal produttore nella scheda dell'etichetta energetica. L'oblò, le manopole e i tubi dietro possono aggiungere qualche centimetro: prima di comprare controlla la scheda tecnica del modello.
 
@@ -91,7 +91,7 @@ Inserisci larghezza, profondità e, se serve, altezza nello strumento «Ci sta?�
 
 Ogni lavatrice venduta nell'Unione europea deve essere registrata nella banca dati **EPREL** della Commissione europea, con la scheda informativa dell'etichetta energetica: altezza, larghezza e profondità in centimetri, capacità in chili e tipo (libera installazione o da incasso). Il 20 dicembre 2026 abbiamo preso tutti i modelli pubblicati, in vendita in Italia e non ritirati dal mercato: 21.464 schede.
 
-Le varianti dello stesso modello (per esempio un colore diverso, con la stessa marca, capacità, misure e consumi) contano una volta sola: restano **7.514 lavatrici**. Abbiamo escluso 149 schede con misure non plausibili, per esempio errori di battitura. Altre 137 lavatrici hanno misure insolite (mini o più larghe di 60 cm) e non rientrano nei cinque tipi della tabella, né nello strumento. Le misure scritte per errore in millimetri (595 invece di 59,5) sono state convertite in centimetri. I dati completi, con marca, modello e numero di registrazione EPREL di ogni lavatrice, si possono [scaricare in formato JSON](https://raw.githubusercontent.com/6977980-hash/quantomisura/main/data/studies/lavatrici.json).
+Le varianti dello stesso modello (per esempio un colore diverso, con la stessa marca, capacità, misure e consumi) contano una volta sola: restano **7.514 lavatrici**. Abbiamo escluso 149 schede con misure non plausibili, per esempio errori di battitura. Altre 137 lavatrici hanno misure insolite (mini o più larghe di 60 cm) e non rientrano nei cinque tipi della tabella, né nello strumento. Le misure scritte per errore in millimetri (595 invece di 59,5) sono state convertite in centimetri. I dati completi, con marca, modello e numero di registrazione EPREL di ogni lavatrice, si possono [scaricare in formato JSON](https://raw.githubusercontent.com/6977980-hash/quantomisura/main/data/studies/lavatrici.json) (ultima versione). La [versione del 21 dicembre 2026](https://raw.githubusercontent.com/6977980-hash/quantomisura/6a630a75c8846fef699bd018b420396f78c2e16f/data/studies/lavatrici.json), usata per questa pagina, ha un indirizzo che non cambia.
 
 Questo e gli altri nostri studi, con la licenza e le indicazioni per citarli, sono elencati nella pagina [Studi e dati](/studi/).
 

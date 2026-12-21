@@ -38,11 +38,13 @@ Esempio: in una stanza profonda 330 cm, un matrimoniale 160 × 190 con contenito
 
 Le **ante a battente** si aprono verso il letto: per aprirle del tutto il passaggio deve essere almeno largo quanto un'anta, che di solito misura **45–60 cm**. Per aprire e passare comodamente si calcolano **80–100 cm** davanti all'armadio.
 
+Lo strumento dà «comodo» da 80 cm in su. Se l'anta è più larga di 55 cm chiede di più: la larghezza dell'anta più **25 cm**, cioè lo spazio che resta davanti a un'anta da 55 cm aperta in un passaggio di 80 cm. Con ante da 60 cm servono quindi almeno **85 cm**.
+
 Le **ante scorrevoli** non hanno bisogno di spazio per aprirsi, per questo sono la scelta più comune nelle camere piccole: basta il passaggio di circa 70 cm. In cambio si aprono una alla volta, e alcuni modelli sono un po' più profondi di 60 cm: controlla la scheda del prodotto.
 
 ## Quanto è profondo un armadio?
 
-La profondità standard di un armadio è **60 cm**, sia a battente sia scorrevole. Esistono anche armadi poco profondi, intorno ai **40 cm**, utili quando lo spazio davanti al letto non basta. Un comò richiede almeno 50–55 cm di profondità.
+La profondità standard di un armadio è **60 cm**, sia a battente sia scorrevole. Esistono anche armadi poco profondi, intorno ai **40 cm**, utili quando lo spazio davanti al letto non basta. Per il comò le fonti non sono uguali: **35–45 cm** è la profondità più comune secondo una guida, un'altra dice di contare almeno **50–55 cm**. Misura il tuo o controlla la scheda del prodotto.
 
 <!-- qm:ad -->
 
@@ -81,3 +83,4 @@ Di solito sì: le ante scorrevoli non occupano spazio quando si aprono, quindi b
 - [Misure armadio camera da letto](https://www.arredamento.it/misure-armadio-camera-da-letto.asp) (arredamento.it): profondità standard 60 cm, modelli sotto i 40 cm; anta singola 45–55 cm; 80–100 cm per aprire le ante e passare.
 - [La guida completa all'armadio perfetto](https://www.arredamento.it/la-guida-completa-allarmadio-perfetto) (arredamento.it): ante da 45, 50 e 60 cm; ante scorrevoli da aprire una alla volta.
 - [Camera matrimoniale piccola](https://www.arredamento.it/camera-matrimoniale-piccola.asp) (arredamento.it): passaggio di 50–60 cm intorno al letto in una camera piccola.
+- [Cassettiera o comò per la camera da letto](https://kery.it/blogs/guide/cassettiera-o-como-camera-da-letto) (Kery): profondità più comune di un comò 35–45 cm.

@@ -266,11 +266,18 @@ function qm_schema_dataset( $id, $canonical, $description ) {
 			$node['isBasedOn'] = esc_url_raw( (string) $study['source']['url'] );
 		}
 	}
-	if ( ! empty( $study['download'] ) ) {
+	// Fixed-version file (commit URL) so the cited data never changes; the moving "main" file is the fallback.
+	$versions = json_decode( (string) file_get_contents( QM_DIR . '/data/study-versions.json' ), true ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- local theme file.
+	$version  = $versions['studies'][ $name ] ?? array();
+	if ( ! empty( $version['date'] ) ) {
+		$node['version'] = (string) $version['date'];
+	}
+	$download = (string) ( $version['url'] ?? $study['download'] ?? '' );
+	if ( '' !== $download ) {
 		$node['distribution'] = array(
 			'@type'          => 'DataDownload',
 			'encodingFormat' => 'application/json',
-			'contentUrl'     => esc_url_raw( (string) $study['download'] ),
+			'contentUrl'     => esc_url_raw( $download ),
 		);
 	}
 	return $node;
