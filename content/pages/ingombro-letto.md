@@ -70,6 +70,8 @@ I letti con materasso da 190 cm del campione vengono da Conforama e Tomasella e 
 
 Il file con tutte le righe (marca, modello, misura del materasso, ingombro, link alla scheda e data) è pubblico: [bed-frames.json](https://github.com/6977980-hash/quantomisura/blob/main/data/studies/bed-frames.json). Le mediane sono calcolate da un programma, non a mano, e un test controlla che i numeri di questa pagina e dello strumento siano gli stessi del file.
 
+Questo e gli altri nostri studi, con la licenza e le indicazioni per citarli, sono elencati nella pagina [Studi e dati](/studi/).
+
 ## Domande frequenti
 
 ### Quanto è più grande un letto rispetto al materasso?

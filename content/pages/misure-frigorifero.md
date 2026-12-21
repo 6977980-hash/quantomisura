@@ -106,6 +106,8 @@ Ogni frigorifero venduto nell'Unione europea deve essere registrato nella banca 
 
 Le varianti dello stesso modello (per esempio un colore diverso, con la stessa marca, capienza, misure e consumi) contano una volta sola: restano **15.859 frigoriferi**. Abbiamo escluso 219 schede con misure non plausibili, per esempio errori di battitura. I dati completi, con marca, modello e numero di registrazione EPREL di ogni frigorifero, si possono [scaricare in formato JSON](https://raw.githubusercontent.com/6977980-hash/quantomisura/main/data/studies/frigoriferi.json).
 
+Questo e gli altri nostri studi, con la licenza e le indicazioni per citarli, sono elencati nella pagina [Studi e dati](/studi/).
+
 ## Domande frequenti
 
 ### Quali sono le misure standard di un frigorifero?
