@@ -3,6 +3,7 @@
 // Keeps the hub in step with the JSON files when a study is added or refreshed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 
 const root = new URL('../../../', import.meta.url);
@@ -25,6 +26,8 @@ const studies = readdirSync(new URL('data/studies/', root))
 const pages = readdirSync(new URL('content/pages/', root))
   .filter((f) => f.endsWith('.md'))
   .map((f) => ({ file: f, raw: readFileSync(new URL(`content/pages/${f}`, root), 'utf8') }));
+
+const versions = JSON.parse(readFileSync(new URL('data/study-versions.json', root), 'utf8')).studies;
 
 test('the hub lists 4 studies or more', () => {
   assert.ok(studies.length >= 4);
@@ -50,5 +53,17 @@ for (const { file, data } of studies) {
     assert.ok(page, `no page has dataset: ${name}`);
     assert.ok(page.raw.includes('](/studi/)'), `${page.file} does not link to /studi/`);
     assert.ok(hub.includes(`](/${page.file.replace(/\.md$/, '')}/)`), `hub does not link to ${page.file}`);
+  });
+
+  test(`${file}: fixed-version link matches the file and is on the study page (X-05)`, () => {
+    const v = versions[name];
+    assert.ok(v, 'missing in data/study-versions.json');
+    const sha = createHash('sha256').update(readFileSync(new URL(`data/studies/${file}`, root))).digest('hex');
+    assert.equal(sha, v.sha256, 'study changed: update data/study-versions.json (see its note)');
+    const commit = v.url.match(/\/quantomisura\/([0-9a-f]{40})\/data\/studies\//)?.[1];
+    assert.ok(commit && v.url.endsWith(`/${file}`), 'url must name a full commit');
+    const page = pages.find((p) => new RegExp(`^dataset:\\s*${name}\\s*$`, 'm').test(p.raw));
+    assert.ok(page?.raw.includes(`${commit}/data/studies/${file}`), 'page does not link the fixed version');
+    assert.ok(page?.raw.includes(`versione del ${dateIt(v.date)}`), 'page does not name the version date');
   });
 }

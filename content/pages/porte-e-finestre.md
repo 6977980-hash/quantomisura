@@ -19,7 +19,7 @@ Le porte interne standard sono larghe **60, 70, 80 o 90 cm** e alte **210 cm** (
 
 Tre misure da non confondere:
 
-- **Anta**: la misura nominale della porta, per esempio 80 × 210 cm.
+- **Anta**: la parte che si apre, per esempio 80 × 210 cm. Alcuni cataloghi usano gli stessi numeri per la luce di passaggio: controlla la scheda.
 - **Luce netta**: lo spazio libero di passaggio a porta aperta, un po' meno dell'anta. Negli edifici nuovi o ristrutturati soggetti al D.M. 236/1989 (barriere architettoniche) deve essere di almeno 80 cm per la porta d'ingresso e 75 cm per le altre porte.
 - **Foro muro**: l'apertura nel muro, più grande dell'anta (circa 90 × 215 cm per un'anta 80 × 210 con telaio tradizionale).
 

@@ -104,7 +104,7 @@ test('bed-frame study page: Dataset schema and the bed type select', async ({ pa
   const dataset = graph.find((/** @type {{'@type': string}} */ n) => n['@type'] === 'Dataset');
   expect(dataset?.name).toBe('Ingombro esterno dei letti in vendita in Italia');
   expect(dataset?.description?.length).toBeGreaterThan(50);
-  expect(dataset?.distribution?.contentUrl).toMatch(/^https:\/\/raw\.githubusercontent\.com\/.+\/bed-frames\.json$/);
+  expect(dataset?.distribution?.contentUrl).toMatch(/^https:\/\/raw\.githubusercontent\.com\/.+\/[0-9a-f]{40}\/.+\/bed-frames\.json$/);
   expect(dataset?.license).toBe('https://creativecommons.org/licenses/by/4.0/');
   await expect(page.locator('#qm-bed-type option')).toHaveText(['Struttura semplice (legno o metallo)', 'Con contenitore o cassetti', 'Imbottito (tessuto o similpelle)']);
 });
@@ -116,7 +116,7 @@ test('washing machine page: EPREL Dataset schema and the washer tool', async ({ 
   expect(dataset?.name).toBe('Misure delle lavatrici in vendita in Italia (banca dati europea EPREL)');
   expect(dataset?.license).toMatch(/^https:\/\/ec\.europa\.eu\/assets\/move-ener\/eprel\/.+API_TERMS_AND_CONDITIONS_EN\.pdf$/);
   expect(dataset?.creditText).toContain('EPREL');
-  expect(dataset?.distribution?.contentUrl).toMatch(/^https:\/\/raw\.githubusercontent\.com\/.+\/lavatrici\.json$/);
+  expect(dataset?.distribution?.contentUrl).toMatch(/^https:\/\/raw\.githubusercontent\.com\/.+\/[0-9a-f]{40}\/.+\/lavatrici\.json$/);
   await expect(page.locator('.qm-tool')).toHaveAttribute('data-qm-item', 'washer');
   await page.fill('#qm-was-w', '65');
   await page.fill('#qm-was-d', '55');

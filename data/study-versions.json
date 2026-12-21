@@ -1,0 +1,25 @@
+{
+  "note": "Fixed-version (commit) URL of each data/studies file, used by the Dataset schema and the study pages. After changing a study: commit it, then put that commit, the new sha256 and the date here and on the page (studies-hub.test.js checks).",
+  "studies": {
+    "bed-frames": {
+      "date": "2026-12-21",
+      "sha256": "cd9e6ff5a6946a23ef1dbf5a87aed19cdbd5fc843cf19ca267971d123ec7799c",
+      "url": "https://raw.githubusercontent.com/6977980-hash/quantomisura/6a630a75c8846fef699bd018b420396f78c2e16f/data/studies/bed-frames.json"
+    },
+    "frigoriferi": {
+      "date": "2026-12-21",
+      "sha256": "e61b6110ceb0c3f7d27d6a30d9ed7bc0b9514de88bb329b214f22817d4d4754b",
+      "url": "https://raw.githubusercontent.com/6977980-hash/quantomisura/6a630a75c8846fef699bd018b420396f78c2e16f/data/studies/frigoriferi.json"
+    },
+    "lavastoviglie": {
+      "date": "2026-12-21",
+      "sha256": "ee1ed8763361d91dcda6af9d4900315a4f8ccb497c5bc07e082a3ce3a38b558d",
+      "url": "https://raw.githubusercontent.com/6977980-hash/quantomisura/6a630a75c8846fef699bd018b420396f78c2e16f/data/studies/lavastoviglie.json"
+    },
+    "lavatrici": {
+      "date": "2026-12-21",
+      "sha256": "6dc72d9abd6ff12170262f70b9acff26f7d78cca805a9072ea6787e84527bfa2",
+      "url": "https://raw.githubusercontent.com/6977980-hash/quantomisura/6a630a75c8846fef699bd018b420396f78c2e16f/data/studies/lavatrici.json"
+    }
+  }
+}

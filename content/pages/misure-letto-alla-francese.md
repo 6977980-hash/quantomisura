@@ -39,7 +39,7 @@ Conviene lasciare **almeno 60 cm** liberi sui lati da cui si sale; in una stanza
 
 ## Quanto deve essere grande la camera?
 
-In linea generale, salvo deroghe e regole locali, per legge (D.M. 5 luglio 1975) una camera da letto deve avere **almeno 9 m²** per una persona e **almeno 14 m²** per due persone. Il letto alla francese fa risparmiare 20 cm di larghezza rispetto al matrimoniale, ma non cambia questi minimi.
+In linea generale, salvo deroghe e regole locali, per legge (D.M. 5 luglio 1975) una camera da letto deve avere **almeno 9 m²** per una persona e **almeno 14 m²** per due persone. Il letto alla francese fa risparmiare 20 cm di larghezza rispetto al matrimoniale, ma non cambia questi minimi. Per vedere quanto spazio resta con armadio e comodini, prova la [pianta della camera in scala](/progettare-camera-da-letto/).
 
 ## Domande frequenti
 
