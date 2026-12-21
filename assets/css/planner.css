@@ -1,0 +1,39 @@
+/* Bedroom planner (inc/planner.php). Inlined in <head> on the planner page only.
+   Rule: one declaration per line or one rule per line (the inliner joins lines without spaces). */
+.qm-plan .qm-field{display:flex;flex-direction:column}
+.qm-plan__stage{position:relative;width:100%;aspect-ratio:1/1;max-height:75vh;margin:0 auto var(--s-3);background:var(--c-surface);border-radius:var(--r);overflow:hidden}
+.qm-plan__svg{display:block;width:100%;height:100%;font-family:var(--f-sans);user-select:none;-webkit-user-select:none}
+.qm-plan__floor{fill:#fff}
+.qm-plan__walls{fill:none;stroke:var(--c-ink);stroke-width:5}
+.qm-plan__item{cursor:grab;touch-action:none;outline:none}
+.qm-plan__item:focus-visible .qm-plan__body,.qm-plan__item[aria-pressed=true] .qm-plan__body{stroke:var(--c-accent);stroke-width:4}
+.qm-plan__body{fill:var(--c-brand-soft);stroke:var(--c-brand);stroke-width:2}
+.qm-plan__item--wardrobe .qm-plan__body{fill:#e9e3d6;stroke:#6b5a3a}
+.qm-plan__item--nightstand .qm-plan__body,.qm-plan__item--desk .qm-plan__body{fill:#efe9dd;stroke:#6b5a3a}
+.qm-plan__item--bad .qm-plan__body{fill:var(--c-bad-soft);stroke:var(--c-bad)}
+.qm-plan__mark{fill:#fff;stroke:var(--c-brand);stroke-width:1;pointer-events:none}
+.qm-plan__front{stroke:var(--c-ink);stroke-width:4;stroke-dasharray:8 5;pointer-events:none}
+.qm-plan__label{font-size:var(--fs,16px);font-weight:700;fill:var(--c-ink);pointer-events:none}
+.qm-plan__cm{font-size:var(--fs,16px);font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:4px;pointer-events:none}
+.qm-plan__cm--ok{fill:var(--c-ok)}
+.qm-plan__cm--warn{fill:var(--c-warn)}
+.qm-plan__cm--bad{fill:var(--c-bad)}
+.qm-plan__zone{pointer-events:none;opacity:.55}
+.qm-plan__zone--ok{fill:#bfe5cb}
+.qm-plan__zone--warn{fill:#ffe08a}
+.qm-plan__zone--bad{fill:#f7b4ae}
+.qm-plan__hit{fill:transparent}
+.qm-plan__swing{pointer-events:none;fill:rgba(11,79,138,.08);stroke:var(--c-brand);stroke-width:1.5;stroke-dasharray:5 4}
+.qm-plan__swing--bad{fill:rgba(180,35,24,.15);stroke:var(--c-bad)}
+.qm-plan__leaf{pointer-events:none;stroke:var(--c-ink);stroke-width:4}
+.qm-plan__gap{stroke:#fff;stroke-width:7;pointer-events:none}
+.qm-plan__help{margin:0 0 var(--s-4);font-size:var(--t-sm);color:var(--c-muted)}
+.qm-plan__sel{margin:0 0 var(--s-4);padding:var(--s-4);background:var(--c-brand-soft);border-radius:var(--r)}
+.qm-plan__selname{margin:0 0 var(--s-3);font-weight:700;color:var(--c-ink)}
+.qm-plan__fields{display:grid;gap:0 var(--s-4)}
+@media (min-width:30em){.qm-plan__fields{grid-template-columns:1fr 1fr}}
+.qm-plan__btns,.qm-plan__addrow{display:flex;flex-wrap:wrap;gap:var(--s-3);align-items:flex-end}
+.qm-plan__addrow .qm-field{flex:1 1 14rem;margin-bottom:0}
+.qm-plan__addrow{margin-bottom:var(--s-4)}
+.qm-btn--ghost{color:var(--c-brand);background:var(--c-bg);border:2px solid var(--c-brand)}
+.qm-btn--ghost:hover{color:#fff}

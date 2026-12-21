@@ -1,0 +1,6 @@
+{
+  "type": "nightstand",
+  "label": "Comodino",
+  "width": { "cm": 45, "source": "notiziario-comodini thewom-comodini" },
+  "depth": { "cm": 40, "source": "notiziario-comodini thewom-comodini" }
+}

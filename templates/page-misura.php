@@ -2,7 +2,7 @@
 /**
  * Template Name: Misura (pagina parola chiave)
  *
- * Keyword page (SPEC §3): breadcrumbs, H1, answer + table (Markdown), "Ci sta?" tool,
+ * Keyword page (SPEC §3): breadcrumbs, H1, answer + table (Markdown), "Ci sta?" tool (or the bedroom planner),
  * ad slot 1, guide, ad slot 2, FAQ, next question, related sizes, sources.
  * Desktop (≥ 1100 px) adds a sticky sidebar ad slot.
  *
@@ -19,10 +19,12 @@ get_template_part( 'parts/header' );
 		<?php
 		while ( have_posts() ) :
 			the_post();
+			$qm_item = (string) get_post_meta( get_the_ID(), '_qm_item', true );
+			// The planner has many buttons: no ad right below it (AdSense placement policy), only ad 2.
 			$qm_body = qm_assemble_misura(
 				qm_insert_chart( qm_get_content(), (int) get_the_ID() ),
-				qm_tool( (string) get_post_meta( get_the_ID(), '_qm_item', true ) ),
-				qm_ad_slot( 'after-tool' ),
+				QM_PLANNER_ITEM === $qm_item ? qm_planner() : qm_tool( $qm_item ),
+				QM_PLANNER_ITEM === $qm_item ? '' : qm_ad_slot( 'after-tool' ),
 				qm_ad_slot( 'in-content' )
 			);
 			?>

@@ -20,6 +20,9 @@
     "paths": {
       "qm-calc": [
         "../assets/js/calc.js"
+      ],
+      "qm-plan": [
+        "../assets/js/plan.js"
       ]
     }
   },

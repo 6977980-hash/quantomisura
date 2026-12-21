@@ -195,15 +195,21 @@ function qm_page_has_tool() {
  * @return array<string,mixed>
  */
 function qm_schema_tool( $canonical ) {
-	$type  = is_front_page() ? '' : qm_tool_parse_item( (string) get_post_meta( get_queried_object_id(), '_qm_item', true ) )['type'];
-	$types = qm_tool_types();
-	$name  = '' !== $type && isset( $types[ $type ] ) ? 'Ci sta? – ' . $types[ $type ] : 'Ci sta?';
+	$item        = is_front_page() ? '' : (string) get_post_meta( get_queried_object_id(), '_qm_item', true );
+	$type        = qm_tool_parse_item( $item )['type'];
+	$types       = qm_tool_types();
+	$name        = '' !== $type && isset( $types[ $type ] ) ? 'Ci sta? – ' . $types[ $type ] : 'Ci sta?';
+	$description = 'Controlla se una misura standard entra nel tuo spazio: inserisci le misure in centimetri e vedi lo spazio libero.';
+	if ( QM_PLANNER_ITEM === $item ) {
+		$name        = 'Pianta della camera da letto';
+		$description = 'Disegna la camera in scala, trascina letto, comodini, armadio, scrivania e porta e controlla i passaggi.';
+	}
 	return array(
 		'@type'               => 'WebApplication',
 		'@id'                 => $canonical . '#tool',
 		'name'                => $name,
 		'url'                 => $canonical,
-		'description'         => 'Controlla se una misura standard entra nel tuo spazio: inserisci le misure in centimetri e vedi lo spazio libero.',
+		'description'         => $description,
 		'applicationCategory' => 'UtilitiesApplication',
 		'operatingSystem'     => 'Tutti (browser web)',
 		'browserRequirements' => 'Richiede JavaScript',
