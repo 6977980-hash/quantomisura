@@ -124,6 +124,29 @@ test('washing machine page: EPREL Dataset schema and the washer tool', async ({ 
   await expect(page.locator('.qm-result')).toContainText('Ci sta una lavatrice slim, profonda al massimo 50 cm');
 });
 
+test('table height page: chair + table tools in one box (I-02)', async ({ page }) => {
+  await page.goto('/altezza-tavolo/');
+  await expect(page.locator('.qm-tool')).toHaveAttribute('data-qm-item', 'chair_table');
+  const json = await page.locator('#ci-sta .qm-tool__data').textContent();
+  expect(Object.keys(JSON.parse(json ?? '{}'))).toEqual(['chair', 'table']);
+  await expect(page.locator('#qm-tool-type')).toHaveValue('chair');
+  await page.fill('#qm-cha-table', '75');
+  await page.fill('#qm-cha-seat', '45');
+  await page.click('#ci-sta button[type="submit"]');
+  await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
+  await expect(page.locator('.qm-result')).toContainText('tra seduta e piano restano 30 cm');
+  // Example: apron at 68 cm, armrests at 70 cm -> the armrests do not slide under.
+  await page.getByRole('button', { name: 'Tavolo con fascia e braccioli' }).click();
+  await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'warn');
+  await expect(page.locator('.qm-result')).toContainText('Spazio per le cosce sotto la fascia: 22 cm');
+  await expect(page.locator('.qm-result')).toContainText('I braccioli non passano sotto la fascia');
+  await page.selectOption('#qm-tool-type', 'table');
+  await page.fill('#qm-tab-w', '260');
+  await page.fill('#qm-tab-l', '300');
+  await page.click('#ci-sta button[type="submit"]');
+  await expect(page.locator('.qm-result')).toContainText('120 × 80 cm');
+});
+
 test('fridge page: EPREL Dataset schema and the fridge tool (free-standing and built-in)', async ({ page }) => {
   await page.goto('/misure-frigorifero/');
   const graph = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? '{}')['@graph'];

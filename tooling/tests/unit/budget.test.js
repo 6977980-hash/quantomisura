@@ -32,6 +32,11 @@ for (const file of readdirSync(items).filter((f) => f.endsWith('.json'))) {
   });
 }
 
+test('table height page (chair + table tools in one box) under 30 KB gzipped', () => {
+  const total = gz('tool.js') + gz('calc.js') + inline(['chair.json', 'table.json'].map((f) => clientData(read(f))));
+  assert.ok(total < 30 * 1024, `${total} bytes gzipped`);
+});
+
 test('home page: tool JS + the inline data of every non-lazy type under 30 KB gzipped', () => {
   const all = readdirSync(items).filter((f) => f.endsWith('.json')).map((f) => clientData(read(f)));
   const total = gz('tool.js') + gz('calc.js') + inline(all.filter((d) => d.type && !LAZY_TYPES.includes(d.type)));
