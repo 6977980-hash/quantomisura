@@ -251,6 +251,15 @@ function qm_schema_dataset( $id, $canonical, $description ) {
 		$node['dateModified']     = (string) $study['checked'];
 		$node['temporalCoverage'] = (string) $study['checked'];
 	}
+	if ( ! empty( $study['license'] ) ) {
+		$node['license'] = esc_url_raw( (string) $study['license'] );
+	}
+	if ( ! empty( $study['source']['name'] ) ) {
+		$node['creditText'] = 'Dati: ' . (string) $study['source']['name'] . ', Commissione europea';
+		if ( ! empty( $study['source']['url'] ) ) {
+			$node['isBasedOn'] = esc_url_raw( (string) $study['source']['url'] );
+		}
+	}
 	if ( ! empty( $study['download'] ) ) {
 		$node['distribution'] = array(
 			'@type'          => 'DataDownload',
