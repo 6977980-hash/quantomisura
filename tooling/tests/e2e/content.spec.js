@@ -151,7 +151,8 @@ test('fridge page: EPREL Dataset schema and the fridge tool (free-standing and b
   await page.fill('#qm-fri-h', '90');
   await page.fill('#qm-fri-d', '60');
   await page.click('#ci-sta button[type="submit"]');
-  await expect(page.locator('.qm-result__head')).toContainText('litri senza margine, fino a 40 litri con lo spazio consigliato');
+  // Free-standing gap 5 cm per side, 10 cm behind, 10 cm above (Ali 2026-12-21): 40 × 80 × 50 cm with the gap.
+  await expect(page.locator('.qm-result__head')).toContainText('fino a 100 litri senza margine, fino a 30 litri con lo spazio consigliato');
   // P-05: model rows are inlined as columns (smaller).
   const json = JSON.parse((await page.locator('#ci-sta .qm-tool__data').textContent()) ?? '{}');
   expect(json.fridge.models.rows).toBeUndefined();
