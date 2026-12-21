@@ -192,7 +192,8 @@ select.qm-input{appearance:auto}
 /* ---------- Home ---------- */
 .qm-hero{max-width:var(--w-text);padding:var(--s-4) 0 0}
 .qm-hero__intro{font-size:var(--t-lg);color:var(--c-text)}
-.qm-home .qm-tool,.qm-home .qm-ad{max-width:var(--w-text)}
+.qm-home .qm-tool,.qm-home .qm-ad,.qm-home__guide{max-width:var(--w-text)}
+.qm-home__guide>h2:first-child{margin-top:var(--s-6)}
 @media (min-width:64em){.qm-hero{padding-top:var(--s-6)}}
 
 /* ---------- Footer ---------- */
