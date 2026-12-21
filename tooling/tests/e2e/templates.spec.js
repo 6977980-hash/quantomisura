@@ -45,7 +45,8 @@ test.describe('home', () => {
     expect(order).toEqual(['qm-prose qm-hero__intro', 'qm-tool', 'qm-prose qm-home__guide', 'categorie']);
     await expect(page.locator('.qm-hero__intro')).not.toContainText('Guida di prova');
     await expect(page.locator('.qm-home__guide h2').first()).toHaveText('Guida di prova');
-    await expect(page.locator('main')).not.toContainText('qm:tool');
+    // The marker itself never shows (a card description in the fixtures names it, so check these two only).
+    for (const box of ['.qm-hero', '.qm-home__guide']) await expect(page.locator(box)).not.toContainText('qm:tool');
 
     // The FAQ below the tool feeds the FAQPage schema.
     const types = await page.locator('script[type="application/ld+json"]').allTextContents();
