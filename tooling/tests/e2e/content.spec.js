@@ -54,7 +54,8 @@ for (const p of pages) {
       await expect.poll(() => chart.evaluate((img) => /** @type {HTMLImageElement} */ (img).naturalWidth)).toBeGreaterThan(0);
       expect(await chart.evaluate((img) => /** @type {HTMLImageElement} */ (img).currentSrc)).toMatch(/\/assets\/img\/charts\/[a-z0-9-]+\.webp\?v=\w+$/);
       await expect(chart).toHaveAttribute('alt', /.{30,}/);
-      await expect(page.locator('#ci-sta')).toHaveCount(1);
+      // The tool, or the bedroom planner on its own page.
+      await expect(page.locator('#ci-sta, #pianta')).toHaveCount(1);
       await expect(page.locator('.qm-ad')).not.toHaveCount(0);
       await expect(page.locator('.qm-sources time')).toHaveCount(1);
       await expect(page.locator('.qm-next__link')).toHaveCount(1);
@@ -67,7 +68,7 @@ for (const p of pages) {
           const el = document.querySelector(sel);
           return el ? el.getBoundingClientRect().top + window.scrollY : -1;
         };
-        return [at('.qm-prose table'), at('.qm-chart'), at('#ci-sta')];
+        return [at('.qm-prose table'), at('.qm-chart'), at('#ci-sta') > 0 ? at('#ci-sta') : at('#pianta')];
       });
       expect(order[0]).toBeGreaterThan(0);
       expect(order[1]).toBeGreaterThan(order[0]);
@@ -94,7 +95,7 @@ test('footer lists the legal and trust pages', async ({ page }) => {
 test('hubs list their pages and the header shows the four categories', async ({ page }) => {
   await page.goto('/camera-da-letto/');
   await expect(page.locator('.qm-nav__link')).toHaveText(['Camera da letto', 'Bagno', 'Porte', 'Cucina e soggiorno']);
-  await expect(page.locator('#tutte-le-misure ~ .qm-cards .qm-card')).toHaveCount(9); // 5 beds, mattresses, sheets, bed-wardrobe distance, bed-frame study
+  await expect(page.locator('#tutte-le-misure ~ .qm-cards .qm-card')).toHaveCount(10); // 5 beds, mattresses, sheets, bed-wardrobe distance, bed-frame study, planner
 });
 
 test('bed-frame study page: Dataset schema and the bed type select', async ({ page }) => {
@@ -222,4 +223,66 @@ test('home: short answer above the tool, the tool title on the first phone scree
   // No internal links above the tool: they belong below it (table, guide, cards).
   await expect(page.locator('.qm-hero__intro a')).toHaveCount(0);
   await expect(page.locator('.qm-home__guide table a').first()).toBeVisible();
+});
+
+test('bedroom planner: example plan, drag, rotate, overlap and door checks', async ({ page, isMobile }) => {
+  await page.goto('/progettare-camera-da-letto/');
+  const plan = page.locator('#pianta');
+  // Example: 350 × 400 room, double bed with storage frame (172 × 199), nightstands, wardrobe, door.
+  await expect(page.locator('#qm-plan-w')).toHaveValue('350');
+  await expect(plan.locator('.qm-plan__item')).toHaveCount(5);
+  await expect(plan.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
+  await expect(plan.locator('.qm-result')).toContainText('Letto matrimoniale, passaggio a sinistra: 89 cm (comodo)');
+  await expect(plan.locator('.qm-result')).toContainText('Armadio, passaggio davanti: 141 cm (comodo)');
+  await expect(plan.locator('.qm-result')).toContainText('14 m²');
+  // No ad right below the planner (many buttons): the first ad comes after the next heading.
+  expect(await page.locator('#pianta + .qm-ad').count()).toBe(0);
+
+  // Keyboard: move the bed 30 cm down (10 cm steps with Shift): the foot passage shrinks to 111 cm.
+  const bed = plan.locator('.qm-plan__item--bed');
+  await bed.focus();
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+ArrowDown');
+  await expect(plan.locator('.qm-result')).toContainText('Armadio, passaggio davanti: 111 cm (comodo)');
+
+  // Smaller room: the wardrobe passage becomes tight (hinged doors need 80 cm) and the area note appears.
+  await page.fill('#qm-plan-d', '320');
+  await page.locator('#qm-plan-d').dispatchEvent('change');
+  await expect(plan.locator('.qm-result')).toHaveAttribute('data-qm-level', 'bad');
+  await expect(plan.locator('.qm-result')).toContainText('14 m²');
+
+  // Start again, then move the wardrobe onto the bed (keyboard): overlap is reported.
+  await page.fill('#qm-plan-d', '400');
+  await page.locator('#qm-plan-d').dispatchEvent('change');
+  await plan.locator('.qm-plan__reset').click();
+  await expect(plan.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
+  await plan.locator('.qm-plan__item--wardrobe').focus();
+  for (let i = 0; i < 15; i++) await page.keyboard.press('Shift+ArrowUp');
+  await expect(plan.locator('.qm-result')).toHaveAttribute('data-qm-level', 'bad');
+  await expect(plan.locator('.qm-result')).toContainText('si sovrappongono');
+
+  // Mouse drag (desktop): back down, the overlap goes away.
+  if (!isMobile) {
+    await plan.locator('.qm-plan__stage').scrollIntoViewIfNeeded();
+    const box = await plan.locator('.qm-plan__item--wardrobe .qm-plan__body').boundingBox();
+    const stage = await plan.locator('.qm-plan__stage').boundingBox();
+    if (!box || !stage) throw new Error('no boxes');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2, stage.y + stage.height - 5, { steps: 8 });
+    await page.mouse.up();
+    await expect(plan.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
+    await plan.locator('.qm-plan__item--wardrobe').focus();
+  }
+
+  // Rotate button on the selected item and remove it.
+  await plan.locator('.qm-plan__sel button', { hasText: 'Ruota 90°' }).click();
+  await plan.locator('.qm-plan__sel button', { hasText: 'Togli' }).click();
+  await expect(plan.locator('.qm-plan__item')).toHaveCount(4);
+  await expect(plan.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
+
+  // Add a desk: it goes to a free spot.
+  await page.selectOption('#qm-plan-add', 'desk');
+  await plan.locator('.qm-plan__add').click();
+  await expect(plan.locator('.qm-plan__item')).toHaveCount(5);
+  await expect(plan.locator('.qm-result')).toContainText('Scrivania');
 });

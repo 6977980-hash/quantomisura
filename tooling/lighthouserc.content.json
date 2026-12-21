@@ -6,7 +6,8 @@
         "http://localhost:8888/misure-letto-matrimoniale/",
         "http://localhost:8888/altezza-tavolo/",
         "http://localhost:8888/distanza-letto-armadio/",
-        "http://localhost:8888/camera-da-letto/"
+        "http://localhost:8888/camera-da-letto/",
+        "http://localhost:8888/progettare-camera-da-letto/"
       ],
       "numberOfRuns": 3,
       "settings": {

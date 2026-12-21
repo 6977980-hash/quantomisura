@@ -168,6 +168,61 @@ ${dim(left, x1, `${it(bedL)} cm`, C.muted)}${dim(x1, x2, `${it(pass)} cm`, C.ink
 }
 
 /**
+ * Plan view of the planner's example bedroom (350 × 400 cm): double bed with the default frame, two
+ * nightstands, wardrobe in front of the bed, door; passages coloured with the tool thresholds.
+ * Sizes: bed.json (+ default frame type), nightstand.json, wardrobe.json (depth, 4 leaves), door.json.
+ */
+function bedroomPlan() {
+  const b = item('bed');
+  const wd = item('wardrobe');
+  const ns = item('nightstand');
+  const door = item('door').accessibleWidth.cm;
+  const m = b.sizes.find((/** @type {{id:string}} */ x) => x.id === 'matrimoniale');
+  const f = b.frame.types.find((/** @type {{id:string}} */ x) => x.id === b.frame.default);
+  const room = { w: 350, d: 400 };
+  const bed = { w: m.width + f.extraWidth, d: m.length + f.extraLength };
+  const ward = { w: 4 * wd.doorWidth.cm, d: wd.depth.cm };
+  const top = 140;
+  const s = (H - top - 60) / room.d;
+  const x0 = (W - room.w * s) / 2 - 190;
+  const X = (/** @type {number} */ cm) => x0 + cm * s;
+  const Y = (/** @type {number} */ cm) => top + cm * s;
+  const bx = Math.round((room.w - bed.w) / 2);
+  const wx = Math.round((room.w - ward.w) / 2);
+  const side = bx;
+  const pass = room.d - bed.d - ward.d;
+  const dpos = Math.round(bed.d + (pass - door) / 2);
+  const rect = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {string} */ fill, /** @type {string} */ stroke) =>
+    `<rect x="${X(x)}" y="${Y(y)}" width="${w * s}" height="${h * s}" fill="${fill}" stroke="${stroke}" stroke-width="3"/>`;
+  const label = (/** @type {number} */ x, /** @type {number} */ y, /** @type {string} */ t, /** @type {string} */ col) =>
+    `<text x="${X(x)}" y="${Y(y) + 7}" text-anchor="middle" font-size="20" font-weight="700" fill="${col}">${esc(t)}</text>`;
+  const green = '#bfe5cb';
+  const ok = '#17663a';
+  const lx = X(room.w) + 60;
+  const legend = [
+    `Stanza ${room.w} × ${room.d} cm = ${it((room.w * room.d) / 10000)} m²`,
+    `Letto ${it(bed.w)} × ${it(bed.d)} (con contenitore)`,
+    `Comodini ${ns.width.cm} × ${ns.depth.cm}`,
+    `Armadio ${ward.w} × ${ward.d}`,
+    `Porta ${door} cm`,
+  ].map((t, i) => `<text x="${lx}" y="${top + 40 + i * 36}" font-size="21" fill="${C.ink}">${esc(t)}</text>`).join('');
+  return `${rect(0, 0, room.w, room.d, '#fff', 'none')}
+${rect(0, 0, side, bed.d, green, 'none')}${rect(bx + bed.w, 0, room.w - bx - bed.w, bed.d, green, 'none')}${rect(bx, bed.d, bed.w, pass, green, 'none')}
+${rect(bx, 0, bed.w, bed.d, C.soft, C.brand)}<rect x="${X(bx)}" y="${Y(0)}" width="${bed.w * s}" height="${24 * s}" fill="#fff" stroke="${C.brand}" stroke-width="2"/>
+${rect(bx - ns.width.cm, 0, ns.width.cm, ns.depth.cm, '#efe9dd', '#6b5a3a')}${rect(bx + bed.w, 0, ns.width.cm, ns.depth.cm, '#efe9dd', '#6b5a3a')}
+${rect(wx, room.d - ward.d, ward.w, ward.d, '#e9e3d6', '#6b5a3a')}
+<path d="M${X(0)} ${Y(dpos + door)} L${X(door)} ${Y(dpos + door)} A${door * s} ${door * s} 0 0 0 ${X(0)} ${Y(dpos)} Z" fill="rgba(11,79,138,.08)" stroke="${C.brand}" stroke-width="2" stroke-dasharray="6 5"/>
+<rect x="${X(0) - 4}" y="${Y(dpos)}" width="8" height="${door * s}" fill="#fff"/>
+<line x1="${X(0)}" y1="${Y(dpos + door)}" x2="${X(door)}" y2="${Y(dpos + door)}" stroke="${C.ink}" stroke-width="5"/>
+<rect x="${X(0)}" y="${Y(0)}" width="${room.w * s}" height="${room.d * s}" fill="none" stroke="${C.ink}" stroke-width="6"/>
+<rect x="${X(0) - 4}" y="${Y(dpos)}" width="8" height="${door * s}" fill="#fff"/>
+${label(bx + bed.w / 2, bed.d / 2, 'letto', C.brand)}${label(room.w / 2, room.d - ward.d / 2, 'armadio', '#6b5a3a')}
+${label(side / 2, bed.d / 2 + 30, `${side}`, ok)}${label(room.w - side / 2, bed.d / 2 + 30, `${side}`, ok)}${label(room.w / 2, bed.d + pass / 2, `${it(pass)}`, ok)}
+${legend}
+<text x="${lx}" y="${top + 40 + 5 * 36 + 20}" font-size="21" font-weight="700" fill="${ok}">Verde = passaggio comodo</text>`;
+}
+
+/**
  * Plan view: a flat sheet laid over a mattress (both to scale), several pairs side by side.
  * @param {{sheet:[number,number],mat:[number,number],name:string}[]} pairs
  */
@@ -277,6 +332,11 @@ const charts = {
         hi: t.id === bed.frame.default,
       })),
     ]),
+  ),
+  'progettare-camera-da-letto': frame(
+    'Progettare la camera da letto: la pianta in scala',
+    'Esempio visto dall\'alto: letto matrimoniale, comodini, armadio di fronte al letto e porta',
+    bedroomPlan(),
   ),
   'distanza-letto-armadio': frame(
     'Distanza tra letto e armadio: circa 70 cm',

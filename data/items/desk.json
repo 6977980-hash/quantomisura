@@ -1,0 +1,7 @@
+{
+  "type": "desk",
+  "label": "Scrivania",
+  "width": { "cm": 120, "source": "unisi-videoterminale" },
+  "depth": { "cm": 60, "source": "arredamento-scrivania" },
+  "chair": { "ok": 90, "warn": 80, "source": "pfister-tavoli" }
+}

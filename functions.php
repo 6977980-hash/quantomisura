@@ -20,4 +20,5 @@ require_once QM_DIR . '/inc/ads.php';
 require_once QM_DIR . '/inc/indexnow.php';
 require_once QM_DIR . '/inc/launch.php';
 require_once QM_DIR . '/inc/tool.php';
+require_once QM_DIR . '/inc/planner.php';
 require_once QM_DIR . '/inc/template.php';

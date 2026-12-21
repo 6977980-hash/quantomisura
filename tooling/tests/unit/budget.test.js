@@ -11,12 +11,20 @@ const items = new URL('../../../data/items/', import.meta.url);
 /** @param {string} f */
 const gz = (f) => gzipSync(readFileSync(new URL(f, dir))).length;
 
-test('all theme JS together is under 30 KB gzipped', () => {
-  const total = readdirSync(dir)
-    .filter((f) => f.endsWith('.js'))
-    .reduce((sum, f) => sum + gz(f), 0);
-  assert.ok(total < 30 * 1024, `${total} bytes gzipped`);
+// Each page loads its own set: tool pages calc + tool, the planner page calc + plan + planner; ads.js everywhere.
+const PAGES = { 'tool page': ['ads.js', 'calc.js', 'tool.js'], 'planner page': ['ads.js', 'calc.js', 'plan.js', 'planner.js'] };
+
+test('every theme JS file belongs to a page set', () => {
+  const used = new Set(Object.values(PAGES).flat());
+  for (const f of readdirSync(dir).filter((x) => x.endsWith('.js'))) assert.ok(used.has(f), `${f} is in no page budget`);
 });
+
+for (const [name, files] of Object.entries(PAGES)) {
+  test(`${name} JS is under 30 KB gzipped`, () => {
+    const total = files.reduce((sum, f) => sum + gz(f), 0);
+    assert.ok(total < 30 * 1024, `${name}: ${total} bytes gzipped`);
+  });
+}
 
 const read = (/** @type {string} */ f) => JSON.parse(readFileSync(new URL(f, items), 'utf8'));
 /** Gzipped size of the inline JSON of some item data. @param {any[]} list */
