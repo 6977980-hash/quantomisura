@@ -22,7 +22,8 @@
     "e2e:lighthouse": "node tests/bin/warm-up.js && lhci autorun",
     "e2e:content": "node tests/bin/env-content.js && QM_CONTENT=real playwright test && npm run e2e:content-links && node tests/bin/warm-up.js lighthouserc.content.json && lhci autorun --config=lighthouserc.content.json",
     "e2e:content-links": "linkinator http://localhost:8888/ --recurse --skip \"^(?!http://localhost:8888)\" --skip \"/wp-admin\" --skip \"/wp-login\" --verbosity error",
-    "charts": "node scripts/charts.js"
+    "charts": "node scripts/charts.js",
+    "client-data": "node scripts/client-data.js"
   },
   "devDependencies": {
     "@lhci/cli": "^0.15.0",
