@@ -76,6 +76,8 @@ Ogni lavastoviglie venduta nell'Unione europea deve essere registrata nella banc
 
 Molti modelli sono registrati in tante varianti (colore, pannello, finiture): quelle con la stessa marca, coperti, misure e consumi contano una volta sola, e restano **3.009 lavastoviglie**. Abbiamo escluso 75 schede con misure non plausibili. La profondità dichiarata da alcuni modelli da incasso supera i 55 cm perché comprende la porta: per l'incasso conta la profondità del vano indicata nella scheda. I dati completi, con marca, modello e numero di registrazione EPREL, si possono [scaricare in formato JSON](https://raw.githubusercontent.com/6977980-hash/quantomisura/main/data/studies/lavastoviglie.json).
 
+Questo e gli altri nostri studi, con la licenza e le indicazioni per citarli, sono elencati nella pagina [Studi e dati](/studi/).
+
 ## Domande frequenti
 
 ### Quali sono le misure standard di una lavastoviglie?

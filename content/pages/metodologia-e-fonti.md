@@ -34,7 +34,7 @@ Se troviamo una fonte migliore per uno di questi valori, aggiorniamo lo strument
 
 ## I nostri dati
 
-Quando nessuna fonte dà un numero affidabile, raccogliamo noi i dati. L'ingombro della struttura del letto oltre il materasso, per esempio, viene dal nostro [studio su 154 letti in vendita in Italia](/ingombro-letto/): per ogni tipo di letto (struttura semplice, con contenitore, imbottito) lo strumento usa la mediana dei letti raccolti, e se conosci l'ingombro vero del tuo letto puoi inserirlo. Nella pagina dello studio trovi il metodo, i limiti del campione e il file con tutti i dati.
+Quando nessuna fonte dà un numero affidabile, raccogliamo noi i dati. L'ingombro della struttura del letto oltre il materasso, per esempio, viene dal nostro [studio su 154 letti in vendita in Italia](/ingombro-letto/): per ogni tipo di letto (struttura semplice, con contenitore, imbottito) lo strumento usa la mediana dei letti raccolti, e se conosci l'ingombro vero del tuo letto puoi inserirlo. Nella pagina dello studio trovi il metodo, i limiti del campione e il file con tutti i dati. Tutti i nostri studi (letti, lavatrici, frigoriferi e lavastoviglie), con i file da scaricare, la licenza e come citarli, sono nella pagina [Studi e dati](/studi/).
 
 Il calcolo avviene nel tuo browser: le misure che inserisci non vengono inviate né salvate.
 

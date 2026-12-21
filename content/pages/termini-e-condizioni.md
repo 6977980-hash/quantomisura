@@ -15,7 +15,7 @@ QuantoMisura pubblica misure standard per la casa e offre lo strumento «Ci sta?
 
 ## Uso dei contenuti
 
-Testi, tabelle, disegni e strumento sono di QuantoMisura, salvo dove è indicata un'altra fonte. Puoi leggerli, stamparli e condividere i link alle pagine per uso personale. Non puoi copiare o ripubblicare i contenuti, in tutto o in parte, senza il nostro permesso scritto. Citare una misura con un link alla pagina è sempre benvenuto.
+Testi, tabelle, disegni e strumento sono di QuantoMisura, salvo dove è indicata un'altra fonte. Puoi leggerli, stamparli e condividere i link alle pagine per uso personale. Non puoi copiare o ripubblicare i contenuti, in tutto o in parte, senza il nostro permesso scritto. Citare una misura con un link alla pagina è sempre benvenuto. I file di dati dei nostri studi hanno una licenza propria, che permette di riusarli citando la fonte: la trovi nella pagina [Studi e dati](/studi/).
 
 ## Misure indicative
 
@@ -37,4 +37,4 @@ Possiamo modificare il sito e queste condizioni in qualsiasi momento. La version
 
 Queste condizioni sono regolate dalla legge italiana. Restano salvi i diritti che la legge riconosce ai consumatori.
 
-Ultimo aggiornamento: 14 dicembre 2026.
+Ultimo aggiornamento: 21 dicembre 2026.
