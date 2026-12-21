@@ -12,5 +12,6 @@
     { "id": "90x210", "width": 90, "height": 210, "source": "edilizia-porte" }
   ],
   "opening": { "extraWidth": 10, "extraHeight": 5, "source": "edilizia-porte" },
-  "accessibleWidth": { "cm": 80, "source": "edilizia-porte" }
+  "accessibleWidth": { "cm": 80, "source": "edilizia-porte normattiva-dm-236-1989" },
+  "interiorWidth": { "cm": 75, "source": "edilizia-porte normattiva-dm-236-1989" }
 }

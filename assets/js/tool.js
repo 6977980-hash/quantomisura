@@ -23,6 +23,7 @@ import {
   fitAppliances,
   TYPICAL_SHARE,
   looksLikeMetres,
+  unpackRows,
 } from 'qm-calc';
 
 /** @typedef {import('./calc.js').Level} Level */
@@ -39,7 +40,9 @@ import {
  * @property {BedConfig['legal']} [legal]
  * @property {{ cm: number }} [tolerance]
  * @property {{ extraWidth: number, extraHeight: number }} [opening]
- * @property {{ cm: number }} [accessibleWidth]
+ * @property {{ cm: number }} [accessibleWidth] Clear width of an accessible entrance door (D.M. 236/1989).
+ * @property {{ cm: number }} [interiorWidth] Clear width of the other doors (D.M. 236/1989).
+ * @property {{ width: number, depth: number }} [minRecommended] Smallest recommended shower tray.
  * @property {TableConfig['people']} [people]
  * @property {TableConfig['shapes']} [shapes]
  * @property {TableConfig['clearance']} [clearance]
@@ -52,7 +55,8 @@ import {
  * @property {(import('./calc.js').WasherConfig['categories'][number] & { group?: string })[]} [categories]
  * @property {import('./calc.js').ApplianceConfig['margins']} [margins]
  * @property {{ cm: number }} [door] Free space in front of a dishwasher to open the door.
- * @property {import('./calc.js').WasherConfig['models'] & { checked?: string }} [models]
+ * @property {{ rows: (number|string)[][], cols?: (number|string)[][], checked?: string }} [models] The page
+ *   inlines columns (cols); the constructor turns them into rows.
  */
 
 const NOTE = 'Misure indicative: controlla sempre le misure reali del prodotto e del tuo spazio prima di comprare.';
@@ -75,6 +79,15 @@ const pct = (part, total) => {
   const p = Math.round((part / total) * 100);
   return p === 0 ? 'meno dell\'1%' : `${p}%`;
 };
+/** "1 modello", "3 modelli". @param {number} n */
+const models = (n) => `${num(n)} ${n === 1 ? 'modello' : 'modelli'}`;
+/**
+ * Models of the suggested type that fit (with the recommended space, or at all).
+ * @param {{ comfy: number, tight: number } | undefined} c @param {boolean} comfy
+ */
+const fewCount = (c, comfy) => (c ? (comfy ? c.comfy : c.comfy + c.tight) : 0);
+/** Round to one decimal. @param {number} n */
+const r1 = (n) => Math.round(n * 10) / 10;
 /** @param {number} w @param {number} l */
 const dims = (w, l) => `${formatCm(w, { unit: false })} × ${formatCm(l)}`;
 
@@ -183,12 +196,21 @@ class Tool {
     this.out = out;
     /** @type {Record<string, ItemData>} */
     this.data = JSON.parse(json.textContent || '{}');
+    for (const item of Object.values(this.data)) {
+      if (item.models) item.models = { ...item.models, rows: unpackRows(item.models) };
+    }
     this.picker = /** @type {HTMLSelectElement | null} */ (root.querySelector('#qm-tool-type'));
     this.form.addEventListener('submit', (e) => {
       e.preventDefault();
       this.run();
     });
     this.picker?.addEventListener('change', () => this.switchPanel());
+    // A result stays on screen after the inputs change: mark it out of date (no auto-recalculation).
+    const stale = (/** @type {Event} */ e) => {
+      if (e.target !== this.picker) this.markStale();
+    };
+    this.form.addEventListener('input', stale);
+    this.form.addEventListener('change', stale);
     for (const id of ['qm-tab-n', 'qm-tab-shape']) {
       this.root.querySelector(`#${id}`)?.addEventListener('change', () => this.syncTable());
     }
@@ -230,6 +252,14 @@ class Tool {
     this.out.replaceChildren(node);
   }
 
+  /** Grey out the shown result and say it no longer matches the inputs (once). */
+  markStale() {
+    const box = this.out.querySelector('.qm-result');
+    if (!(box instanceof HTMLElement) || box.classList.contains('qm-result--stale')) return;
+    box.classList.add('qm-result--stale');
+    box.prepend(el('p', 'qm-result__stale', 'Le misure sono cambiate: premi «Verifica» per aggiornare il risultato.'));
+  }
+
   /**
    * Read a cm input; marks the field invalid and returns null when wrong.
    *
@@ -253,11 +283,12 @@ class Tool {
     } else {
       value = parseCm(raw, { max: opt.max ?? 2000 });
       if (value === null) message = `Scrivi un numero in cm (massimo ${formatCm(opt.max ?? 2000, { unit: false })}).`;
-      else if (value < (opt.min ?? 1)) {
-        message = 'La misura deve essere maggiore di zero.';
-        value = null;
-      } else if (opt.space && looksLikeMetres(value)) {
+      else if (opt.space && looksLikeMetres(value)) {
+        // Before the minimum check: "0,6" is 60 cm typed in metres, not a size of zero.
         message = 'Sembra una misura in metri: scrivi i centimetri (es. 350).';
+        value = null;
+      } else if (value < (opt.min ?? 1)) {
+        message = 'La misura deve essere maggiore di zero.';
         value = null;
       }
     }
@@ -345,6 +376,13 @@ class Tool {
       ? res.clearances.map((c) => ({ text: `${SIDE_TEXT[c.side]}: ${cm(c.cm)} (${LEVEL_TEXT[c.level]})`, level: c.level }))
       : [];
     const notes = [];
+    if (!real && type.id === 'imbottito' && bed.length === 190) {
+      // K-02: padded beds for 190 cm mattresses in the study are larger than the all-sizes median.
+      const study = (data.frame.bySize?.rows || []).find((r) => r[0] === bed.width && r[1] === bed.length && r[2] === 'imbottito');
+      notes.push(study
+        ? `Attenzione: nel nostro studio i letti imbottiti ${dims(bed.width, bed.length)} sono più grandi della stima, in mediana ${dims(Number(study[4]), Number(study[5]))}. Se puoi, inserisci l'ingombro reale del tuo letto.`
+        : `Attenzione: nel nostro studio i letti imbottiti con materasso da 190 cm sono spesso più grandi della stima. Se puoi, inserisci l'ingombro reale del tuo letto.`);
+    }
     if (!real) notes.push(`Ingombro stimato del letto: ${dims(res.footprint.width, res.footprint.length)}, cioè il materasso più ${cm(cfg.frame.extraWidth)} in larghezza e ${cm(cfg.frame.extraLength)} in lunghezza: è la mediana dei letti «${type.label.toLowerCase()}» del nostro studio. Ogni modello è diverso: se conosci l'ingombro reale, inseriscilo.`);
     if (res.fits) notes.push(`Se davanti ai piedi del letto c'è un armadio, togli la sua profondità (di solito circa 60 cm) dallo spazio ai piedi: tra letto e armadio è ideale un passaggio di circa ${cm(cfg.thresholds.foot.ok)}.`);
     const best = largestComfortableBed({ roomWidth: w, roomDepth: d, placement }, sizes, cfg);
@@ -388,17 +426,20 @@ class Tool {
       text: `${dims(f.size.width, f.size.depth)}${f.rotated ? ' (girato)' : ''}: avanzano ${cm(f.gapWidth)} in larghezza e ${cm(f.gapDepth)} in profondità`,
     }));
     const notes = ['Controlla nella scheda del produttore il gioco necessario per la posa e il profilo della doccia.'];
+    const min = data.minRecommended;
+    const small = min && (Math.min(best.size.width, best.size.depth) < Math.min(min.width, min.depth) || Math.max(best.size.width, best.size.depth) < Math.max(min.width, min.depth));
+    if (min && small) notes.unshift(`La misura minima consigliata per una doccia è ${dims(min.width, min.depth)}: un piatto più piccolo si usa, ma è scomodo.`);
     if (data.longer && Math.max(w, d) > data.longer.fromDepth) {
       notes.push(`Alcuni produttori fanno piatti rettangolari più lunghi, fino a circa ${cm(data.longer.upTo)}, di serie o su misura: per sfruttare tutta la nicchia controlla i loro cataloghi.`);
     }
-    return resultBox('ok', `Ci sta: il piatto standard più grande è ${dims(best.size.width, best.size.depth)}.`, rows, notes);
+    return resultBox(small ? 'warn' : 'ok', `Ci sta: il piatto standard più grande è ${dims(best.size.width, best.size.depth)}${small ? ', sotto la misura minima consigliata' : ''}.`, rows, notes);
   }
 
   /** @param {ItemData} data */
   door(data) {
     const w = this.num('qm-door-w', { max: 500, space: true });
     const h = this.num('qm-door-h', { max: 500, space: true });
-    if (!w || !h || !data.opening || !data.accessibleWidth) return null;
+    if (!w || !h || !data.opening || !data.accessibleWidth || !data.interiorWidth) return null;
     const sizes = /** @type {{ id: string, width: number, height: number }[]} */ (data.sizes || []);
     const fits = fitDoors({ openingWidth: w, openingHeight: h }, sizes, data.opening);
     if (!fits.length) {
@@ -411,11 +452,26 @@ class Tool {
     const best = fits[0];
     // One row per width: the tallest standard door that fits (210 before 200).
     const rows = fits.filter((f, i) => fits.findIndex((g) => g.size.width === f.size.width) === i).map((f) => ({ text: `Porta ${dims(f.size.width, f.size.height)}: foro di circa ${dims(f.needWidth, f.needHeight)}` }));
-    const notes = ['La luce di passaggio reale dipende dal telaio: controlla la scheda tecnica del modello.'];
-    if (best.size.width < data.accessibleWidth.cm) {
-      notes.push(`Sotto ${cm(data.accessibleWidth.cm)} di luce netta la porta non va bene come porta d'ingresso accessibile.`);
+    const leaf = best.size.width;
+    const entrance = data.accessibleWidth.cm;
+    const interior = data.interiorWidth.cm;
+    const notes = [`La luce netta (lo spazio reale di passaggio) è di qualche centimetro più stretta dell'anta da ${cm(leaf)}: dipende dal telaio, controlla la scheda tecnica del modello.`];
+    // T-21: an opening bigger than the one the largest standard door needs (100 × 215 with the current data)
+    // by more than the usual frame allowance (10 / 5 cm), e.g. 160 × 270.
+    const maxW = Math.max(...sizes.map((s) => s.width)) + data.opening.extraWidth;
+    const maxH = Math.max(...sizes.map((s) => s.height)) + data.opening.extraHeight;
+    const big = w - maxW > data.opening.extraWidth || h - maxH > data.opening.extraHeight;
+    if (big) {
+      const extra = [w > maxW ? `${cm(r1(w - maxW))} in larghezza` : '', h > maxH ? `${cm(r1(h - maxH))} in altezza` : ''].filter(Boolean).join(' e ');
+      notes.unshift(`Il foro è più grande di quello della porta standard più grande (circa ${dims(maxW, maxH)}): avanzano ${extra}. Serve adattare il foro, una porta su misura o una porta a due ante.`);
     }
-    return resultBox(best.size.width < data.accessibleWidth.cm ? 'warn' : 'ok', `Ci sta una porta ${dims(best.size.width, best.size.height)}.`, rows, notes);
+    // T-14: D.M. 236/1989 clear widths (new or renovated buildings); the clear width is less than the leaf.
+    const legal = `Negli edifici nuovi o ristrutturati (D.M. 236/1989) la porta d'ingresso deve avere almeno ${cm(entrance)} di luce netta e le altre porte almeno ${cm(interior)}`;
+    if (leaf <= entrance && leaf > interior) notes.push(`${legal}: con un'anta da ${cm(leaf)} la luce netta resta sotto ${cm(entrance)}, quindi non basta per l'ingresso.`);
+    else if (leaf <= interior) notes.push(`${legal}: con un'anta da ${cm(leaf)} la luce netta resta sotto ${cm(interior)}.`);
+    else notes.push(`${legal}: controlla la luce netta del modello.`);
+    const level = big || leaf < entrance ? 'warn' : 'ok';
+    return resultBox(level, `Ci sta una porta ${dims(best.size.width, best.size.height)}.`, rows, notes);
   }
 
   /** @param {ItemData} data */
@@ -463,6 +519,7 @@ class Tool {
     if (!res.fits) head = `Non ci sta: letto e armadio insieme occupano ${cm(bedLength + wardrobeDepth)}, la stanza ne misura ${cm(room)}.`;
     else if (res.level === 'ok') head = `Ci sta: tra letto e armadio restano ${cm(res.passage)}, un passaggio comodo.`;
     else if (hinged && !res.doorsOpen) head = `Le ante da ${cm(doorWidth)} urtano il letto: tra letto e armadio restano solo ${cm(res.passage)}.`;
+    else if (res.doorTouches) head = `Le ante da ${cm(doorWidth)} si aprono, ma l'anta aperta tocca il letto: con l'anta aperta non si passa (restano ${cm(res.passage)}).`;
     else if (res.level === 'warn') head = hinged ? `Le ante si aprono, ma restano solo ${cm(res.passage)}: il passaggio è stretto.` : `Ci sta, ma il passaggio di ${cm(res.passage)} è stretto.`;
     else head = `Restano solo ${cm(res.passage)}: il passaggio è troppo stretto.`;
 
@@ -472,11 +529,12 @@ class Tool {
       : [];
     if (res.fits) rows.push({ text: `Per stare comodi con ${hinged ? 'ante a battente' : 'ante scorrevoli'}: almeno ${cm(res.need)}` });
     if (res.fits && res.missing > 0) rows.push({ text: `Ti mancano ${cm(res.missing)} per un passaggio comodo.` });
+    if (res.fits && res.doorTouches && res.missing === 0) rows.push({ text: `Per passare con l'anta aperta il passaggio deve essere più largo dell'anta (${cm(doorWidth)}).` });
 
     const notes = [];
     if (depth === undefined) notes.push(`Profondità dell'armadio non inserita: usiamo ${cm(cfg.depth.cm)}, la misura standard.`);
     if (hinged && door === undefined) notes.push(`Larghezza dell'anta non inserita: usiamo ${cm(cfg.doorWidth.cm)}.`);
-    if (res.level !== 'ok') {
+    if (res.level !== 'ok' && !(res.doorTouches && res.missing === 0)) {
       const advice = wardrobeDepthAdvice(res.maxDepth, cfg);
       if (advice === 'none') notes.push(`Con questo letto non c'è posto per un armadio di fronte con passaggio comodo: valuta un'altra parete.`);
       else if (advice === 'shallow') notes.push(`Con questo letto, per un passaggio comodo l'armadio può essere profondo al massimo ${cm(res.maxDepth)}: solo armadi poco profondi (alcuni modelli scorrevoli sono profondi circa ${cm(cfg.minDepth?.cm ?? cfg.depth.cm)}).`);
@@ -508,9 +566,10 @@ class Tool {
     let head = '';
     if (!best && res.categories.some((c) => c.lidBlocked)) head = 'Sotto il piano entrerebbe solo una lavatrice a carica dall\'alto, ma il coperchio non si aprirebbe: non ci sta.';
     else if (!best) head = 'Non ci sta nessuna lavatrice in vendita: lo spazio è troppo piccolo.';
-    else if (!best.comfy && best.id !== 'alto') head = `Una lavatrice da 60 cm ci entra (fino a ${num(tightKg)} kg), ma senza lo spazio consigliato: ${cm(side)} per lato e ${cm(back)} dietro.`;
+    else if (res.few) head = `Ci entrano solo pochi modelli particolari (${models(fewCount(res.categories.find((c) => c.id === best.id), best.comfy))}): controlla bene la scheda del modello prima di comprare.`;
+    else if (!best.comfy && best.id !== 'alto') head = `Una lavatrice da 60 cm ci entra${tightKg ? ` (fino a ${num(tightKg)} kg)` : ''}, ma senza lo spazio consigliato: ${cm(side)} per lato e ${cm(back)} dietro.`;
     else if (!best.comfy) head = `Ci entra solo una lavatrice a carica dall'alto, ma senza lo spazio consigliato: ${cm(side)} per lato e ${cm(back)} dietro.`;
-    else if (best.id === 'standard' || best.id === 'maxi') head = `Ci sta: entra una lavatrice standard da 60 cm, fino a ${num(maxKg)} kg.`;
+    else if (best.id === 'standard' || best.id === 'maxi') head = `Ci sta: entra una lavatrice standard da 60 cm${maxKg ? `, fino a ${num(maxKg)} kg` : ''}.`;
     else if (best.id === 'slim') head = `Ci sta una lavatrice slim, profonda al massimo ${cm(Math.floor(res.maxDepth))}.`;
     else if (best.id === 'incasso') head = 'Ci sta una lavatrice da incasso.';
     else head = 'Ci sta solo una lavatrice a carica dall\'alto, larga circa 40 cm.';
@@ -518,8 +577,8 @@ class Tool {
     const rows = res.categories.filter((c) => c.total > 0).map((c) => {
       /** @type {Level} */
       const level = c.comfy > 0 ? 'ok' : c.tight > 0 ? 'warn' : 'bad';
-      let text = `${c.label}: ${num(c.comfy)} modelli su ${num(c.total)} (${pct(c.comfy, c.total)})`;
-      if (c.comfy > 0) text += `, fino a ${num(c.maxKgComfy)} kg`;
+      let text = `${c.label}: ${models(c.comfy)} su ${num(c.total)} (${pct(c.comfy, c.total)})`;
+      if (c.comfy > 0 && c.maxKgComfy > 0) text += `, fino a ${num(c.maxKgComfy)} kg`;
       else if (c.tight > 0) text += `; altri ${num(c.tight)} solo senza margine`;
       else if (c.lidBlocked) text = `${c.label}: sotto un piano il coperchio non si apre`;
       return { text, level };
@@ -528,7 +587,8 @@ class Tool {
     const notes = [];
     if (res.maxWidth > 0 && res.maxDepth > 0) notes.push(`Con ${cm(side)} liberi per lato e ${cm(back)} dietro per i tubi, la lavatrice può essere larga al massimo ${cm(res.maxWidth)} e profonda al massimo ${cm(res.maxDepth)}.`);
     if (res.comfy > 0) notes.push(`In totale ci stanno ${num(res.comfy)} delle ${num(res.total)} lavatrici in vendita dei cinque tipi qui sopra (${pct(res.comfy, res.total)}).`);
-    notes.push(`Davanti lascia almeno ${cm(cfg.clearance.front)} liberi per aprire l'oblò e caricare il bucato.`);
+    // The door ("oblò") note only when a front loader fits; a top loader opens from above.
+    if (res.categories.some((c) => c.id !== 'alto' && c.comfy + c.tight > 0)) notes.push(`Davanti lascia almeno ${cm(cfg.clearance.front)} liberi per aprire l'oblò e caricare il bucato.`);
     if (h === undefined) notes.push('Altezza non inserita: se sopra la lavatrice c\'è un piano o un mobile, inserisci l\'altezza fino al piano.');
     notes.push('Dati: le lavatrici in vendita in Italia registrate nella banca dati europea delle etichette energetiche (EPREL). Le misure sono quelle dichiarate dal produttore: oblò, manopole e tubi possono sporgere di qualche centimetro.');
     return resultBox(res.level, head, rows, notes);
@@ -558,21 +618,26 @@ class Tool {
       incasso: 'un frigorifero da incasso',
     };
 
+    const upTo = maxL ? `, fino a ${num(maxL)} litri` : '';
+    // T-18: without the recommended space the capacity is bigger than with it: give both.
+    const comfyL = bestCat && !best?.comfy && bestCat.maxCapComfy > 0 && bestCat.maxCapComfy < maxL ? bestCat.maxCapComfy : 0;
     let head = '';
     if (!best) head = group === 'incasso' ? 'Nessun frigorifero da incasso in vendita entra in questa nicchia.' : 'Non ci sta nessun frigorifero in vendita: lo spazio è troppo piccolo.';
-    else if (!best.comfy) head = `Ci entra ${WHAT[best.id].replace('solo ', '')} (fino a ${num(maxL)} litri), ma senza lo spazio consigliato intorno.`;
-    else if (best.id === 'incasso') head = `Ci sta un frigorifero da incasso alto fino a ${cm(bestCat?.maxHeightComfy ?? 0)}, fino a ${num(maxL)} litri.`;
-    else head = `Ci sta ${WHAT[best.id]}, fino a ${num(maxL)} litri.`;
+    else if (res.few) head = `Ci entrano solo pochi modelli particolari (${models(fewCount(bestCat, best.comfy))}): controlla bene la scheda del modello prima di comprare.`;
+    else if (!best.comfy && comfyL) head = `Ci entra ${WHAT[best.id].replace('solo ', '')}, ma senza lo spazio consigliato intorno: fino a ${num(maxL)} litri senza margine, fino a ${num(comfyL)} litri con lo spazio consigliato.`;
+    else if (!best.comfy) head = `Ci entra ${WHAT[best.id].replace('solo ', '')}${maxL ? ` (fino a ${num(maxL)} litri)` : ''}, ma senza lo spazio consigliato intorno.`;
+    else if (best.id === 'incasso') head = `Ci sta un frigorifero da incasso alto fino a ${cm(bestCat?.maxHeightComfy ?? 0)}${upTo}.`;
+    else head = `Ci sta ${WHAT[best.id]}${upTo}.`;
     // A bigger type that fits, but only without the recommended space: say so (e.g. a 60 cm fridge in 62 cm).
     const bestIndex = res.categories.findIndex((c) => c.id === best?.id);
     const bigger = best?.comfy ? res.categories.slice(0, Math.max(0, bestIndex)).find((c) => c.tight > 0 && c.comfy + c.tight >= TYPICAL_SHARE * c.total) : undefined;
-    if (bigger) head = `${head.replace('Ci sta solo ', 'Ci sta comodo ')} Anche ${WHAT[bigger.id].replace('solo ', '')} ci entra, ma senza lo spazio consigliato.`;
+    if (bigger && !res.few) head = `${head.replace('Ci sta solo ', 'Ci sta comodo ')} Anche ${WHAT[bigger.id].replace('solo ', '')} ci entra, ma senza lo spazio consigliato.`;
 
     const rows = res.categories.filter((c) => c.total > 0).map((c) => {
       /** @type {Level} */
       const level = c.comfy > 0 ? 'ok' : c.tight > 0 ? 'warn' : 'bad';
-      let text = `${c.label}: ${num(c.comfy)} modelli su ${num(c.total)} (${pct(c.comfy, c.total)})`;
-      if (c.comfy > 0) text += `, fino a ${num(c.maxCapComfy)} litri`;
+      let text = `${c.label}: ${models(c.comfy)} su ${num(c.total)} (${pct(c.comfy, c.total)})`;
+      if (c.comfy > 0 && c.maxCapComfy > 0) text += `, fino a ${num(c.maxCapComfy)} litri`;
       if (c.tight > 0) text += `; altri ${num(c.tight)} solo senza margine`;
       return { text, level };
     });
@@ -613,13 +678,15 @@ class Tool {
     let head = '';
     if (!best && group === 'incasso' && d < minDepth) head = `Il vano è profondo ${cm(d)}: per una lavastoviglie da incasso servono almeno ${cm(minDepth)}.`;
     else if (!best) head = group === 'incasso' ? 'Nessuna lavastoviglie da incasso in vendita entra in questo vano.' : 'Non ci sta nessuna lavastoviglie in vendita: lo spazio è troppo piccolo.';
-    else head = `Ci sta ${WHAT[best.id]}, fino a ${num(bestCat?.maxCapComfy ?? 0)} coperti.`;
+    // T-12: a handful of odd sheets (e.g. 55 cm models filed as 60 cm) does not make a 60 cm built-in fit.
+    else if (res.few) head = `Ci entrano solo pochi modelli particolari (${models(fewCount(bestCat, best.comfy))}): controlla bene la scheda del modello prima di comprare.`;
+    else head = `Ci sta ${WHAT[best.id]}${bestCat?.maxCapComfy ? `, fino a ${num(bestCat.maxCapComfy)} coperti` : ''}.`;
     const bestIndex = res.categories.findIndex((c) => c.id === best?.id);
     const bigger = res.categories.slice(0, Math.max(0, bestIndex)).find((c) => c.comfy > 0);
-    if (bigger && best) head += ` Entrano anche ${num(bigger.comfy)} modelli «${bigger.label.toLowerCase()}», ma sono pochi: controlla bene la scheda.`;
+    if (bigger && best && !res.few) head += ` Entrano anche ${models(bigger.comfy)} «${bigger.label.toLowerCase()}», ma sono pochi: controlla bene la scheda.`;
 
     const rows = res.categories.filter((c) => c.total > 0).map((c) => ({
-      text: `${c.label}: ${num(c.comfy)} modelli su ${num(c.total)} (${pct(c.comfy, c.total)})${c.comfy > 0 ? `, fino a ${num(c.maxCapComfy)} coperti` : ''}`,
+      text: `${c.label}: ${models(c.comfy)} su ${num(c.total)} (${pct(c.comfy, c.total)})${c.comfy > 0 && c.maxCapComfy > 0 ? `, fino a ${num(c.maxCapComfy)} coperti` : ''}`,
       /** @type {Level} */
       level: c.comfy > 0 ? 'ok' : 'bad',
     }));
