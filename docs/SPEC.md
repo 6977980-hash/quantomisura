@@ -79,7 +79,7 @@ Order on every keyword page (example: double bed, "misure letto matrimoniale"):
 
 Plus one **WebP size-chart image** per page (alt text in Italian, also used as OG image).
 
-**Homepage:** universal tool (pick item → answer + checker), category hubs, top pages.
+**Homepage:** short answer (3–4 key sizes, tool stays on the first phone screen) → universal tool → "Misure standard in breve" table (each row links to its page) → how to use the tool + how to measure → FAQ (FAQPage schema) → category hubs → top pages. In `content/pages/home.md` the text before `<!-- qm:tool -->` goes above the tool, the rest below.
 **Hub pages:** Camera da letto, Bagno, Porte e finestre, Soggiorno, Cucina (later).
 
 ## 4. The "Ci sta?" tool

@@ -173,3 +173,13 @@ test('home tool: no fridge in the picker (its data is too heavy for the home pag
   await expect(page.locator('#qm-tool-type option[value="washer"]')).toHaveCount(1);
   await expect(page.locator('#qm-tool-type option[value="dishwasher"]')).toHaveCount(1);
 });
+
+test('home: short answer above the tool, the tool title on the first phone screen', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 });
+  await page.goto('/');
+  const box = await page.locator('#ci-sta-titolo').boundingBox();
+  expect(box && box.y + box.height).toBeLessThan(667);
+  // No internal links above the tool: they belong below it (table, guide, cards).
+  await expect(page.locator('.qm-hero__intro a')).toHaveCount(0);
+  await expect(page.locator('.qm-home__guide table a').first()).toBeVisible();
+});

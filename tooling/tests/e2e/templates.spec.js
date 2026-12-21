@@ -37,6 +37,20 @@ test.describe('home', () => {
     await expect(page.locator('#categorie + .qm-cards .qm-card__link')).toHaveText(['Camera da letto', 'Bagno']);
     await expect(page.locator('#piu-cercate + .qm-cards .qm-card__link')).toHaveCount(2);
     await expect(page.locator('.qm-crumbs')).toHaveCount(0);
+
+    // Text before <!-- qm:tool --> sits above the tool, the rest (guide, FAQ) below it, before the hubs.
+    const order = await page.locator('main').evaluate((main) =>
+      Array.from(main.querySelectorAll('.qm-hero__intro, .qm-tool, .qm-home__guide, #categorie')).map((el) => el.className || el.id),
+    );
+    expect(order).toEqual(['qm-prose qm-hero__intro', 'qm-tool', 'qm-prose qm-home__guide', 'categorie']);
+    await expect(page.locator('.qm-hero__intro')).not.toContainText('Guida di prova');
+    await expect(page.locator('.qm-home__guide h2').first()).toHaveText('Guida di prova');
+    await expect(page.locator('main')).not.toContainText('qm:tool');
+
+    // The FAQ below the tool feeds the FAQPage schema.
+    const types = await page.locator('script[type="application/ld+json"]').allTextContents();
+    expect(types.join('')).toContain('"FAQPage"');
+    expect(types.join('')).toContain('Domanda di prova sulla home?');
   });
 });
 
