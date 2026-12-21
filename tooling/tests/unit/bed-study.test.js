@@ -74,3 +74,12 @@ test('the study page shows the computed numbers', () => {
     assert.ok(page.includes(`${r.name} (${count}`), `${r.name}: count ${count}`);
   }
 });
+
+test('bed.json bySize rows are the study medians per size and type (K-01/K-02 tool hints)', () => {
+  const rows = outerBySize(study.beds).map((r) => [r.width, r.length, r.type, r.count, r.outerWidth, r.outerLength]);
+  assert.deepEqual(bed.frame.bySize.rows, rows);
+  assert.equal(bed.frame.bySize.source, 'studio-ingombro-letti');
+  const find = (/** @type {string} */ type) => rows.find((r) => r[0] === 160 && r[1] === 190 && r[2] === type);
+  assert.deepEqual(find('contenitore')?.slice(4), [176, 209], 'wardrobe tool hint: 160 × 190 with storage');
+  assert.deepEqual(find('imbottito')?.slice(4), [194, 210], 'padded 160 × 190 note');
+});

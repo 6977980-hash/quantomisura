@@ -20,6 +20,8 @@ import {
   fitWashers,
   fitAppliances,
   CAP_MIN_MODELS,
+  robustMax,
+  unpackRows,
   looksLikeMetres,
   parseCm,
 } from '../../../assets/js/calc.js';
@@ -146,7 +148,16 @@ test('bedroom area vs D.M. 5 luglio 1975', () => {
   assert.deepEqual(bedroomArea(299, 300, 80, bed.legal), { area: 8.97, belowOne: true, belowTwo: false });
   assert.deepEqual(bedroomArea(350, 350, 160, bed.legal), { area: 12.25, belowOne: false, belowTwo: true });
   assert.deepEqual(bedroomArea(350, 400, 160, bed.legal), { area: 14, belowOne: false, belowTwo: false });
-  assert.equal(bedroomArea(350, 350, 140, bed.legal).belowTwo, false); // a 140 bed does not count as two people
+  assert.equal(bedroomArea(350, 350, 90, bed.legal).belowTwo, false); // a single bed is for one person
+});
+
+test('T-23/T-24: area checked before rounding; 120 and 140 beds can be for two', () => {
+  const edge = bedroomArea(350, 399.9, 160, bed.legal);
+  assert.equal(edge.area, 14, 'shown rounded');
+  assert.equal(edge.belowTwo, true, '13,9965 m² is still under 14');
+  assert.equal(bedroomArea(300, 299.99, 80, bed.legal).belowOne, true);
+  assert.equal(bedroomArea(350, 350, 140, bed.legal).belowTwo, true);
+  assert.equal(bedroomArea(350, 350, 120, bed.legal).belowTwo, true);
 });
 
 test('mattress: exact frame, loose frame, too small, decimals', () => {
@@ -259,7 +270,7 @@ test('T-01/S-01: bed presets include 90, 120 and 140 × 200', () => {
   for (const [w, l] of [[90, 200], [120, 200], [140, 200]]) {
     assert.ok(bed.sizes.some((/** @type {{width:number,length:number}} */ s) => s.width === w && s.length === l), `${w}x${l}`);
   }
-  assert.equal(bedSize('singolo-largo-200')?.label, 'Singolo largo');
+  assert.equal(bedSize('singolo-largo-200')?.label, 'Singolo largo lungo');
   assert.equal(bedSize('francese-200')?.label, 'Alla francese lunga');
 });
 
@@ -385,7 +396,7 @@ test('washer: comfortable fit, counts and capacity', () => {
   assert.equal(r.maxWidth, 60);
   assert.equal(r.maxDepth, 60);
   const std = wcat({ width: 65, depth: 65 }, 'standard');
-  assert.deepEqual([std?.comfy, std?.tight, std?.maxKgComfy], [15, 0, 10]);
+  assert.deepEqual([std?.comfy, std?.tight, std?.maxKgComfy], [15, 0, 9], '10 kg: only 5 models, 9 kg: 10 models');
   assert.deepEqual([wcat({ width: 65, depth: 65 }, 'maxi')?.comfy, wcat({ width: 65, depth: 65 }, 'maxi')?.tight], [0, 4]);
 });
 
@@ -402,10 +413,11 @@ test('washer: exact margins are inclusive; 60 cm niche fits only without margin'
 test('washer: shallow space -> slim; narrow space -> top loader; nothing fits', () => {
   const shallow = fitWashers({ width: 65, depth: 53 }, washerCfg);
   assert.deepEqual(shallow.best, { id: 'slim', comfy: true });
-  assert.equal(shallow.categories.find((c) => c.id === 'slim')?.maxKgComfy, 7);
+  assert.equal(shallow.categories.find((c) => c.id === 'slim')?.maxKgComfy, 6, '7 kg: 8 models; 10 models reach 6 kg');
   const narrow = fitWashers({ width: 50, depth: 70 }, washerCfg);
   assert.deepEqual(narrow.best, { id: 'alto', comfy: true });
-  assert.equal(narrow.level, 'ok');
+  assert.equal(narrow.few, true, 'only 3 top loaders in this table');
+  assert.equal(narrow.level, 'warn', 'a handful of models is never "comodo"');
   const none = fitWashers({ width: 39, depth: 39 }, washerCfg);
   assert.equal(none.level, 'bad');
   assert.equal(none.best, null);
@@ -451,9 +463,10 @@ test('appliances: groups, margins, counts and capacity', () => {
   assert.deepEqual(r.categories.map((c) => c.id), ['americano', 'standard', 'stretto']);
   assert.equal(r.total, 26);
   assert.deepEqual(r.best, { id: 'standard', comfy: true });
-  assert.equal(r.level, 'ok');
+  assert.equal(r.few, true, '9 models: fewer than CAP_MIN_MODELS');
+  assert.equal(r.level, 'warn');
   const std = r.categories.find((c) => c.id === 'standard');
-  assert.deepEqual([std?.comfy, std?.tight, std?.maxCapComfy, std?.maxHeightComfy], [9, 0, 300, 180]);
+  assert.deepEqual([std?.comfy, std?.tight, std?.maxCapComfy, std?.maxHeightComfy], [9, 0, 0, 180], 'no "fino a" from 9 sheets');
   assert.deepEqual([r.maxWidth, r.maxDepth, r.maxHeight], [60, 65, 190]);
   assert.equal(fr(69.9, 200, 70).categories.find((c) => c.id === 'standard')?.comfy, 1, 'exact margin inclusive');
 });
@@ -500,8 +513,66 @@ test('appliances: minDepth niche and capacity held by enough models', () => {
   assert.equal(c.comfy, 15, 'the 57 cm deep sheet (door included) still fits a 55 cm niche');
   assert.equal(CAP_MIN_MODELS, 10);
   assert.equal(c.maxCapComfy, 14, 'only 3 models have 16 place settings');
+  assert.deepEqual([r.level, r.few], ['ok', false]);
   assert.equal(fitAppliances({ width: 60, height: 82, depth: 54, group: 'incasso' }, dishCfg).level, 'bad');
   const free = fitAppliances({ width: 60, height: 85, depth: 58, group: 'libero' }, dishCfg);
   assert.equal(free.best, null, 'free-standing still uses the model depth');
-  assert.equal(fitAppliances({ width: 60, height: 85, depth: 60, group: 'libero' }, dishCfg).categories[0].maxCapComfy, 13, 'fewer than 10 models: the largest');
+  assert.equal(fitAppliances({ width: 60, height: 85, depth: 60, group: 'libero' }, dishCfg).categories[0].maxCapComfy, 0, 'fewer than 10 models: no "fino a"');
+});
+
+// Audit 2026-12-21 (T-11, T-12, T-13, T-20), with the real data.
+test('robustMax: enough models per capacity, else the capacity 10 models reach, else nothing', () => {
+  assert.equal(robustMax(new Map([[12, 1], [9, 2], [8, 40]])), 8, 'one 12 kg sheet does not count');
+  assert.equal(robustMax(new Map([[9, 6], [8, 4], [7, 5]])), 8, 'no single capacity has 10: 6 + 4 models reach 8');
+  assert.equal(robustMax(new Map([[12, 3]])), 0, 'fewer than CAP_MIN_MODELS fit: no "fino a"');
+  assert.equal(robustMax(new Map()), 0);
+});
+
+test('unpackRows: columns back to rows; rows pass through', () => {
+  assert.deepEqual(unpackRows({ cols: [[60, 70], [55, 60], ['a', 'b']] }), [[60, 55, 'a'], [70, 60, 'b']]);
+  const rows = [[1, 2]];
+  assert.equal(unpackRows({ rows }), rows);
+  assert.deepEqual(unpackRows({}), []);
+});
+
+const washerReal = item('washer');
+const dishReal = item('dishwasher');
+
+test('T-11: washer 60 × 45 and 60 × 50 under a worktop: up to 8–9 kg, not 12', () => {
+  for (const [depth, kg] of [[45, 8], [50, 9]]) {
+    const r = fitWashers({ width: 60, depth, height: 90 }, washerReal);
+    assert.equal(r.level, 'warn');
+    assert.equal(r.few, false);
+    const tightKg = Math.max(0, ...r.categories.filter((c) => c.id !== 'alto').map((c) => c.maxKgTight));
+    assert.equal(tightKg, kg, `60 × ${depth}`);
+  }
+});
+
+test('T-12: dishwasher built-in 59 × 55 × 80: a few odd sheets, not a 60 cm fit', () => {
+  const r = fitAppliances({ width: 59, depth: 55, height: 80, group: 'incasso' }, dishReal);
+  assert.equal(r.few, true);
+  assert.equal(r.level, 'warn');
+  const c = r.categories.find((x) => x.id === r.best?.id);
+  assert.ok(c && c.comfy < CAP_MIN_MODELS);
+  assert.equal(c?.maxCapComfy, 0, 'no "fino a N coperti"');
+  const std = fitAppliances({ width: 60, depth: 57, height: 82, group: 'incasso' }, dishReal);
+  assert.deepEqual([std.best?.id, std.level, std.few], ['incasso-60', 'ok', false]);
+});
+
+test('T-13: 90 × 190 and 80 × 200 beds; 90 × 200 is "Singolo largo lungo"', () => {
+  assert.deepEqual([bedSize('singolo-largo')?.width, bedSize('singolo-largo')?.length, bedSize('singolo-largo')?.label], [90, 190, 'Singolo largo']);
+  assert.deepEqual([bedSize('singolo-200')?.width, bedSize('singolo-200')?.length, bedSize('singolo-200')?.label], [80, 200, 'Singolo lungo']);
+  const ids = bed.sizes.map((/** @type {{id: string}} */ s) => s.id);
+  assert.equal(new Set(ids).size, ids.length, 'unique ids');
+});
+
+test('T-20: hinged door as wide as the passage touches the bed: never "comodo"', () => {
+  const cfg = item('wardrobe');
+  const run = (/** @type {number} */ room, /** @type {number} */ doorWidth) => checkWardrobe({ roomDepth: room, bedLength: 200, wardrobeDepth: 60, doors: 'battente', doorWidth }, cfg);
+  const equal = run(350, 90);
+  assert.deepEqual([equal.passage, equal.doorsOpen, equal.doorTouches, equal.level], [90, true, true, 'warn']);
+  const wider = run(351, 90);
+  assert.deepEqual([wider.doorTouches, wider.level], [false, 'ok']);
+  const usual = run(350, 50);
+  assert.deepEqual([usual.doorTouches, usual.level], [false, 'ok']);
 });

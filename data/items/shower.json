@@ -18,5 +18,6 @@
     { "id": "80x90", "width": 80, "depth": 90, "source": "areasosta-piatto-doccia" },
     { "id": "80x140", "width": 80, "depth": 140, "source": "areasosta-piatto-doccia" }
   ],
+  "minRecommended": { "width": 70, "depth": 70, "source": "arredamento-piatti-doccia" },
   "longer": { "fromDepth": 140, "upTo": 190, "source": "arredamento-piatti-doccia arredamento-piatto-doccia-guida" }
 }
