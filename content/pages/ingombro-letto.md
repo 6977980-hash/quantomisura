@@ -7,7 +7,7 @@ template: templates/page-misura.php
 parent: camera-da-letto
 next: distanza-letto-armadio
 related: misure-letto-matrimoniale, misure-letto-alla-francese, misure-letto-king-size, misure-materassi, distanza-letto-armadio
-checked: 2026-12-20
+checked: 2026-12-21
 item: bed-matrimoniale
 dataset: bed-frames
 image: assets/img/charts/ingombro-letto.webp
@@ -16,7 +16,7 @@ menu_order: 7
 status: publish
 review: pending
 ---
-Un letto occupa più spazio del suo materasso: nei **154 letti** che abbiamo raccolto dalle schede prodotto, la struttura aggiunge in mediana **8 cm** in larghezza e **8 cm** in lunghezza se è semplice, **12 e 9 cm** se ha il contenitore, **19 e 20 cm** se è imbottita. Un matrimoniale 160 × 190 imbottito occupa quindi circa 179 × 210 cm.
+Un letto occupa più spazio del suo materasso: nei **154 letti** che abbiamo raccolto dalle schede prodotto, la struttura aggiunge in mediana **8 cm** in larghezza e **8 cm** in lunghezza se è semplice, **12 e 9 cm** se ha il contenitore, **19 e 20 cm** se è imbottita. Per misura cambia: un matrimoniale 160 × 190 imbottito occupa in mediana 194 × 210 cm.
 
 | Tipo di letto | Letti | In più in larghezza | In più in lunghezza | Metà dei letti, larghezza | Metà dei letti, lunghezza |
 |---|---|---|---|---|---|
@@ -68,7 +68,7 @@ I letti con materasso da 190 cm del campione vengono da Conforama e Tomasella e 
 - **Tipo di letto**: «imbottito» se rivestito in tessuto o similpelle; «con contenitore o cassetti» se ha un vano contenitore o cassetti e non è imbottito; «struttura semplice» tutti gli altri.
 - **Limiti**: non è un campione casuale di tutto il mercato. Due righe su tre sono letti IKEA, quasi tutti con materasso da 200 cm. Altri negozi e produttori non sono inclusi.
 
-Il file con tutte le righe (marca, modello, misura del materasso, ingombro, link alla scheda e data) è pubblico: [bed-frames.json](https://github.com/6977980-hash/quantomisura/blob/main/data/studies/bed-frames.json). Le mediane sono calcolate da un programma, non a mano, e un test controlla che i numeri di questa pagina e dello strumento siano gli stessi del file.
+Il file con tutte le righe (marca, modello, misura del materasso, ingombro, link alla scheda e data) è pubblico: [bed-frames.json](https://github.com/6977980-hash/quantomisura/blob/main/data/studies/bed-frames.json) (ultima versione) e la [versione del 21 dicembre 2026](https://github.com/6977980-hash/quantomisura/blob/6a630a75c8846fef699bd018b420396f78c2e16f/data/studies/bed-frames.json) usata per questa pagina, con i dati raccolti il 20 dicembre 2026. Le mediane sono calcolate da un programma, non a mano, e un test controlla che i numeri di questa pagina e dello strumento siano gli stessi del file.
 
 ## Domande frequenti
 
