@@ -36,6 +36,8 @@ test.describe('bed tool on a misura page', () => {
     await expect(compare.locator('tbody tr')).toHaveCount(12);
     await expect(compare.locator('.qm-compare__on')).toContainText(/Matrimoniale\s*160 × 190/);
     await expect(result(page)).toContainText('Ingombro stimato del letto: 172 × 199 cm');
+    // I-06: the 19 real 160 × 190 beds of the study, each with its own outer size.
+    await expect(result(page)).toContainText('dei 154 letti in vendita in Italia del nostro studio, 19 sono per materasso 160 × 190 cm. Con il loro ingombro reale, in questa stanza 12 ci stanno ma stretti e 7 non ci stanno');
     await expect(result(page)).toContainText('Misure indicative');
     expect(page.url()).not.toContain('?');
 

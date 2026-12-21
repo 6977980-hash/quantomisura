@@ -120,3 +120,12 @@ test('bed.json bySize rows are the study medians per size and type (K-01/K-02 to
   assert.deepEqual(find('contenitore')?.slice(4), [176, 209], 'wardrobe tool hint: 160 × 190 with storage');
   assert.deepEqual(find('imbottito')?.slice(4), [194, 210], 'padded 160 × 190 note');
 });
+
+test('bed.json frame.real rows are every bed of the study, footprints only (I-06)', () => {
+  const rows = study.beds
+    .map((b) => [b.mattress.width, b.mattress.length, b.outer.width, b.outer.length])
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2] || a[3] - b[3]);
+  assert.equal(rows.length, 154);
+  assert.deepEqual(bed.frame.real.rows, rows);
+  assert.equal(bed.frame.real.source, 'studio-ingombro-letti');
+});

@@ -9,6 +9,7 @@ import {
   formatCm,
   checkBed,
   largestComfortableBed,
+  realBedsFit,
   compareBeds,
   frameSmallerThanMattress,
   frameAllowance,
@@ -476,6 +477,18 @@ class Tool {
     if (res.fits) notes.push(`Se davanti ai piedi del letto c'è un armadio, togli la sua profondità (di solito circa 60 cm) dallo spazio ai piedi: tra letto e armadio è ideale un passaggio di circa ${cm(cfg.thresholds.foot.ok)}.`);
     const best = largestComfortableBed({ roomWidth: w, roomDepth: d, placement }, sizes, cfg);
     notes.push(best ? `Il letto standard più grande che ci sta comodo: ${best.label} (${dims(best.width, best.length)}).` : 'Nessun letto standard ci sta con spazio comodo in questa posizione.');
+    const study = data.frame.real?.rows || [];
+    const fit = realBedsFit({ roomWidth: w, roomDepth: d, placement }, bed, study, cfg);
+    if (fit.total) {
+      // I-06: each real bed of the study for this mattress, checked with its own outer size.
+      const parts = /** @type {[number, string, string][]} */ ([
+        [fit.ok, 'ci sta comodo', 'ci stanno comodi'],
+        [fit.warn, 'ci sta ma stretto', 'ci stanno ma stretti'],
+        [fit.bad, 'non ci sta o lascia un passaggio troppo stretto', 'non ci stanno o lasciano un passaggio troppo stretto'],
+      ]).filter((p) => p[0]).map((p) => `${p[0]} ${p[0] === 1 ? p[1] : p[2]}`);
+      const list = parts.length > 1 ? `${parts.slice(0, -1).join(', ')} e ${parts[parts.length - 1]}` : parts[0];
+      notes.push(`Letti veri: dei ${study.length} letti in vendita in Italia del nostro studio, ${fit.total} sono per materasso ${dims(bed.width, bed.length)}. Con il loro ingombro reale, in questa stanza ${list}.`);
+    }
     const area = bedroomArea(w, d, bed.width, cfg.legal);
     const m2 = area.area.toLocaleString('it-IT');
     if (area.belowOne) notes.push(`Nota sulla superficie: la stanza misura circa ${m2} m². In linea generale una camera da letto deve avere almeno ${cfg.legal.minAreaOne} m² (D.M. 5 luglio 1975), salvo deroghe e regole locali.`);
