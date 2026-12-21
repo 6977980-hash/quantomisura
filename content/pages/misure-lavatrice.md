@@ -93,6 +93,8 @@ Ogni lavatrice venduta nell'Unione europea deve essere registrata nella banca da
 
 Le varianti dello stesso modello (per esempio un colore diverso, con la stessa marca, capacità, misure e consumi) contano una volta sola: restano **7.514 lavatrici**. Abbiamo escluso 149 schede con misure non plausibili, per esempio errori di battitura. Altre 137 lavatrici hanno misure insolite (mini o più larghe di 60 cm) e non rientrano nei cinque tipi della tabella, né nello strumento. Le misure scritte per errore in millimetri (595 invece di 59,5) sono state convertite in centimetri. I dati completi, con marca, modello e numero di registrazione EPREL di ogni lavatrice, si possono [scaricare in formato JSON](https://raw.githubusercontent.com/6977980-hash/quantomisura/main/data/studies/lavatrici.json).
 
+Questo e gli altri nostri studi, con la licenza e le indicazioni per citarli, sono elencati nella pagina [Studi e dati](/studi/).
+
 ## Domande frequenti
 
 ### Quali sono le misure standard di una lavatrice?
