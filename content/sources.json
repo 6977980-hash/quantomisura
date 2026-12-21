@@ -115,13 +115,21 @@
       "status": "ok",
       "quote": "Un tavolo per 4 di solito ha dimensioni di circa 120x80 cm; per sei persone 160x90 cm; 200x100 cm per otto. / Quadrato 90x90 per quattro, 120x120 per sei. / Rotondo 90-100 cm per quattro, 120-140 per sei, almeno 150-160 per otto. / Almeno 60 cm in larghezza per commensale. / la misura standard si aggira intorno ai 75-80 cm / la superficie di seduta misura da terra circa 45 cm / dobbiamo poter assicurare almeno 30 cm per poter accomodare le gambe. / Se il complemento d'arredo è in una zona di passaggio bisogna prevedere una distanza dal muro di circa 1 metro. / Se c'è un mobile dietro ad esso sarà necessario osservare una distanza di almeno 120 cm."
     },
+    "arredamento-tavoli-sedie": {
+      "title": "Tavoli e sedie da cucina",
+      "publisher": "arredamento.it",
+      "url": "https://www.arredamento.it/tavoli-e-sedie-da-cucina.asp",
+      "checked": "2026-12-21",
+      "status": "ok",
+      "quote": "L’altezza del tavolo deve essere pari a 73-75 cm, mentre quello della seduta deve equivalere a 45-50 cm; la distanza fra i due piani, quello della sedia e quello del tavolo quindi, deve essere di 25-30 cm circa, considerando anche il bordo inferiore del tavolo, per risultare confortevole. / i braccioli inoltre devono poter essere anche inseriti sotto il piano del tavolo, quindi anche l’altezza va considerata nel caso di braccioli."
+    },
     "pfister-tavoli": {
       "title": "Tavoli da pranzo: guida",
       "publisher": "Pfister",
       "url": "https://www.pfister.ch/it/kompetenz/online-ratgeber/esszimmer/esstische",
-      "checked": "2026-12-14",
+      "checked": "2026-12-21",
       "status": "ok",
-      "quote": "Tra il tavolo e la parete o altri mobili dovrebbe esserci una distanza di circa 80-90 cm."
+      "quote": "Tra il tavolo e la parete o altri mobili dovrebbe esserci una distanza di circa 80-90 cm. / La maggior parte dei tavoli è progettata con un’altezza di circa 76 cm / Misura l’altezza di seduta delle sedie, aggiungi 30 cm e voilà: hai ottenuto l’altezza perfetta per il tavolo di casa tua."
     },
     "arredamento-letto-matrimoniale": {
       "title": "Misure letto matrimoniale",

@@ -169,6 +169,20 @@ test.describe('universal tool on the home page', () => {
     await expect(result(page)).toContainText('80 cm (sufficiente)');
     await expect(result(page)).toContainText('80 cm è il minimo');
 
+    await picker.selectOption('chair');
+    await page.fill('#qm-cha-table', '72');
+    await page.fill('#qm-cha-seat', '45');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toHaveAttribute('data-qm-level', 'warn');
+    await expect(result(page)).toContainText('Ci sta, ma al limite: tra seduta e piano restano 27 cm');
+    await page.fill('#qm-cha-under', '44');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toHaveAttribute('data-qm-level', 'bad');
+    await expect(result(page)).toContainText('Le gambe non entrano sotto');
+    await page.fill('#qm-cha-seat', '80');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(page.locator('#qm-cha-seat-err')).toHaveText('La seduta deve essere più bassa del tavolo.');
+
     await picker.selectOption('wardrobe');
     await page.fill('#qm-war-room', '320');
     await page.fill('#qm-war-bed', '205');

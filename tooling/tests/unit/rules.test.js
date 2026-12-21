@@ -16,6 +16,7 @@ import {
   fitShowerTrays,
   fitDoors,
   checkTable,
+  checkChairTable,
   checkWardrobe,
   wardrobeDepthAdvice,
   fitWashers,
@@ -34,6 +35,7 @@ const mattress = item('mattress');
 const shower = item('shower');
 const door = item('door');
 const table = item('table');
+const chair = item('chair');
 // Fixed allowance (+10 / +15 cm) keeps the expected numbers below readable; the real per-type
 // allowances come from the bed-frame study and are checked in bed-study.test.js.
 const bedCfg = { frame: { extraWidth: 10, extraLength: 15 }, thresholds: bed.thresholds, legal: bed.legal };
@@ -594,4 +596,31 @@ test('realBedsFit checks each study bed of the chosen mattress with its own oute
   const cfg = { frame: frameAllowance(bed.frame, 'contenitore'), thresholds: bed.thresholds, legal: bed.legal };
   const real = realBedsFit({ roomWidth: 292, roomDepth: 269, placement: 'testata' }, bedSize('matrimoniale'), bed.frame.real.rows, cfg);
   assert.deepEqual(real, { total: 19, ok: 0, warn: 12, bad: 7 });
+});
+
+test('chair and table: seat–top gap levels follow the sourced thresholds', () => {
+  const cfg = { gap: chair.gap };
+  assert.deepEqual([chair.gap.warn, chair.gap.ok, chair.gap.high], [25, 30, 35]);
+  const r = (/** @type {number} */ t, /** @type {number} */ s) => checkChairTable({ table: t, seat: s }, cfg);
+  assert.deepEqual([r(75, 45).gap, r(75, 45).gapKind, r(75, 45).level], [30, 'ok', 'ok']);
+  assert.deepEqual([r(80, 45).gapKind, r(80, 45).level], ['ok', 'ok']); // 35: still standard
+  assert.deepEqual([r(80.5, 45).gapKind, r(80.5, 45).level], ['high', 'warn']);
+  assert.deepEqual([r(74.5, 45).gapKind, r(74.5, 45).level], ['tight', 'warn']);
+  assert.deepEqual([r(70, 45).gapKind, r(70, 45).level], ['tight', 'warn']); // 25: lower end of 25–30
+  assert.deepEqual([r(69.5, 45).gapKind, r(69.5, 45).level], ['low', 'bad']);
+  assert.equal(r(110, 75).level, 'ok'); // bar counter and stool
+  assert.equal(r(75, 45).thigh, null);
+  assert.equal(r(75, 45).arms, null);
+});
+
+test('chair and table: space under the apron and armrests', () => {
+  const cfg = { gap: chair.gap };
+  const fine = checkChairTable({ table: 76, seat: 46, under: 68, arms: 66 }, cfg);
+  assert.deepEqual([fine.thigh, fine.arms, fine.armsKnownEdge, fine.level], [22, 2, true, 'ok']);
+  const arms = checkChairTable({ table: 76, seat: 46, under: 68, arms: 68 }, cfg);
+  assert.deepEqual([arms.arms, arms.level], [0, 'warn']); // touching = does not slide under
+  const legs = checkChairTable({ table: 76, seat: 46, under: 46 }, cfg);
+  assert.deepEqual([legs.thigh, legs.level], [0, 'bad']);
+  const top = checkChairTable({ table: 75, seat: 45, arms: 74.5 }, cfg);
+  assert.deepEqual([top.arms, top.armsKnownEdge, top.level], [0.5, false, 'ok']);
 });

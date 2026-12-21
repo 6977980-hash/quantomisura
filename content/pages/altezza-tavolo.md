@@ -7,8 +7,8 @@ template: templates/page-misura.php
 parent: soggiorno
 next: misure-porta-standard
 related: misure-frigorifero, misure-lavastoviglie, misure-lavatrice
-checked: 2026-12-14
-item: table
+checked: 2026-12-21
+item: chair_table
 image: assets/img/charts/altezza-tavolo.webp
 image_alt: Disegno in scala delle altezze standard: seduta della sedia 45 cm, tavolo da pranzo 75–80 cm, scrivania 70–80 cm, piano cucina 85–95 cm e bancone 110 cm
 menu_order: 7
@@ -29,11 +29,15 @@ L'altezza standard di un tavolo da pranzo è **75–80 cm** da terra, con sedie 
 
 <!-- qm:tool -->
 
+Con lo strumento «Ci sta?» puoi controllare la tua sedia con il tuo tavolo: scrivi l'altezza del piano e della seduta e, se vuoi, lo spazio sotto il tavolo e l'altezza dei braccioli. Con «Cosa vuoi controllare?» passi al controllo dello spazio intorno al tavolo.
+
 ## Perché il tavolo da pranzo è alto 75–80 cm?
 
-Perché si abbina a sedie con la seduta a circa 45 cm da terra: tra la seduta e la superficie del tavolo restano così **30–35 cm**. La guida che usiamo come fonte chiede di assicurare **almeno 30 cm** per accomodare le gambe: un tavolo da 75 cm con sedie da 45 cm rispetta questa regola, ed è la combinazione più comune.
+Perché si abbina a sedie con la seduta a circa 45 cm da terra: tra la seduta e la superficie del tavolo restano così **30–35 cm**. La guida che usiamo come fonte chiede di assicurare **almeno 30 cm** per accomodare le gambe: un tavolo da 75 cm con sedie da 45 cm rispetta questa regola, ed è la combinazione più comune. Una regola pratica dice lo stesso al contrario: misura l'altezza della seduta e **aggiungi 30 cm** per avere l'altezza giusta del tavolo.
 
-Sotto il piano, però, lo spazio libero per le gambe è un po' meno di questi 30 cm, perché conta anche lo spessore del piano e di un'eventuale **fascia** (la cornice sotto il bordo del tavolo). Se il tavolo ha una fascia alta o un piano molto spesso, prima di comprare misura lo **spazio libero sotto il piano** e confrontalo con l'altezza delle tue gambe da sedute, soprattutto se usi sedie con i braccioli.
+Le fonti non sono del tutto uguali: un'altra guida accetta già **25–30 cm** tra seduta e piano. Per questo lo strumento dà «comodo» da 30 a 35 cm, «al limite» tra 25 e 30 cm e «troppo basso» sotto i 25 cm. Sopra i 35 cm il tavolo è più alto delle combinazioni standard: il piano arriva più in alto del solito.
+
+Sotto il piano, però, lo spazio libero per le gambe è un po' meno di questi 30 cm, perché conta anche lo spessore del piano e di un'eventuale **fascia** (la cornice sotto il bordo del tavolo). Se il tavolo ha una fascia alta o un piano molto spesso, prima di comprare misura lo **spazio libero sotto il piano** e confrontalo con l'altezza delle tue gambe da sedute, soprattutto se usi sedie con i braccioli: anche i **braccioli** devono poter entrare sotto il tavolo, altrimenti la sedia resta lontana dal piano.
 
 ## Qual è l'altezza giusta di una scrivania?
 
@@ -67,6 +71,10 @@ Come un tavolo da pranzo: di solito 75–80 cm da terra.
 
 Una sedia con la seduta a circa 45 cm da terra: tra seduta e superficie del tavolo restano 30 cm, la misura consigliata per le gambe. Se il tavolo ha una fascia alta sotto il piano, misura lo spazio libero sotto il tavolo prima di scegliere le sedie.
 
+### Le sedie con i braccioli entrano sotto il tavolo?
+
+Solo se i braccioli sono più bassi del bordo più basso sotto il tavolo, cioè della fascia o del piano. Misura da terra al bracciolo e da terra alla fascia: se il bracciolo è più alto, la sedia non si avvicina del tutto al tavolo.
+
 ### Quanto è alto un tavolo da bar o una penisola alta?
 
 Un bancone tipo bar americano è alto circa 110 cm e si usa con sgabelli alti circa 75–80 cm.
@@ -82,6 +90,7 @@ Un tavolo rettangolare da 6 misura circa 160 × 90 cm. Aggiungendo 80–90 cm pe
 ## Fonti
 
 - [Dimensioni tavolo cucina](https://www.arredamento.it/dimensioni-tavolo-cucina.asp) (arredamento.it): altezza 75–80 cm, seduta a circa 45 cm, almeno 30 cm per le gambe, 60 cm per commensale, distanze di 1 m e 120 cm, misure dei tavoli per 4, 6 e 8 persone.
-- [Tavoli da pranzo: guida](https://www.pfister.ch/it/kompetenz/online-ratgeber/esszimmer/esstische) (Pfister): 80–90 cm tra il tavolo e la parete o altri mobili.
+- [Tavoli e sedie da cucina](https://www.arredamento.it/tavoli-e-sedie-da-cucina.asp) (arredamento.it): 25–30 cm circa tra seduta e piano del tavolo; i braccioli devono poter entrare sotto il piano.
+- [Tavoli da pranzo: guida](https://www.pfister.ch/it/kompetenz/online-ratgeber/esszimmer/esstische) (Pfister): 80–90 cm tra il tavolo e la parete o altri mobili; altezza della seduta + 30 cm = altezza del tavolo.
 - [Conformità al D.Lgs. 81/2008, allegato XXXIV](https://catas.com/uploads/media/catas-conformita-dl-81.pdf) (CATAS): piano di lavoro alto indicativamente tra 70 e 80 cm.
 - [Altezza piano cucina standard](https://planner5d.com/blog/it/altezza-piano-cucina-standard/) (Planner 5D): piano cucina 85–95 cm, profondità 62–65 cm, bancone tipo bar circa 110 cm con sgabelli da 75–80 cm.

@@ -4,8 +4,9 @@
  * item data inlined as JSON (the .htaccess blocks /data), and the two ES modules
  * (assets/js/calc.js = pure maths, assets/js/tool.js = UI) loaded only where the tool is.
  *
- * Front matter "item" picks the tool: bed, mattress, shower, door, table, wardrobe, washer, fridge, dishwasher. A suffix preselects a
- * size: "bed-matrimoniale" = bed tool with the double bed selected. '' = universal tool (home).
+ * Front matter "item" picks the tool: bed, mattress, shower, door, table, chair, wardrobe, washer, fridge, dishwasher. A suffix
+ * preselects a size: "bed-matrimoniale" = bed tool with the double bed selected. Several tools joined by "_" ("chair_table")
+ * share one box with a picker, the first one open. '' = universal tool (home).
  *
  * @package QuantoMisura
  */
@@ -24,6 +25,7 @@ function qm_tool_types() {
 		'shower'     => 'Piatto doccia',
 		'door'       => 'Porta interna',
 		'table'      => 'Tavolo da pranzo',
+		'chair'      => 'Altezza sedia e tavolo',
 		'wardrobe'   => 'Letto e armadio',
 		'washer'     => 'Lavatrice',
 		'fridge'     => 'Frigorifero',
@@ -117,6 +119,31 @@ function qm_tool_examples( $type ) {
 				),
 			),
 		),
+		'chair'      => array(
+			array(
+				'Tavolo 75, sedia 45',
+				array(
+					'qm-cha-table' => '75',
+					'qm-cha-seat'  => '45',
+				),
+			),
+			array(
+				'Tavolo con fascia e braccioli',
+				array(
+					'qm-cha-table' => '76',
+					'qm-cha-seat'  => '46',
+					'qm-cha-under' => '68',
+					'qm-cha-arms'  => '70',
+				),
+			),
+			array(
+				'Bancone e sgabello',
+				array(
+					'qm-cha-table' => '110',
+					'qm-cha-seat'  => '75',
+				),
+			),
+		),
 		'dishwasher' => array(
 			array(
 				'Vano da 60 cm',
@@ -183,7 +210,7 @@ function qm_tool_examples_html( $type ) {
  * @return array{type:string,variant:string} type '' = unknown/universal.
  */
 function qm_tool_parse_item( $item ) {
-	$item = sanitize_key( $item );
+	$item = explode( '_', sanitize_key( $item ) )[0];
 	foreach ( array_keys( qm_tool_types() ) as $type ) {
 		if ( $item === $type ) {
 			return array(
@@ -202,6 +229,24 @@ function qm_tool_parse_item( $item ) {
 		'type'    => '',
 		'variant' => '',
 	);
+}
+
+/**
+ * Tool types of one box: one per "_"-separated part of the item key that names a known tool.
+ * Empty for '' (the home page shows them all).
+ *
+ * @param string $item Item key, e.g. "chair_table".
+ * @return string[]
+ */
+function qm_tool_item_types( $item ) {
+	$types = array();
+	foreach ( explode( '_', sanitize_key( $item ) ) as $part ) {
+		$type = qm_tool_parse_item( $part )['type'];
+		if ( '' !== $type && ! in_array( $type, $types, true ) ) {
+			$types[] = $type;
+		}
+	}
+	return $types;
 }
 
 /**
@@ -376,6 +421,14 @@ function qm_tool_fields( $type, $variant ) {
 				. qm_tool_cm_field( 'qm-tab-w', 'Larghezza dello spazio (cm)' )
 				. qm_tool_cm_field( 'qm-tab-l', 'Lunghezza dello spazio (cm)' )
 				. '</div>';
+		case 'chair':
+			return '<div class="qm-tool__row">'
+				. qm_tool_cm_field( 'qm-cha-table', 'Altezza del tavolo (cm)', 'Da terra al piano, sopra.' )
+				. qm_tool_cm_field( 'qm-cha-seat', 'Altezza della seduta (cm)', 'Da terra al centro della seduta.' )
+				. '</div><div class="qm-tool__row">'
+				. qm_tool_cm_field( 'qm-cha-under', 'Spazio sotto il tavolo (cm, facoltativo)', 'Da terra al bordo più basso sotto il piano: fascia o piano.' )
+				. qm_tool_cm_field( 'qm-cha-arms', 'Altezza dei braccioli (cm, facoltativa)', 'Solo per sedie con braccioli: da terra al bracciolo.' )
+				. '</div>';
 		case 'wardrobe':
 			return '<div class="qm-tool__row">'
 				. qm_tool_cm_field( 'qm-war-room', 'Profondità della stanza (cm)', 'Dalla parete della testata alla parete dell\'armadio.' )
@@ -457,7 +510,7 @@ function qm_tool_bed_length_hint() {
 function qm_tool( $item = '' ) {
 	$parsed = qm_tool_parse_item( $item );
 	$home   = '' === $parsed['type'];
-	$types  = $home ? array_keys( qm_tool_types() ) : array( $parsed['type'] );
+	$types  = $home ? array_keys( qm_tool_types() ) : qm_tool_item_types( $item );
 	$active = $home ? 'bed' : $parsed['type'];
 
 	$data   = array();

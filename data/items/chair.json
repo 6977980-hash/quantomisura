@@ -1,0 +1,11 @@
+{
+  "type": "chair",
+  "label": "Altezza sedia e tavolo",
+  "gap": {
+    "ok": 30,
+    "warn": 25,
+    "high": 35,
+    "source": "arredamento-tavolo arredamento-tavoli-sedie pfister-tavoli",
+    "note": "Gap = table top height minus seat height. ok 30: 'almeno 30 cm per accomodare le gambe' (arredamento-tavolo) and 'altezza di seduta + 30 cm' (pfister-tavoli). warn 25: lower end of '25-30 cm circa' (arredamento-tavoli-sedie). high 35: the largest gap of the standard combination in arredamento-tavolo (table 75-80 cm, seat about 45 cm = 30-35 cm). Armrests must slide under the table ('i braccioli devono poter essere anche inseriti sotto il piano del tavolo', arredamento-tavoli-sedie): geometry only, no extra margin."
+  }
+}
