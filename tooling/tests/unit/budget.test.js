@@ -12,10 +12,12 @@ const items = new URL('../../../data/items/', import.meta.url);
 const gz = (f) => gzipSync(readFileSync(new URL(f, dir))).length;
 
 // Each page loads its own set: tool pages calc + tool, the planner page calc + plan + planner; ads.js everywhere.
+// planner-png.js is imported only when the user asks for the image.
+const ON_CLICK = ['planner-png.js'];
 const PAGES = { 'tool page': ['ads.js', 'calc.js', 'tool.js'], 'planner page': ['ads.js', 'calc.js', 'plan.js', 'planner.js'] };
 
 test('every theme JS file belongs to a page set', () => {
-  const used = new Set(Object.values(PAGES).flat());
+  const used = new Set([...Object.values(PAGES).flat(), ...ON_CLICK]);
   for (const f of readdirSync(dir).filter((x) => x.endsWith('.js'))) assert.ok(used.has(f), `${f} is in no page budget`);
 });
 
@@ -45,9 +47,12 @@ test('table height page (chair + table tools in one box) under 30 KB gzipped', (
   assert.ok(total < 30 * 1024, `${total} bytes gzipped`);
 });
 
+/** Item data used only by the planner, never inlined on the home page (inc/tool.php qm_tool_types()). */
+const PLANNER_ONLY = ['nightstand', 'desk', 'chest', 'sofa', 'radiator', 'window'];
+
 test('home page: tool JS + the inline data of every non-lazy type under 30 KB gzipped', () => {
   const all = readdirSync(items).filter((f) => f.endsWith('.json')).map((f) => clientData(read(f)));
-  const total = gz('tool.js') + gz('calc.js') + inline(all.filter((d) => d.type && !LAZY_TYPES.includes(d.type)));
+  const total = gz('tool.js') + gz('calc.js') + inline(all.filter((d) => d.type && !PLANNER_ONLY.includes(d.type) && !LAZY_TYPES.includes(d.type)));
   assert.ok(total < 30 * 1024, `${total} bytes gzipped`);
 });
 

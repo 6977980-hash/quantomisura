@@ -15,6 +15,8 @@ Oggi il sito **non usa cookie di profilazione, di statistica o pubblicitari** e 
 
 Le pagine non salvano cookie nel tuo browser durante la normale visita. Lo strumento «Ci sta?» non usa cookie: i calcoli avvengono nel tuo browser e le misure non vengono salvate.
 
+La [pianta della stanza](/progettare-camera-da-letto/) salva l'ultima pianta che hai modificato nella memoria del tuo browser (localStorage), solo per fartela ritrovare: non è un cookie, non arriva al nostro server e la cancelli eliminando i dati del sito dal browser.
+
 Il fornitore che ospita il sito potrebbe usare, in casi particolari, cookie tecnici necessari a proteggere il sito o a distribuire il traffico. Sono cookie tecnici e non richiedono il consenso.
 
 ## Se in futuro aggiungiamo altri servizi

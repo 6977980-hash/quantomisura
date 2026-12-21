@@ -1,0 +1,10 @@
+{
+  "type": "sofa",
+  "label": "Divano",
+  "note": "Widths = middle of the source range (2 posti 150-180, 3 posti 180-240); depth = middle of 90-100.",
+  "sizes": [
+    { "id": "2", "label": "Divano 2 posti", "width": 165, "depth": 95, "source": "habitante-divano cosedicasa-divano" },
+    { "id": "3", "label": "Divano 3 posti", "width": 210, "depth": 95, "source": "habitante-divano cosedicasa-divano" }
+  ],
+  "front": { "ok": 80, "warn": 60, "source": "federici-divano" }
+}

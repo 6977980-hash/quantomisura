@@ -3,13 +3,13 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { levelFor, checkWardrobe, bedroomArea } from '../../../assets/js/calc.js';
-import { footprint, frontDir, sideDirs, overlapArea, gapFrom, swingHits, doorAt, rotate, snapRect, clampInto, evaluatePlan } from '../../../assets/js/plan.js';
+import { footprint, frontDir, sideDirs, overlapArea, gapFrom, swingHits, doorAt, rotate, snapRect, clampInto, evaluatePlan, encodePlan, decodePlan } from '../../../assets/js/plan.js';
 
 const items = new URL('../../../data/items/', import.meta.url);
 /** @param {string} f */
 const load = (f) => JSON.parse(readFileSync(new URL(f, items), 'utf8'));
 const bedData = load('bed.json');
-const cfg = { bed: bedData.thresholds, wardrobe: load('wardrobe.json'), desk: load('desk.json').chair, legal: bedData.legal };
+const cfg = { bed: bedData.thresholds, wardrobe: load('wardrobe.json'), front: { desk: load('desk.json').chair, chest: load('chest.json').front, sofa: load('sofa.json').front, radiator: load('radiator.json').front }, table: load('table.json').clearance, legal: bedData.legal };
 const rules = { levelFor, checkWardrobe, bedroomArea };
 const room = { w: 350, d: 400 };
 
@@ -121,4 +121,52 @@ test('problems: overlap, outside the room, door hitting a piece, no free bed sid
 test('legal note: double bed in less than 14 m²', () => {
   const res = evaluatePlan({ w: 320, d: 400 }, [bed()], cfg, rules);
   assert.equal(res.area.belowTwo, true);
+});
+
+/** @returns {import('../../../assets/js/plan.js').Furniture} */
+const piece = (kind, o = {}) => ({ id: kind, kind, label: kind, x: 0, y: 0, w: 100, d: 45, rot: 0, ...o });
+/** @param {any[]} items @param {string} kind */
+const levels = (items, kind, r = room) => evaluatePlan(r, items, cfg, rules).checks.filter((c) => c.kind === kind).map((c) => c.level);
+
+test('chest, sofa and radiator: free space in front, inclusive thresholds', () => {
+  const at = (/** @type {string} */ kind, /** @type {number} */ gap) => levels([piece(kind)], 'front', { w: 350, d: 45 + gap })[0];
+  assert.deepEqual([90, 89, 60, 59, 5].map((g) => at('chest', g)), ['ok', 'warn', 'warn', 'bad', 'bad']);
+  assert.deepEqual([80, 79, 60, 59].map((g) => at('sofa', g)), ['ok', 'warn', 'warn', 'bad']);
+  assert.deepEqual([50, 49, 10, 9].map((g) => at('radiator', g)), ['ok', 'warn', 'warn', 'bad']);
+});
+
+test('table: space on the four sides, a side against the wall is only noted', () => {
+  const table = piece('table', { x: 100, y: 0, w: 120, d: 80 });
+  assert.deepEqual(levels([table], 'wall'), [null]);
+  assert.deepEqual(levels([table], 'side').sort(), ['ok', 'ok', 'ok']);
+  assert.deepEqual(levels([{ ...table, y: 85 }], 'side').sort(), ['ok', 'ok', 'ok', 'warn']);
+  assert.deepEqual(levels([table], 'foot'), []);
+});
+
+test('window: only a wardrobe within half the window width covers it', () => {
+  const window = { id: 'f', kind: 'window', label: 'Finestra', wall: 's', pos: 100, w: 120, hinge: 'start' };
+  assert.deepEqual(levels([window, wardrobe()], 'window'), ['warn']);
+  assert.deepEqual(levels([window, wardrobe({ y: 280 })], 'window'), ['ok']);
+  assert.deepEqual(levels([window, piece('chest', { x: 100, y: 355, rot: 180 })], 'window'), ['ok']);
+  // A window is not an obstacle and never "overlaps".
+  assert.deepEqual(levels([window, wardrobe()], 'overlap'), []);
+});
+
+test('plan code: same plan after encode and decode', () => {
+  const window = { id: 'f', kind: 'window', label: '', wall: 'e', pos: 12.5, w: 120, hinge: 'start' };
+  const items = [bed({ size: 'matrimoniale-200' }), wardrobe({ doors: 'scorrevole' }), piece('sofa', { x: 10, y: 250, rot: 90 }), piece('table', { x: 200, y: 210 }), piece('radiator'), piece('chest'), piece('desk'), piece('nightstand'), door(), window];
+  const code = encodePlan(room, items);
+  assert.match(code, /^350x400_b,89,0,172,199,0,matrimoniale-200_a,75,340,200,60,180,s,50_/);
+  const back = decodePlan(code, 12);
+  assert.deepEqual(back?.room, room);
+  assert.deepEqual(back?.items.map((i) => i.kind), items.map((i) => i.kind));
+  assert.equal(encodePlan(room, back?.items ?? []), code);
+});
+
+test('plan code: bad links are refused, bad rows dropped, pieces kept in the room', () => {
+  for (const bad of ['', 'x', '350', '50x400', '350x9999', 'NaNxNaN', '<b>x3']) assert.equal(decodePlan(bad, 12), null, bad);
+  assert.deepEqual(decodePlan('350x400_z,1,1,50,50,0_b,1,1,50_d,0,0,1e9,90,0_d,0,0,200,90,45_p,q,0,80,s_constructor,1,1,50,50,0', 12)?.items, []);
+  const [far] = decodePlan('350x400_d,1900,1900,200,90,0', 12)?.items ?? [];
+  assert.deepEqual([far.x, far.y], [150, 310]);
+  assert.equal(decodePlan(`350x400${'_n,0,0,45,40,0'.repeat(50)}`, 12)?.items.length, 12);
 });

@@ -195,6 +195,23 @@ function prep(item) {
   return item;
 }
 
+/**
+ * Add a link that opens this room in the planner. The plan is in the "#" part (format: encodePlan() in
+ * plan.js), so the address stays the same page for search engines.
+ *
+ * @param {HTMLElement} box
+ * @param {string} text
+ * @param {(string | number)[][]} rows Room [width, depth], then one row per piece.
+ * @returns {HTMLElement}
+ */
+function addPlanLink(box, text, [room, ...rows]) {
+  if (Math.min(...room.map(Number)) < 100) return box;
+  const link = el('a', 'qm-chip qm-result__copy', text);
+  link.setAttribute('href', `/progettare-camera-da-letto/#p=${[room.join('x'), ...rows.map((r) => r.join())].join('_')}`);
+  box.append(link);
+  return box;
+}
+
 class Tool {
   /** @param {HTMLElement} root */
   constructor(root) {
@@ -497,7 +514,11 @@ class Tool {
     if (area.belowOne) notes.push(`Nota sulla superficie: la stanza misura circa ${m2} m². In linea generale una camera da letto deve avere almeno ${cfg.legal.minAreaOne} m² (D.M. 5 luglio 1975), salvo deroghe e regole locali.`);
     else if (area.belowTwo) notes.push(`Nota sulla superficie: la stanza misura circa ${m2} m². Se in camera dormono due persone, la regola generale chiede almeno ${cfg.legal.minAreaTwo} m² (D.M. 5 luglio 1975); per una persona bastano ${cfg.legal.minAreaOne} m².`);
     const compare = bedTable(compareBeds({ roomWidth: w, roomDepth: d, placement }, sizes, cfg, { id: bed.id, real }), bed.id, placement === 'centro');
-    return resultBox(res.level, head, rows, notes, compare);
+    const box = resultBox(res.level, head, rows, notes, compare);
+    const { width, length } = res.footprint;
+    const x = placement === 'lato' ? 0 : r1((w - width) / 2);
+    const y = placement === 'centro' ? r1((d - length) / 2) : 0;
+    return res.fits ? addPlanLink(box, 'Apri nella pianta', [[w, d], ['b', x, y, width, length, 0, bed.id]]) : box;
   }
 
   /** @param {ItemData} data */
@@ -705,7 +726,13 @@ class Tool {
       notes.push(`Con ante scorrevoli bastano circa ${cm(cfg.passage.ok)}: con questo passaggio il risultato sarebbe «${LEVEL_TEXT[res.slidingLevel]}».`);
     }
     if (!hinged) notes.push('Le ante scorrevoli si aprono una alla volta e alcuni modelli sono più profondi di 60 cm: controlla la scheda del prodotto.');
-    return resultBox(res.level, head, rows, notes);
+    const box = resultBox(res.level, head, rows, notes);
+    // The tool does not ask the room width nor the bed width: the planner's example values (350, 172).
+    return res.fits ? addPlanLink(box, 'Apri nella pianta (stanza larga 350 cm, da cambiare)', [
+      [350, room],
+      ['b', 89, 0, 172, bedLength, 0, 'matrimoniale'],
+      ['a', 75, r1(room - wardrobeDepth), 200, wardrobeDepth, 180, hinged ? 'b' : 's', doorWidth],
+    ]) : box;
   }
 
   /** @param {ItemData} data */

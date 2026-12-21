@@ -21,6 +21,7 @@ Il titolare ha sede fuori dall'Unione europea: le email che ci invii vengono let
 - **Cookie e tecnologie simili.** Il sito usa cookie tecnici e, solo con il tuo consenso, cookie di misurazione e pubblicitari. Tutti i dettagli sono nella [Cookie policy](/cookie-policy/).
 - **Dati che ci invii.** Se ci scrivi via email, trattiamo il tuo indirizzo e quello che scrivi solo per risponderti.
 - **Misure inserite nello strumento «Ci sta?».** Il calcolo avviene nel tuo browser: le misure non vengono inviate al server né salvate.
+- **Pianta della stanza.** La [pianta](/progettare-camera-da-letto/) che disegni resta nella memoria del tuo browser (localStorage) e non viene inviata al server. Il link della pianta contiene misure e posizione dei mobili: lo vede solo chi lo riceve da te.
 
 Il sito non ha registrazione, commenti o newsletter.
 

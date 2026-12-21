@@ -1,0 +1,8 @@
+{
+  "type": "chest",
+  "label": "Comò",
+  "note": "Width = middle of 80-120. Front: 90 cm to open a drawer and stand in front of it, 60 cm the lowest value given for access.",
+  "width": { "cm": 100, "source": "kery-como" },
+  "depth": { "cm": 45, "source": "kery-como" },
+  "front": { "ok": 90, "warn": 60, "source": "kery-como vestocasa-cassettiera" }
+}

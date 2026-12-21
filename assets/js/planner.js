@@ -1,12 +1,12 @@
 // @ts-check
 /**
- * Bedroom planner UI (/progettare-camera-da-letto/): to-scale SVG plan, drag (mouse and touch) and keyboard
- * moves, rotate, add and remove furniture. Geometry in plan.js, passage rules from calc.js (same as "Ci sta?").
+ * Room planner UI (/progettare-camera-da-letto/): to-scale SVG plan, drag (mouse and touch) and keyboard
+ * moves, rotate, add and remove furniture, save in the browser, share link (#p=…) and PNG (planner-png.js). Geometry in plan.js, passage rules from calc.js (same as "Ci sta?").
  * Reads the item data inlined by inc/planner.php. No innerHTML with user data.
  * Loaded as an ES module (WordPress import map: "qm-calc" -> calc.js, "qm-plan" -> plan.js).
  */
 import { parseCm, formatCm, levelFor, checkWardrobe, bedroomArea, frameAllowance, looksLikeMetres } from 'qm-calc';
-import { footprint, frontDir, evaluatePlan, snapRect, clampInto, rotate, doorAt, doorSwing } from 'qm-plan';
+import { footprint, frontDir, evaluatePlan, overlapArea, snapRect, clampInto, rotate, doorAt, doorSwing, onWall, wallLength, encodePlan, decodePlan } from 'qm-plan';
 
 /** @typedef {import('./calc.js').Level} Level */
 /** @typedef {import('./plan.js').Item} Item */
@@ -26,7 +26,12 @@ const WALL_TEXT = { n: 'in alto', s: 'in basso', w: 'a sinistra', e: 'a destra' 
 const NOTE = 'Misure indicative: controlla sempre le misure reali dei mobili e della stanza prima di comprare.';
 const MAX_ITEMS = 12;
 /** Item name with its article, for "urta l'armadio". */
-const THE = { bed: 'il letto', nightstand: 'il comodino', wardrobe: "l'armadio", desk: 'la scrivania', door: 'la porta' };
+const THE = { bed: 'il letto', nightstand: 'il comodino', wardrobe: "l'armadio", desk: 'la scrivania', chest: 'il comò', sofa: 'il divano', table: 'il tavolo', radiator: 'il termosifone', door: 'la porta', window: 'la finestra' };
+/** Space in front of a piece: what it is for. @type {Record<string, string>} */
+const FRONT_TEXT = { desk: 'spazio per la sedia', chest: 'spazio per aprire i cassetti', radiator: 'spazio libero davanti' };
+/** Browser storage key; the plan code in the address starts with HASH. */
+const KEY = 'qm-plan';
+const HASH = '#p=';
 /** Snap distance in screen pixels. */
 const SNAP_PX = 10;
 
@@ -84,7 +89,8 @@ class Planner {
     this.cfg = {
       bed: this.data.bed.thresholds,
       wardrobe: this.data.wardrobe,
-      desk: this.data.desk.chair,
+      front: { desk: this.data.desk.chair, chest: this.data.chest.front, sofa: this.data.sofa.front, radiator: this.data.radiator.front },
+      table: this.data.table.clearance,
       legal: this.data.bed.legal,
     };
     this.rules = { levelFor, checkWardrobe, bedroomArea };
@@ -92,17 +98,54 @@ class Planner {
     this.nodes = new Map();
     /** @type {{ back: SVGElement, items: SVGElement, front: SVGElement } | null} */
     this.layers = null;
+    /** Save the user's changes (off while a plan is being opened). */
+    this.live = false;
+    /** The plan came from a link: keep the address up to date. */
+    this.shared = false;
+    /** Buttons that show an outcome ("Link copiato") and their normal text. @type {Map<HTMLElement, string>} */
+    this.labels = new Map();
+    /** The user's own saved plan, when a link opened another one: do not overwrite it. */
+    this.own = '';
   }
 
   start() {
-    this.roomW.value = String(this.room.w);
-    this.roomD.value = String(this.room.d);
-    this.example();
+    this.open();
+    // A plan link pasted in the address bar of the open page.
+    addEventListener('hashchange', () => {
+      if (location.hash.startsWith(HASH)) this.open();
+    });
     for (const input of [this.roomW, this.roomD]) input.addEventListener('change', () => this.readRoom());
     this.root.querySelector('.qm-plan__add')?.addEventListener('click', () => this.add(this.addSel.value));
     this.root.querySelector('.qm-plan__reset')?.addEventListener('click', () => {
-      this.items = [];
       this.example();
+    });
+    const button = (/** @type {string} */ name, /** @type {(b: HTMLElement) => void} */ run) => {
+      const b = this.root.querySelector(`.qm-plan__${name}`);
+      if (b instanceof HTMLElement) b.addEventListener('click', () => run(b));
+    };
+    button('living', (b) => this.load(b.dataset.plan || ''));
+    button('mine', () => {
+      this.live = false;
+      this.load(this.own);
+      this.leaveLink();
+      this.live = true;
+    });
+    for (const b of this.root.querySelectorAll('.qm-plan__link, .qm-plan__png')) if (b instanceof HTMLElement) this.labels.set(b, b.textContent || '');
+    button('link', (b) => {
+      const url = `${location.origin}${location.pathname}${HASH}${encodePlan(this.room, this.items)}`;
+      const manual = () => {
+        history.replaceState(null, '', url);
+        b.textContent = 'Copia l\'indirizzo del browser';
+      };
+      if (!navigator.clipboard) return manual();
+      navigator.clipboard.writeText(url).then(() => { b.textContent = 'Link copiato'; }, manual);
+    });
+    button('png', (b) => {
+      this.selected = null;
+      this.update(false);
+      import('qm-plan-png')
+        .then((m) => m.savePng(this.svg, `Stanza ${num(this.room.w)} × ${num(this.room.d)} cm · ${location.host}`))
+        .then(() => { b.textContent = 'Immagine scaricata'; }, () => { b.textContent = 'Immagine non riuscita: riprova'; });
     });
     // SVG shapes ignore CSS touch-action: stop the page from scrolling only when a finger starts on a piece,
     // so the plan can still be scrolled past with a swipe on the empty floor.
@@ -128,14 +171,85 @@ class Planner {
     this.root.classList.add('qm-plan--ready');
   }
 
+  /** First plan: from the link, else the one saved in this browser, else the example. */
+  open() {
+    this.live = false;
+    let saved = '';
+    try {
+      saved = localStorage.getItem(KEY) || '';
+    } catch { /* Storage blocked: nothing saved. */ }
+    const code = location.hash.startsWith(HASH) ? location.hash.slice(HASH.length) : '';
+    this.shared = this.load(code);
+    this.own = this.shared && saved !== code ? saved : '';
+    if (this.shared) this.root.scrollIntoView();
+    else if (!this.load(saved)) this.example();
+    this.showRoom();
+    this.showMine();
+    this.live = true;
+  }
+
+  /** Room size in the two fields. */
+  showRoom() {
+    this.roomW.value = String(this.room.w).replace('.', ',');
+    this.roomD.value = String(this.room.d).replace('.', ',');
+  }
+
+  /** Button back to the user's own plan. */
+  showMine() {
+    const b = this.root.querySelector('.qm-plan__mine');
+    if (b instanceof HTMLElement) b.hidden = !this.own;
+  }
+
+  /** The plan is no longer the one of the link. */
+  leaveLink() {
+    this.shared = false;
+    this.own = '';
+    history.replaceState(null, '', location.pathname + location.search);
+    this.showMine();
+  }
+
+  /** Keep the plan after a change: in this browser, and in the address when it came from a link. */
+  save() {
+    for (const [b, text] of this.labels) b.textContent = text;
+    if (!this.live) return;
+    const code = encodePlan(this.room, this.items);
+    if (this.shared) history.replaceState(null, '', HASH + code);
+    if (this.own) return;
+    try {
+      localStorage.setItem(KEY, code);
+    } catch { /* Storage blocked or full: the plan still works. */ }
+  }
+
+  /**
+   * Show the plan of a code.
+   * @param {string} code
+   * @returns {boolean} false = not a plan (nothing changed).
+   */
+  load(code) {
+    let text = code;
+    try {
+      text = decodeURIComponent(code);
+    } catch { /* Not encoded. */ }
+    const plan = decodePlan(text, MAX_ITEMS);
+    if (!plan) return false;
+    this.room = plan.room;
+    this.items = plan.items;
+    for (const item of this.items) {
+      item.id = `i${++this.seq}`;
+      const size = item.kind === 'bed' && this.data.bed.sizes.find((/** @type {{id: string}} */ s) => s.id === item.size);
+      item.label = size ? `Letto ${size.label.toLowerCase()}` : item.kind === 'bed' ? 'Letto' : this.data[item.kind].label;
+      if (item.kind === 'bed' && size) item.mattress = size.width;
+    }
+    this.selected = null;
+    this.showRoom();
+    this.update(true);
+    return true;
+  }
+
   /** Example: double bed with storage frame, two nightstands, wardrobe in front, door. */
   example() {
-    const bed = this.newItem('bed-matrimoniale');
-    const stand1 = this.newItem('nightstand');
-    const stand2 = this.newItem('nightstand');
-    const wardrobe = this.newItem('wardrobe');
-    const door = this.newItem('door');
-    if (!bed || !stand1 || !stand2 || !wardrobe || !door || bed.kind === 'door' || stand1.kind === 'door' || stand2.kind === 'door' || wardrobe.kind === 'door' || door.kind !== 'door') return;
+    const [bed, stand1, stand2, wardrobe] = /** @type {Furniture[]} */ (['bed-matrimoniale', 'nightstand', 'nightstand', 'wardrobe'].map((v) => this.newItem(v)));
+    const door = /** @type {Door} */ (this.newItem('door'));
     bed.x = Math.round((this.room.w - bed.w) / 2);
     bed.y = 0;
     stand1.x = bed.x - stand1.w;
@@ -153,26 +267,27 @@ class Planner {
   }
 
   /**
-   * New item from a picker value: "bed-<size id>", "nightstand", "wardrobe", "desk", "door".
+   * New item from a picker value: the kind, plus the size id for beds, sofas and tables ("bed-<size id>").
    * @param {string} value
    * @returns {Item | null}
    */
   newItem(value) {
     const id = `i${++this.seq}`;
-    const d = this.data;
-    if (value.startsWith('bed-')) {
-      const size = d.bed.sizes.find((/** @type {{id: string}} */ s) => `bed-${s.id}` === value) || d.bed.sizes[0];
-      const extra = frameAllowance(d.bed.frame, d.bed.frame.default);
-      return { id, kind: 'bed', label: `Letto ${size.label.toLowerCase()}`, x: 0, y: 0, rot: 0, w: size.width + extra.extraWidth, d: size.length + extra.extraLength, mattress: size.width };
+    const [, kind, size] = /** @type {string[]} */ (value.match(/^([a-z]+)-?(.*)$/) || []);
+    const d = this.data[kind];
+    if (!d) return null;
+    if (kind === 'door' || kind === 'window') return { id, kind, label: d.label, wall: 's', pos: 0, w: d.width.cm, hinge: 'start' };
+    /** @type {Furniture} */
+    const item = { id, kind: /** @type {Furniture['kind']} */ (kind), label: d.label, x: 0, y: 0, rot: 0, w: d.width?.cm, d: d.depth?.cm };
+    const s = d.sizes?.find((/** @type {{id: string}} */ x) => x.id === size);
+    if (kind === 'bed') {
+      const extra = frameAllowance(d.frame, d.frame.default);
+      return { ...item, label: `Letto ${s.label.toLowerCase()}`, w: s.width + extra.extraWidth, d: s.length + extra.extraLength, size, mattress: s.width };
     }
-    if (value === 'nightstand') return { id, kind: 'nightstand', label: 'Comodino', x: 0, y: 0, rot: 0, w: d.nightstand.width.cm, d: d.nightstand.depth.cm };
-    if (value === 'desk') return { id, kind: 'desk', label: 'Scrivania', x: 0, y: 0, rot: 0, w: d.desk.width.cm, d: d.desk.depth.cm };
-    if (value === 'wardrobe') {
-      // Four hinged doors of the standard leaf width (wardrobe.json); the user can change the width.
-      return { id, kind: 'wardrobe', label: 'Armadio', x: 0, y: 0, rot: 0, w: 4 * d.wardrobe.doorWidth.cm, d: d.wardrobe.depth.cm, doors: 'battente', leaf: d.wardrobe.doorWidth.cm };
-    }
-    if (value === 'door') return { id, kind: 'door', label: 'Porta', wall: 's', pos: 0, w: d.door.accessibleWidth.cm, hinge: 'start' };
-    return null;
+    if (s) return { ...item, w: s.width, d: s.depth };
+    // Four hinged doors of the standard leaf width (wardrobe.json); the user can change the width.
+    if (kind === 'wardrobe') return { ...item, w: 4 * d.doorWidth.cm, doors: 'battente', leaf: d.doorWidth.cm };
+    return item;
   }
 
   /** @param {string} value */
@@ -183,13 +298,17 @@ class Planner {
     }
     const item = this.newItem(value);
     if (!item) return;
-    if (item.kind !== 'door') {
+    if (!onWall(item)) {
       // First free spot on a coarse grid, else the top-left corner (the check then shows the overlap).
       Object.assign(item, this.freeSpot(item));
     } else {
-      const p = doorAt({ x: this.room.w / 2, y: this.room.d }, item.w, this.room);
-      item.wall = p.wall;
-      item.pos = p.pos;
+      // First wall with a free stretch (its middle, else from the start), else the middle of the bottom wall.
+      const spots = /** @type {Dir[]} */ (['s', 'e', 'n', 'w']).flatMap((wall) => {
+        const max = Math.max(0, wallLength(wall, this.room) - item.w);
+        return [Math.round(max / 2), ...Array.from({ length: Math.floor(max / 10) + 1 }, (_, i) => i * 10)].map((pos) => ({ wall, pos }));
+      });
+      const taken = this.items.map((i) => footprint(i, this.room));
+      Object.assign(item, spots.find((s) => taken.every((r) => !overlapArea(r, footprint({ ...item, ...s }, this.room)))) || spots[0]);
     }
     this.items.push(item);
     this.selected = item.id;
@@ -250,9 +369,8 @@ class Planner {
     }
     if (!ok) return;
     for (const item of this.items) {
-      if (item.kind === 'door') {
-        const len = item.wall === 'n' || item.wall === 's' ? this.room.w : this.room.d;
-        item.pos = Math.min(item.pos, Math.max(0, len - item.w));
+      if (onWall(item)) {
+        item.pos = Math.min(item.pos, Math.max(0, wallLength(item.wall, this.room) - item.w));
       } else {
         Object.assign(item, clampInto(footprint(item, this.room), this.room));
       }
@@ -304,13 +422,13 @@ class Planner {
     const item = this.find(this.drag.id);
     if (!item) return;
     const p = this.point(e);
-    if (item.kind === 'door') {
+    if (onWall(item)) {
       Object.assign(item, doorAt(p, item.w, this.room));
     } else {
       const fp = footprint(item, this.room);
       const m = this.svg.getScreenCTM();
       const tol = m ? SNAP_PX / m.a : 5;
-      const others = this.items.filter((i) => i !== item && i.kind !== 'door').map((i) => footprint(i, this.room));
+      const others = this.items.filter((i) => i !== item && !onWall(i)).map((i) => footprint(i, this.room));
       const raw = { ...fp, x: p.x - this.drag.dx, y: p.y - this.drag.dy };
       Object.assign(item, clampInto({ ...fp, ...snapRect(raw, this.room, others, tol) }, this.room));
     }
@@ -342,8 +460,8 @@ class Planner {
     if (moves[e.key]) {
       e.preventDefault();
       const [dx, dy] = moves[e.key];
-      if (item.kind === 'door') {
-        const len = item.wall === 'n' || item.wall === 's' ? this.room.w : this.room.d;
+      if (onWall(item)) {
+        const len = wallLength(item.wall, this.room);
         const along = item.wall === 'n' || item.wall === 's' ? dx : dy;
         item.pos = Math.min(Math.max(0, item.pos + along), Math.max(0, len - item.w));
       } else {
@@ -363,7 +481,7 @@ class Planner {
 
   /** @param {Item} item */
   turn(item) {
-    if (item.kind === 'door') {
+    if (onWall(item)) {
       item.hinge = item.hinge === 'start' ? 'end' : 'start';
     } else {
       Object.assign(item, rotate(item, this.room));
@@ -396,7 +514,10 @@ class Planner {
   update(results) {
     const res = this.draw();
     this.drawPanel();
-    if (results) this.writeResult(res);
+    if (results) {
+      this.writeResult(res);
+      this.save();
+    }
   }
 
   /** Draw the plan. Returns the evaluation it coloured. */
@@ -446,12 +567,21 @@ class Planner {
         g.setAttribute('aria-label', `${item.label} ${num(item.w)} cm, parete ${WALL_TEXT[item.wall]}. Trascina lungo le pareti o usa le frecce; R inverte l'apertura.`);
         continue;
       }
+      if (onWall(item)) {
+        const r = footprint(item, room);
+        for (const [k, v] of Object.entries({ class: 'qm-plan__hit', x: r.x, y: r.y, width: r.w, height: r.h })) hit.setAttribute(k, String(v));
+        g.setAttribute('aria-label', `${item.label} ${num(item.w)} cm, parete ${WALL_TEXT[item.wall]}. Trascina lungo le pareti o usa le frecce.`);
+        continue;
+      }
       const r = footprint(item, room);
       g.setAttribute('aria-label', `${item.label} ${num(item.w)} × ${num(item.d)} cm. Trascina o usa le frecce per spostarlo; R per ruotarlo, Canc per toglierlo.`);
       for (const [k, v] of Object.entries({ class: 'qm-plan__body', x: r.x, y: r.y, width: r.w, height: r.h, rx: Math.min(4, r.w / 8) })) hit.setAttribute(k, String(v));
       this.drawMark(g, item, r);
-      const label = svg('text', { class: 'qm-plan__label', x: r.x + r.w / 2, y: r.y + r.h / 2, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, g);
-      label.textContent = r.w > fs * 4 && r.h > fs * 1.5 ? `${num(item.w)}×${num(item.d)}` : '';
+      const name = this.data[item.kind].label;
+      const lines = [r.w > fs * (name.length * 0.65 + 1) && r.h > fs * 2.6 ? name : '', r.w > fs * 4 && r.h > fs * 1.5 ? `${num(item.w)}×${num(item.d)}` : ''].filter(Boolean);
+      lines.forEach((text, i) => {
+        svg('text', { class: 'qm-plan__label', x: r.x + r.w / 2, y: r.y + r.h / 2 + (i - (lines.length - 1) / 2) * fs * 1.15, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, g).textContent = text;
+      });
     }
 
     front.replaceChildren();
@@ -462,15 +592,15 @@ class Planner {
     }
     svg('rect', { class: 'qm-plan__walls', x: 0, y: 0, width: room.w, height: room.d }, front);
     for (const item of this.items) {
-      if (item.kind !== 'door') continue;
+      if (!onWall(item)) continue;
       const sw = doorSwing(item, room);
-      svg('line', { class: 'qm-plan__gap', x1: sw.hinge.x, y1: sw.hinge.y, x2: sw.free.x, y2: sw.free.y }, front);
+      svg('line', { class: `qm-plan__gap qm-plan__gap--${item.kind}`, x1: sw.hinge.x, y1: sw.hinge.y, x2: sw.free.x, y2: sw.free.y }, front);
     }
     return res;
   }
 
   /**
-   * Head of the bed, doors of the wardrobe, chair side of the desk.
+   * Head of the bed, back of the sofa, doors of the wardrobe, chair side of the desk, drawers of the chest.
    * @param {SVGElement} g
    * @param {Furniture} item
    * @param {Rect} r
@@ -478,11 +608,11 @@ class Planner {
   drawMark(g, item, r) {
     const f = frontDir(item);
     const t = Math.min(r.w, r.h) * 0.12;
-    if (item.kind === 'bed') {
-      // Pillow band at the head (opposite the front).
+    if (item.kind === 'bed' || item.kind === 'sofa') {
+      // Pillow band at the head, sofa back (opposite the front).
       const band = { n: { x: r.x, y: r.y + r.h - t * 2, w: r.w, h: t * 2 }, s: { x: r.x, y: r.y, w: r.w, h: t * 2 }, w: { x: r.x + r.w - t * 2, y: r.y, w: t * 2, h: r.h }, e: { x: r.x, y: r.y, w: t * 2, h: r.h } }[f];
       svg('rect', { class: 'qm-plan__mark', x: band.x, y: band.y, width: band.w, height: band.h }, g);
-    } else if (item.kind === 'wardrobe' || item.kind === 'desk') {
+    } else if (item.kind === 'wardrobe' || item.kind === 'desk' || item.kind === 'chest') {
       const line = { s: [r.x, r.y + r.h, r.x + r.w, r.y + r.h], n: [r.x, r.y, r.x + r.w, r.y], w: [r.x, r.y, r.x, r.y + r.h], e: [r.x + r.w, r.y, r.x + r.w, r.y + r.h] }[f];
       svg('line', { class: 'qm-plan__front', x1: line[0], y1: line[1], x2: line[2], y2: line[3] }, g);
     }
@@ -544,17 +674,16 @@ class Planner {
         input.setAttribute('aria-invalid', okv ? 'false' : 'true');
         if (!okv || v === null) return;
         set(Math.round(v));
-        if (item.kind !== 'door') Object.assign(item, clampInto(footprint(item, this.room), this.room));
+        if (!onWall(item)) Object.assign(item, clampInto(footprint(item, this.room), this.room));
         this.update(true);
       });
       wrap.append(lab, input);
       fields.append(wrap);
     };
-    if (item.kind === 'door') {
-      field('Larghezza porta (cm)', item.w, (v) => {
+    if (onWall(item)) {
+      field('Larghezza (cm)', item.w, (v) => {
         item.w = v;
-        const len = item.wall === 'n' || item.wall === 's' ? this.room.w : this.room.d;
-        item.pos = Math.min(item.pos, Math.max(0, len - v));
+        item.pos = Math.min(item.pos, Math.max(0, wallLength(item.wall, this.room) - v));
       });
     } else {
       field(item.kind === 'bed' ? 'Larghezza esterna (cm)' : 'Larghezza (cm)', item.w, (v) => (item.w = v));
@@ -588,7 +717,8 @@ class Planner {
     const del = el('button', 'qm-btn qm-btn--ghost', 'Togli');
     del.setAttribute('type', 'button');
     del.addEventListener('click', () => this.remove(item));
-    bar.append(turn, del);
+    if (item.kind !== 'window') bar.append(turn);
+    bar.append(del);
     p.append(bar);
   }
 
@@ -607,18 +737,20 @@ class Planner {
         return `${name} e ${c.other ? THE[c.other.kind] : ''}: si sovrappongono.`;
       case 'door':
         return c.level === 'bad' && c.other ? `${name}: aprendosi urta ${THE[c.other.kind]}.` : `${name}: si apre senza urtare i mobili.`;
+      case 'window':
+        return c.other ? `${name}: ${THE[c.other.kind]} davanti la copre e ne ostacola l'apertura.` : `${name}: nessun armadio davanti.`;
       case 'blocked':
-        return `${name}: nessun lato libero per salire e scendere.`;
+        return `${name}: nessun lato libero${c.item.kind === 'bed' ? ' per salire e scendere' : ' per sedersi'}.`;
       case 'wall':
-        return `${name}: lato ${DIR_TEXT[/** @type {Dir} */ (c.dir)]} contro il muro o un mobile.`;
+        return `${name}: lato ${WALL_TEXT[/** @type {Dir} */ (c.dir)]} contro il muro o un mobile.`;
       case 'side':
+        if (c.item.kind === 'table') return `${name}, spazio per le sedie ${WALL_TEXT[/** @type {Dir} */ (c.dir)]}: ${cm(c.cm ?? 0)} (${lv}).`;
         return `${name}, passaggio ${DIR_TEXT[/** @type {Dir} */ (c.dir)]}: ${cm(c.cm ?? 0)} (${lv}).`;
       case 'foot':
         return `${name}, passaggio ai piedi: ${cm(c.cm ?? 0)} (${lv}).`;
       case 'front':
-        if ((c.cm ?? 0) <= 5) return `${name}: davanti non c'è spazio${c.item.kind === 'wardrobe' ? ' per aprire le ante' : ' per la sedia'}.`;
-        if (c.item.kind === 'desk') return `${name}, spazio per la sedia: ${cm(c.cm ?? 0)} (${lv}).`;
-        return `${name}, passaggio davanti: ${cm(c.cm ?? 0)} (${lv})${c.doorTouches ? ': l\'anta aperta tocca il mobile di fronte' : ''}.`;
+        if ((c.cm ?? 0) <= 5) return `${name}: davanti non c'è spazio.`;
+        return `${name}, ${FRONT_TEXT[c.item.kind] || 'passaggio davanti'}: ${cm(c.cm ?? 0)} (${lv})${c.doorTouches ? ': l\'anta aperta tocca il mobile di fronte' : ''}.`;
       default:
         return name;
     }
@@ -640,9 +772,10 @@ class Planner {
     for (const c of rows) list.append(el('li', c.level ? `qm-dot qm-dot--${c.level}` : '', this.checkText(c)));
     if (rows.length) box.append(list);
     const area = res.area;
+    const bed = this.items.some((i) => i.kind === 'bed');
     box.append(el('p', 'qm-result__note', `Stanza ${num(this.room.w)} × ${num(this.room.d)} cm = ${formatCm(area.area, { decimals: 2, unit: false })} m².`));
-    if (area.belowOne) box.append(el('p', 'qm-result__note', `Per legge una camera da letto per una persona deve avere almeno ${num(this.cfg.legal.minAreaOne)} m² (D.M. 5 luglio 1975, salvo deroghe).`));
-    else if (area.belowTwo) box.append(el('p', 'qm-result__note', `Con un letto per due persone la camera deve avere almeno ${num(this.cfg.legal.minAreaTwo)} m² (D.M. 5 luglio 1975, salvo deroghe).`));
+    if (bed && area.belowOne) box.append(el('p', 'qm-result__note', `Per legge una camera da letto per una persona deve avere almeno ${num(this.cfg.legal.minAreaOne)} m² (D.M. 5 luglio 1975, salvo deroghe).`));
+    else if (bed && area.belowTwo) box.append(el('p', 'qm-result__note', `Con un letto per due persone la camera deve avere almeno ${num(this.cfg.legal.minAreaTwo)} m² (D.M. 5 luglio 1975, salvo deroghe).`));
     box.append(el('p', 'qm-result__note', NOTE));
     this.out.replaceChildren(box);
   }

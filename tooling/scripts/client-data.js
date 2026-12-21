@@ -13,11 +13,23 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 export const LAZY_TYPES = ['fridge'];
 
 /**
- * Model rows as columns ({"cols": [[widths], [depths], …]}), like qm_tool_client_data().
- * @param {any} data Item data from data/items/<type>.json.
+ * Item data without the "source" and "note" keys, like qm_tool_without_sources() in inc/tool.php.
+ * @param {any} data
  * @returns {any}
  */
-export function clientData(data) {
+const withoutSources = (data) => {
+  if (Array.isArray(data)) return data.map(withoutSources);
+  if (!data || typeof data !== 'object') return data;
+  return Object.fromEntries(Object.entries(data).filter(([k]) => k !== 'source' && k !== 'note').map(([k, v]) => [k, withoutSources(v)]));
+};
+
+/**
+ * Model rows as columns ({"cols": [[widths], [depths], …]}), like qm_tool_client_data().
+ * @param {any} raw Item data from data/items/<type>.json.
+ * @returns {any}
+ */
+export function clientData(raw) {
+  const data = withoutSources(raw);
   if (!Array.isArray(data.models?.rows) || !data.models.rows.length) return data;
   const rows = data.models.rows;
   const cols = rows[0].map((/** @type {unknown} */ _, /** @type {number} */ i) => rows.map((/** @type {unknown[]} */ r) => r[i]));
