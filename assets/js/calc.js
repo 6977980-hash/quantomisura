@@ -114,6 +114,8 @@ const r1 = (n) => Math.round(n * 10) / 10;
  * @typedef {object} FrameTypes
  * @property {string} default
  * @property {FrameType[]} types
+ * @property {{ rows: (number|string)[][] }} [bySize] Study medians per mattress size and type:
+ *   [width, length, type, beds, outer width, outer length] (data/items/bed.json, from the bed-frame study).
  */
 
 /**
@@ -269,14 +271,16 @@ export function compareBeds(room, sizes, cfg, chosen) {
  * @param {number} roomDepth cm
  * @param {number} bedWidth Mattress width (cm); from legal.twoPeopleMinWidth it counts as a bed for two.
  * @param {BedConfig['legal']} legal
- * @returns {{ area: number, belowOne: boolean, belowTwo: boolean }} area in m² (2 decimals).
+ * @returns {{ area: number, belowOne: boolean, belowTwo: boolean }} area in m² (rounded to 2 decimals for display;
+ *   the checks use the exact area).
  */
 export function bedroomArea(roomWidth, roomDepth, bedWidth, legal) {
-  const area = Math.round((roomWidth * roomDepth) / 100) / 100;
+  // Compare the exact area; round only for display (13,9965 m² is still under 14).
+  const raw = (roomWidth * roomDepth) / 10000;
   return {
-    area,
-    belowOne: area < legal.minAreaOne,
-    belowTwo: bedWidth >= legal.twoPeopleMinWidth && area >= legal.minAreaOne && area < legal.minAreaTwo,
+    area: Math.round(raw * 100) / 100,
+    belowOne: raw < legal.minAreaOne,
+    belowTwo: bedWidth >= legal.twoPeopleMinWidth && raw >= legal.minAreaOne && raw < legal.minAreaTwo,
   };
 }
 
@@ -430,13 +434,15 @@ export function checkTable(input, cfg) {
  * @property {number} need Passage needed to be comfortable with this type of door (cm).
  * @property {number} missing Centimetres missing to the comfortable passage (0 = none).
  * @property {boolean} doorsOpen Hinged doors open fully (always true for sliding doors).
+ * @property {boolean} doorTouches A fully open hinged door reaches the bed (door leaf ≥ passage): nobody can pass.
  * @property {number} maxDepth Deepest wardrobe that still leaves a comfortable passage (cm, can be ≤ 0).
  * @property {Level} slidingLevel Level the same passage would have with sliding doors.
  */
 
 /**
  * Bed in front of a wardrobe: free passage between them, and whether hinged doors can open.
- * Hinged doors need the passage to be at least as wide as one door leaf to open fully.
+ * Hinged doors need the passage to be at least as wide as one door leaf to open fully; the passage is
+ * comfortable only when it is wider than the leaf (otherwise the open door touches the bed).
  *
  * @param {{ roomDepth: number, bedLength: number, wardrobeDepth: number, doors: 'battente' | 'scorrevole', doorWidth: number }} input cm
  * @param {WardrobeConfig} cfg
@@ -448,12 +454,13 @@ export function checkWardrobe(input, cfg) {
   const hinged = input.doors === 'battente';
   const need = hinged ? Math.max(cfg.hinged.ok, input.doorWidth) : cfg.passage.ok;
   const doorsOpen = !hinged || passage >= input.doorWidth;
+  const doorTouches = hinged && passage <= input.doorWidth;
   const slidingLevel = fits ? levelFor(passage, cfg.passage) : 'bad';
   /** @type {Level} */
   let level = 'bad';
   if (!fits) level = 'bad';
   else if (!hinged) level = slidingLevel;
-  else if (passage >= need) level = 'ok';
+  else if (passage >= need && !doorTouches) level = 'ok';
   else if (doorsOpen && passage >= cfg.passage.warn) level = 'warn';
   return {
     fits,
@@ -462,6 +469,7 @@ export function checkWardrobe(input, cfg) {
     need,
     missing: r1(Math.max(0, need - passage)),
     doorsOpen,
+    doorTouches,
     maxDepth: r1(input.roomDepth - input.bedLength - need),
     slidingLevel,
   };
@@ -482,6 +490,33 @@ export function wardrobeDepthAdvice(maxDepth, cfg) {
   return 'standard';
 }
 
+/** A capacity counts for "fino a …" only when at least this many fitting models have it. */
+export const CAP_MIN_MODELS = 10;
+
+/**
+ * Robust "up to" capacity of the models that fit, so one odd product sheet cannot set it:
+ * the largest capacity held by at least CAP_MIN_MODELS models; when no single capacity has that many,
+ * the largest capacity that at least CAP_MIN_MODELS models reach. 0 when fewer than CAP_MIN_MODELS
+ * models fit (too few to say "fino a …").
+ *
+ * @param {Map<number, number>} counts capacity -> models
+ * @returns {number}
+ */
+export function robustMax(counts) {
+  const caps = [...counts.keys()].sort((a, b) => b - a);
+  const held = caps.find((c) => (counts.get(c) ?? 0) >= CAP_MIN_MODELS);
+  if (held !== undefined) return held;
+  let seen = 0;
+  for (const c of caps) {
+    seen += counts.get(c) ?? 0;
+    if (seen >= CAP_MIN_MODELS) return c;
+  }
+  return 0;
+}
+
+/** @param {Map<number, number>} m @param {number} cap @param {number} n */
+const addCount = (m, cap, n) => m.set(cap, (m.get(cap) ?? 0) + n);
+
 /**
  * @typedef {object} WasherConfig
  * @property {{ side: number, back: number, front: number }} clearance Recommended free space (cm) on each side, behind, in front.
@@ -497,8 +532,9 @@ export function wardrobeDepthAdvice(maxDepth, cfg) {
  * @property {number} total Models of this category.
  * @property {number} comfy Models that fit with the recommended space around them.
  * @property {number} tight Models that fit only without that space (0 < margin < recommended).
- * @property {number} maxKgComfy Largest capacity that fits with the recommended space (0 = none).
- * @property {number} maxKgTight Largest capacity that fits at all (0 = none).
+ * @property {number} maxKgComfy Capacity "up to" that fits with the recommended space (robustMax; 0 = none or
+ *   fewer than CAP_MIN_MODELS models).
+ * @property {number} maxKgTight Same, for models that fit at all.
  * @property {boolean} lidBlocked Top loader under a worktop: the lid cannot open.
  */
 
@@ -513,6 +549,8 @@ export function wardrobeDepthAdvice(maxDepth, cfg) {
  * @property {number} total Models in the data.
  * @property {number} comfy Models that fit with the recommended space.
  * @property {number} tight Models that fit only without it.
+ * @property {boolean} few The suggested type fits with fewer than CAP_MIN_MODELS models (unusual sheets): level is
+ *   at most warn and the UI does not name the type.
  */
 
 /**
@@ -530,10 +568,13 @@ export function fitWashers(input, cfg) {
   const height = input.height ?? Infinity;
   const categories = cfg.categories.map((c) => ({ id: c.id, label: c.label, short: c.short, total: 0, comfy: 0, tight: 0, maxKgComfy: 0, maxKgTight: 0, lidBlocked: false }));
   const byId = new Map(categories.map((c) => [c.id, c]));
+  /** @type {Map<string, { comfy: Map<number, number>, any: Map<number, number> }>} */
+  const kgs = new Map(categories.map((c) => [c.id, { comfy: new Map(), any: new Map() }]));
   for (const row of cfg.models.rows) {
     const [w, d, h, kg, id, n] = /** @type {[number, number, number, number, string, number]} */ (row);
     const cat = byId.get(id);
-    if (!cat) continue;
+    const kgCount = kgs.get(id);
+    if (!cat || !kgCount) continue;
     cat.total += n;
     if (w > input.width || d > input.depth || h > height) continue;
     if (id === 'alto' && input.height !== undefined) {
@@ -542,23 +583,31 @@ export function fitWashers(input, cfg) {
     }
     if (w <= maxWidth && d <= maxDepth) {
       cat.comfy += n;
-      cat.maxKgComfy = Math.max(cat.maxKgComfy, kg);
+      addCount(kgCount.comfy, kg, n);
     } else {
       cat.tight += n;
     }
-    cat.maxKgTight = Math.max(cat.maxKgTight, kg);
+    addCount(kgCount.any, kg, n);
+  }
+  for (const cat of categories) {
+    const k = kgs.get(cat.id);
+    if (!k) continue;
+    cat.maxKgComfy = robustMax(k.comfy);
+    cat.maxKgTight = robustMax(k.any);
   }
   const sum = (/** @type {'total'|'comfy'|'tight'} */ k) => categories.reduce((a, c) => a + c[k], 0);
   const front = ['standard', 'maxi', 'slim', 'incasso'].map((id) => byId.get(id)).filter((c) => c !== undefined);
   const top = byId.get('alto');
   /** @type {{ id: string, comfy: boolean } | null} */
   let best = null;
-  const pick = (/** @type {WasherCategoryFit[]} */ list, /** @type {'comfy'|'tight'} */ k) => list.find((c) => c[k] > 0);
+  // A type with enough models first, so a handful of odd sheets does not decide the suggestion.
+  const pick = (/** @type {WasherCategoryFit[]} */ list, /** @type {'comfy'|'tight'} */ k) => list.find((c) => c[k] >= CAP_MIN_MODELS) || list.find((c) => c[k] > 0);
   const found = pick(front, 'comfy') || pick(front, 'tight') || (top && top.comfy > 0 ? top : undefined) || (top && top.tight > 0 ? top : undefined);
   if (found) best = { id: found.id, comfy: found.comfy > 0 };
+  const few = found ? (found.comfy > 0 ? found.comfy : found.tight) < CAP_MIN_MODELS : false;
   /** @type {Level} */
-  const level = !best ? 'bad' : best.comfy ? 'ok' : 'warn';
-  return { level, best, categories, maxWidth, maxDepth, total: sum('total'), comfy: sum('comfy'), tight: sum('tight') };
+  const level = !best ? 'bad' : best.comfy && !few ? 'ok' : 'warn';
+  return { level, best, categories, maxWidth, maxDepth, total: sum('total'), comfy: sum('comfy'), tight: sum('tight'), few };
 }
 
 /**
@@ -584,8 +633,8 @@ export function fitWashers(input, cfg) {
  * @property {number} total Models of this category.
  * @property {number} comfy Models that fit with the recommended space around them.
  * @property {number} tight Models that fit only without that space.
- * @property {number} maxCapComfy Largest capacity that fits with the recommended space, among capacities
- *   with at least CAP_MIN_MODELS models (so one odd product sheet cannot set it); 0 = none.
+ * @property {number} maxCapComfy Capacity "up to" that fits with the recommended space (robustMax, so one odd
+ *   product sheet cannot set it); 0 = none or fewer than CAP_MIN_MODELS models.
  * @property {number} maxCapTight Same, for models that fit at all.
  * @property {number} maxHeightComfy Tallest model that fits with the recommended space (cm, 0 = none).
  */
@@ -603,6 +652,8 @@ export function fitWashers(input, cfg) {
  * @property {number} total
  * @property {number} comfy
  * @property {number} tight
+ * @property {boolean} few The suggested category fits with fewer than CAP_MIN_MODELS models (unusual sheets): level
+ *   is at most warn and the UI does not name the category.
  */
 
 /**
@@ -610,18 +661,6 @@ export function fitWashers(input, cfg) {
  * unusual models (e.g. 8 of 6.720 standard fridges are only 52 cm wide) does not make it a fit.
  */
 export const TYPICAL_SHARE = 0.2;
-
-/** A capacity counts for "fino a …" only when at least this many fitting models have it. */
-export const CAP_MIN_MODELS = 10;
-
-/**
- * Largest capacity held by at least CAP_MIN_MODELS models (else the largest one; 0 when empty).
- * @param {Map<number, number>} counts capacity -> models
- */
-function robustMax(counts) {
-  const caps = [...counts.keys()].sort((a, b) => b - a);
-  return caps.find((c) => (counts.get(c) ?? 0) >= CAP_MIN_MODELS) ?? caps[0] ?? 0;
-}
 
 /**
  * Which appliances on sale (EPREL study) fit a space: the width needs `side` cm free on both sides,
@@ -642,7 +681,6 @@ export function fitAppliances(input, cfg) {
   const byId = new Map(categories.map((c) => [c.id, c]));
   /** @type {Map<string, { comfy: Map<number, number>, any: Map<number, number> }>} */
   const caps = new Map(categories.map((c) => [c.id, { comfy: new Map(), any: new Map() }]));
-  const add = (/** @type {Map<number, number>} */ m, /** @type {number} */ cap, /** @type {number} */ n) => m.set(cap, (m.get(cap) ?? 0) + n);
   for (const row of cfg.models.rows) {
     const [w, d, h, cap, id, n] = /** @type {[number, number, number, number, string, number]} */ (row);
     const cat = byId.get(id);
@@ -654,12 +692,12 @@ export function fitAppliances(input, cfg) {
     if (w > input.width || !deep || h > input.height) continue;
     if (w <= maxWidth && deepComfy && h <= maxHeight) {
       cat.comfy += n;
-      add(capCount.comfy, cap, n);
+      addCount(capCount.comfy, cap, n);
       cat.maxHeightComfy = Math.max(cat.maxHeightComfy, h);
     } else {
       cat.tight += n;
     }
-    add(capCount.any, cap, n);
+    addCount(capCount.any, cap, n);
   }
   for (const cat of categories) {
     const c = caps.get(cat.id);
@@ -677,15 +715,34 @@ export function fitAppliances(input, cfg) {
   ];
   /** @type {{ id: string, comfy: boolean } | null} */
   let best = null;
+  let few = false;
   for (const [test, comfy] of steps) {
     const c = categories.find(test);
     if (c) {
       best = { id: c.id, comfy };
+      few = (comfy ? c.comfy : c.comfy + c.tight) < CAP_MIN_MODELS;
       break;
     }
   }
   /** @type {Level} */
-  const level = !best ? 'bad' : best.comfy ? 'ok' : 'warn';
+  const level = !best ? 'bad' : best.comfy && !few ? 'ok' : 'warn';
   const sum = (/** @type {'total'|'comfy'|'tight'} */ k) => categories.reduce((a, c) => a + c[k], 0);
-  return { level, best, categories, maxWidth, maxDepth, maxHeight, total: sum('total'), comfy: sum('comfy'), tight: sum('tight') };
+  return { level, best, categories, maxWidth, maxDepth, maxHeight, total: sum('total'), comfy: sum('comfy'), tight: sum('tight'), few };
+}
+
+/**
+ * Model rows of an appliance, from the compact column form the page inlines ({ cols: [widths, depths, …] },
+ * see qm_tool_client_data() in inc/tool.php) or the row form of data/items/*.json.
+ *
+ * @param {{ rows?: (number|string)[][], cols?: (number|string)[][] }} models
+ * @returns {(number|string)[][]}
+ */
+export function unpackRows(models) {
+  if (models.rows) return models.rows;
+  const cols = models.cols || [];
+  const n = cols[0]?.length ?? 0;
+  /** @type {(number|string)[][]} */
+  const rows = [];
+  for (let i = 0; i < n; i++) rows.push(cols.map((c) => c[i]));
+  return rows;
 }

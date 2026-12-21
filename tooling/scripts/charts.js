@@ -202,7 +202,7 @@ function sheetsOver(pairs) {
 }
 
 const bed = item('bed');
-const bedSizes = bed.sizes.filter((/** @type {{id:string}} */ s) => !['matrimoniale-200', 'matrimoniale-largo', 'singolo-largo-200', 'una-piazza-e-mezza-200', 'francese-200'].includes(s.id));
+const bedSizes = bed.sizes.filter((/** @type {{id:string}} */ s) => !['matrimoniale-200', 'matrimoniale-largo', 'singolo-largo', 'singolo-200', 'singolo-largo-200', 'una-piazza-e-mezza-200', 'francese-200'].includes(s.id));
 /** @param {string} id */
 const bedChart = (id) => {
   const s = bed.sizes.find((/** @type {{id:string}} */ x) => x.id === id);

@@ -111,3 +111,12 @@ test('footprints on the king, distanza and ingombro pages come from the study', 
   const mat = read('misure-letto-matrimoniale');
   assert.ok(mat.includes(`I matrimoniali 160 × 190 imbottiti del campione occupano in mediana **${i190.outerWidth} × ${i190.outerLength} cm**`), 'matrimoniale: imbottito');
 });
+
+test('bed.json bySize rows are the study medians per size and type (K-01/K-02 tool hints)', () => {
+  const rows = outerBySize(study.beds).map((r) => [r.width, r.length, r.type, r.count, r.outerWidth, r.outerLength]);
+  assert.deepEqual(bed.frame.bySize.rows, rows);
+  assert.equal(bed.frame.bySize.source, 'studio-ingombro-letti');
+  const find = (/** @type {string} */ type) => rows.find((r) => r[0] === 160 && r[1] === 190 && r[2] === type);
+  assert.deepEqual(find('contenitore')?.slice(4), [176, 209], 'wardrobe tool hint: 160 × 190 with storage');
+  assert.deepEqual(find('imbottito')?.slice(4), [194, 210], 'padded 160 × 190 note');
+});

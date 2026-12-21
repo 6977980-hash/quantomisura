@@ -85,6 +85,30 @@ function qm_tool_data( $type ) {
 }
 
 /**
+ * Item data as the page inlines it: appliance model rows go out as columns
+ * ({"cols": [[widths], [depths], …]}), about a third smaller gzipped, so the fridge page stays
+ * under the 30 KB JS budget. assets/js/calc.js unpackRows() turns them back into rows.
+ *
+ * @param array $data Item data from qm_tool_data().
+ * @return array
+ */
+function qm_tool_client_data( $data ) {
+	if ( empty( $data['models']['rows'] ) || ! is_array( $data['models']['rows'] ) ) {
+		return $data;
+	}
+	$rows = $data['models']['rows'];
+	$cols = array();
+	foreach ( $rows as $row ) {
+		foreach ( array_values( (array) $row ) as $i => $value ) {
+			$cols[ $i ][] = $value;
+		}
+	}
+	unset( $data['models']['rows'] );
+	$data['models']['cols'] = $cols;
+	return $data;
+}
+
+/**
  * Load the tool modules (once). calc.js is mapped as the bare specifier "qm-calc" through
  * the WordPress import map, so both files keep their own content-hash URL.
  */
@@ -220,7 +244,7 @@ function qm_tool_fields( $type, $variant ) {
 		case 'wardrobe':
 			return '<div class="qm-tool__row">'
 				. qm_tool_cm_field( 'qm-war-room', 'Profondità della stanza (cm)', 'Dalla parete della testata alla parete dell\'armadio.' )
-				. qm_tool_cm_field( 'qm-war-bed', 'Lunghezza totale del letto (cm)', 'Con la struttura: per un matrimoniale 160 × 190 circa 205 cm.' )
+				. qm_tool_cm_field( 'qm-war-bed', 'Lunghezza totale del letto (cm)', qm_tool_bed_length_hint() )
 				. '</div><div class="qm-tool__row">'
 				. qm_tool_cm_field( 'qm-war-depth', 'Profondità dell\'armadio (cm)', 'Se non la sai lascia vuoto: usiamo 60 cm.' )
 				. qm_tool_select(
@@ -275,6 +299,21 @@ function qm_tool_fields( $type, $variant ) {
 }
 
 /**
+ * Hint under the wardrobe tool's bed length: the study median length of a 160 × 190 bed with storage
+ * (data/items/bed.json frame.bySize), so the hint and the bed-frame study say the same number.
+ *
+ * @return string
+ */
+function qm_tool_bed_length_hint() {
+	foreach ( (array) ( qm_tool_data( 'bed' )['frame']['bySize']['rows'] ?? array() ) as $row ) {
+		if ( 160 === $row[0] && 190 === $row[1] && 'contenitore' === $row[2] ) {
+			return sprintf( 'Con la struttura: un matrimoniale 160 × 190 con contenitore è lungo circa %s cm (mediana del nostro studio).', number_format_i18n( $row[5] ) );
+		}
+	}
+	return 'Con la struttura, non solo il materasso: la misura è nella scheda del letto.';
+}
+
+/**
  * HTML of the tool box.
  *
  * @param string $item Item key from front matter "item" (e.g. bed, bed-matrimoniale). '' = universal tool (home).
@@ -288,7 +327,7 @@ function qm_tool( $item = '' ) {
 	$data   = array();
 	$panels = '';
 	foreach ( $types as $type ) {
-		$data[ $type ] = qm_tool_data( $type );
+		$data[ $type ] = qm_tool_client_data( qm_tool_data( $type ) );
 		$is_active     = $type === $active;
 		$panels       .= sprintf(
 			'<fieldset class="qm-tool__panel" data-qm-panel="%1$s"%2$s><legend class="qm-sr">%3$s</legend>%4$s</fieldset>',

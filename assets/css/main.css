@@ -158,6 +158,8 @@ select.qm-input{appearance:auto}
 .qm-result--ok{color:var(--c-ok);background:var(--c-ok-soft)}
 .qm-result--warn{color:var(--c-warn);background:var(--c-warn-soft)}
 .qm-result--bad{color:var(--c-bad);background:var(--c-bad-soft)}
+.qm-result--stale>:not(.qm-result__stale){opacity:.5}
+.qm-result__stale{margin:0 0 var(--s-2);font-weight:700;color:var(--c-ink)}
 
 /* ---------- Ad slots (space reserved: no layout shift) ---------- */
 .qm-ad{display:flex;flex-direction:column;min-height:var(--ad-h);margin:var(--s-7) 0;background:var(--c-surface);border-radius:var(--r);overflow:hidden}
