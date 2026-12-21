@@ -7,10 +7,10 @@ template: templates/page-misura.php
 parent: camera-da-letto
 next: misure-letto-matrimoniale
 related: misure-letto-matrimoniale, ingombro-letto, misure-letto-alla-francese, misure-letto-una-piazza-e-mezza, misure-letto-singolo
-checked: 2026-12-20
+checked: 2026-12-21
 item: wardrobe
 image: assets/img/charts/distanza-letto-armadio.webp
-image_alt: Disegno in scala visto dall'alto: letto matrimoniale con contenitore lungo 199 cm, passaggio di 70 cm e armadio profondo 60 cm contro la parete di fronte
+image_alt: Disegno in scala visto dall'alto: letto matrimoniale 160 × 190 con contenitore lungo 209 cm, passaggio di 70 cm e armadio profondo 60 cm contro la parete di fronte
 menu_order: 5
 status: publish
 review: pending
@@ -32,7 +32,7 @@ Tra il letto e l'armadio conviene lasciare un passaggio di **circa 70 cm** con a
 
 Il conto è una sottrazione: **profondità della stanza − lunghezza totale del letto − profondità dell'armadio**. Misura la stanza dalla parete della testata alla parete dove va l'armadio, e usa la lunghezza esterna del letto, struttura compresa, non quella del materasso.
 
-Esempio: in una stanza profonda 320 cm, un matrimoniale 160 × 190 con contenitore è lungo circa 199 cm (la mediana del nostro [studio sull'ingombro dei letti](/ingombro-letto/)) e un armadio standard è profondo 60 cm. Restano 320 − 199 − 60 = **61 cm**: si passa, ma stretti: per un passaggio comodo di 70 cm mancano 9 cm, e con ante a battente (80 cm) ne mancano 19. Con un letto imbottito, lungo in mediana circa 210 cm, ne restano solo 50.
+Esempio: in una stanza profonda 330 cm, un matrimoniale 160 × 190 con contenitore è lungo circa 209 cm (la mediana dei letti di questa misura nel nostro [studio sull'ingombro dei letti](/ingombro-letto/)) e un armadio standard è profondo 60 cm. Restano 330 − 209 − 60 = **61 cm**: si passa, ma stretti: per un passaggio comodo di 70 cm mancano 9 cm, e con ante a battente (80 cm) ne mancano 19. Un letto imbottito della stessa misura è lungo in mediana 210 cm: ne restano 60.
 
 ## Ante a battente o scorrevoli?
 

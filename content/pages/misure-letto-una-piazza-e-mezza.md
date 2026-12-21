@@ -39,7 +39,7 @@ Per una notte sì, ma è stretto: in due si hanno **60 cm a testa**, meno degli 
 
 ## Quanto spazio serve intorno al letto?
 
-Conviene lasciare **almeno 60 cm** liberi sul lato da cui si sale; in una stanza piccola si scende a circa 50 cm. Un letto da 120 cm appoggiato alla parete su un lato occupa quindi circa 180 cm di larghezza della stanza, più l'[ingombro della struttura](/ingombro-letto/). Tra letto e armadio un passaggio di **70 cm** è considerato ideale.
+Conviene lasciare **almeno 60 cm** liberi sul lato da cui si sale; in una stanza piccola si scende a circa 50 cm. Un letto da 120 cm appoggiato alla parete su un lato occupa quindi circa 180 cm di larghezza della stanza, più l'[ingombro della struttura](/ingombro-letto/). Tra letto e armadio serve un passaggio di circa **70 cm** con ante scorrevoli, **80–100 cm** con ante a battente.
 
 <!-- qm:ad -->
 
