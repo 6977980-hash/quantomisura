@@ -196,7 +196,7 @@ test('home: short answer above the tool, the tool title on the first phone scree
   await expect(page.locator('.qm-home__guide table a').first()).toBeVisible();
 });
 
-test('bedroom planner: example plan, drag, rotate, overlap and door checks', async ({ page }) => {
+test('bedroom planner: example plan, drag, rotate, overlap and door checks', async ({ page, isMobile }) => {
   await page.goto('/progettare-camera-da-letto/');
   const plan = page.locator('#pianta');
   // Example: 350 × 400 room, double bed with storage frame (172 × 199), nightstands, wardrobe, door.
@@ -221,21 +221,29 @@ test('bedroom planner: example plan, drag, rotate, overlap and door checks', asy
   await expect(plan.locator('.qm-result')).toHaveAttribute('data-qm-level', 'bad');
   await expect(plan.locator('.qm-result')).toContainText('14 m²');
 
-  // Start again, then drag the wardrobe onto the bed: overlap is reported.
+  // Start again, then move the wardrobe onto the bed (keyboard): overlap is reported.
   await page.fill('#qm-plan-d', '400');
   await page.locator('#qm-plan-d').dispatchEvent('change');
   await plan.locator('.qm-plan__reset').click();
   await expect(plan.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
-  const wardrobe = plan.locator('.qm-plan__item--wardrobe .qm-plan__body');
-  const from = await wardrobe.boundingBox();
-  const to = await plan.locator('.qm-plan__item--bed .qm-plan__body').boundingBox();
-  if (!from || !to) throw new Error('no boxes');
-  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 8 });
-  await page.mouse.up();
+  await plan.locator('.qm-plan__item--wardrobe').focus();
+  for (let i = 0; i < 15; i++) await page.keyboard.press('Shift+ArrowUp');
   await expect(plan.locator('.qm-result')).toHaveAttribute('data-qm-level', 'bad');
   await expect(plan.locator('.qm-result')).toContainText('si sovrappongono');
+
+  // Mouse drag (desktop): back down, the overlap goes away.
+  if (!isMobile) {
+    await plan.locator('.qm-plan__stage').scrollIntoViewIfNeeded();
+    const box = await plan.locator('.qm-plan__item--wardrobe .qm-plan__body').boundingBox();
+    const stage = await plan.locator('.qm-plan__stage').boundingBox();
+    if (!box || !stage) throw new Error('no boxes');
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width / 2, stage.y + stage.height - 5, { steps: 8 });
+    await page.mouse.up();
+    await expect(plan.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
+    await plan.locator('.qm-plan__item--wardrobe').focus();
+  }
 
   // Rotate button on the selected item and remove it.
   await plan.locator('.qm-plan__sel button', { hasText: 'Ruota 90°' }).click();
