@@ -35,7 +35,7 @@ Le misure più comuni in vendita in Italia. Ogni voce porta alla pagina con la t
 
 ## Come si usa lo strumento «Ci sta?»
 
-1. **Scegli cosa vuoi controllare**: letto, materasso, piatto doccia, porta interna, tavolo da pranzo, letto e armadio, lavatrice o lavastoviglie.
+1. **Scegli cosa vuoi controllare**: letto, materasso, piatto doccia, porta interna, tavolo da pranzo, letto e armadio, lavatrice, frigorifero o lavastoviglie. Per lavatrice, frigorifero e lavastoviglie puoi partire da un esempio e poi cambiare le misure.
 2. **Scegli la misura o il tipo** quando lo strumento lo chiede, per esempio la misura del materasso o il tipo di letto.
 3. **Scrivi le misure del tuo spazio in centimetri**: per una parete di 3,50 m scrivi 350.
 4. **Premi «Verifica»** e leggi il risultato: ti dice se ci sta, se lo spazio intorno è comodo o solo al limite e, quando serve, quale misura standard entra.

@@ -1,18 +1,19 @@
 # QuantoMisura theme folder: only public assets are served.
 # Everything else (docs, tests, content, data JSON, package files, PHP, dotfiles) is denied.
+# assets/data/*.json = item data the home tool fetches on demand (inc/tool.php qm_tool_lazy_types()).
 # Works on Apache (wp-env) and LiteSpeed (Hostinger). Tested in tests/e2e/htaccess.spec.js.
 
 Options -Indexes
 
 <IfModule mod_rewrite.c>
 	RewriteEngine On
-	RewriteRule ^(assets/.+\.(css|js|mjs|svg|webp|avif|png|jpe?g|gif|ico|woff2)|style\.css|screenshot\.png)$ - [L]
+	RewriteRule ^(assets/.+\.(css|js|mjs|svg|webp|avif|png|jpe?g|gif|ico|woff2)|assets/data/[a-z-]+\.json|style\.css|screenshot\.png)$ - [L]
 	RewriteRule ^ - [F]
 </IfModule>
 
 # Public assets are versioned (?v=<file hash>, qm_asset_url()), so browsers may keep them a year.
 <IfModule mod_headers.c>
-	<FilesMatch "\.(css|js|mjs|svg|webp|avif|png|jpe?g|gif|ico|woff2)$">
+	<FilesMatch "\.(css|js|mjs|json|svg|webp|avif|png|jpe?g|gif|ico|woff2)$">
 		Header set Cache-Control "public, max-age=31536000, immutable"
 	</FilesMatch>
 </IfModule>
