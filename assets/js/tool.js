@@ -182,6 +182,16 @@ function bedTable(list, chosen, centre) {
   return wrap;
 }
 
+/**
+ * Turn the inlined or fetched columns of model data back into rows.
+ * @param {ItemData} item
+ * @returns {ItemData}
+ */
+function prep(item) {
+  if (item.models) item.models = { ...item.models, rows: unpackRows(item.models) };
+  return item;
+}
+
 class Tool {
   /** @param {HTMLElement} root */
   constructor(root) {
@@ -196,15 +206,30 @@ class Tool {
     this.out = out;
     /** @type {Record<string, ItemData>} */
     this.data = JSON.parse(json.textContent || '{}');
-    for (const item of Object.values(this.data)) {
-      if (item.models) item.models = { ...item.models, rows: unpackRows(item.models) };
-    }
+    for (const item of Object.values(this.data)) prep(item);
+    /** @type {Record<string, Promise<void>>} Data being fetched (panels with data-qm-src). */
+    this.loads = {};
     this.picker = /** @type {HTMLSelectElement | null} */ (root.querySelector('#qm-tool-type'));
     this.form.addEventListener('submit', (e) => {
       e.preventDefault();
       this.run();
     });
     this.picker?.addEventListener('change', () => this.switchPanel());
+    // Data not inlined (the fridge): fetch it as soon as the user starts on that panel.
+    this.form.addEventListener('focusin', () => this.load(this.type));
+    this.picker?.addEventListener('change', () => this.load(this.type));
+    // I-04: an example button fills the panel's fields and runs the check.
+    this.form.addEventListener('click', (e) => {
+      const btn = e.target instanceof Element ? e.target.closest('[data-qm-ex]') : null;
+      const panel = btn?.closest('.qm-tool__panel');
+      if (!(btn instanceof HTMLElement) || !panel) return;
+      for (const input of panel.querySelectorAll('input')) input.value = '';
+      for (const [id, value] of Object.entries(JSON.parse(btn.dataset.qmEx || '{}'))) {
+        const field = panel.querySelector(`#${id}`);
+        if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) field.value = String(value);
+      }
+      this.run();
+    });
     // A result stays on screen after the inputs change: mark it out of date (no auto-recalculation).
     const stale = (/** @type {Event} */ e) => {
       if (e.target !== this.picker) this.markStale();
@@ -317,10 +342,40 @@ class Tool {
     return field ? field.value : '';
   }
 
+  /**
+   * Fetch the data of a panel that has none inlined (data-qm-src: the fridge, inc/tool.php).
+   * @param {string} type
+   * @returns {Promise<void>}
+   */
+  load(type) {
+    const panel = this.root.querySelector(`[data-qm-panel="${type}"]`);
+    const src = panel instanceof HTMLElement ? panel.dataset.qmSrc : '';
+    if (this.data[type] || !src) return Promise.resolve();
+    this.loads[type] ||= fetch(src)
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then((item) => {
+        this.data[type] = prep(item);
+      })
+      .catch(() => {
+        delete this.loads[type];
+      });
+    return this.loads[type];
+  }
+
   run() {
     const type = this.type;
     const data = this.data[type];
-    if (!data) return;
+    if (!data) {
+      const panel = this.root.querySelector(`[data-qm-panel="${type}"]`);
+      if (!(panel instanceof HTMLElement) || !panel.dataset.qmSrc) return;
+      this.show(el('p', 'qm-tool__hint', 'Carico i dati…'));
+      this.load(type).then(() => {
+        if (this.type !== type) return;
+        if (this.data[type]) this.run();
+        else this.show(el('p', 'qm-tool__hint qm-tool__hint--err', 'Non riesco a caricare i dati: controlla la connessione e riprova.'));
+      });
+      return;
+    }
     /** @type {HTMLElement | null} */
     let node = null;
     if (type === 'bed') node = this.bed(data);
@@ -336,8 +391,42 @@ class Tool {
       node = el('p', 'qm-tool__hint qm-tool__hint--err', 'Controlla i valori segnati in rosso.');
       const first = this.root.querySelector('[aria-invalid="true"]');
       if (first instanceof HTMLElement) first.focus();
+    } else if (navigator.clipboard) {
+      node.append(this.copyButton(node));
     }
     this.show(node);
+  }
+
+  /**
+   * I-05: "Copia risultato" copies the inputs and the result as plain text with the page address
+   * (no result in the URL, so nothing new to index).
+   * @param {HTMLElement} box
+   * @returns {HTMLElement}
+   */
+  copyButton(box) {
+    const panel = this.root.querySelector('.qm-tool__panel:not([hidden])');
+    const lines = [`Ci sta? ${panel?.querySelector('legend')?.textContent || ''}`];
+    for (const field of panel?.querySelectorAll('input, select') || []) {
+      const label = this.root.querySelector(`label[for="${field.id}"]`)?.textContent;
+      const value = field instanceof HTMLSelectElement
+        ? field.selectedOptions[0]?.textContent
+        : /** @type {HTMLInputElement} */ (field).value.trim();
+      if (label && value) lines.push(`${label}: ${value}`);
+    }
+    lines.push('');
+    for (const node of box.querySelectorAll('.qm-result__head, .qm-result__list li, .qm-result__note')) {
+      lines.push(`${node.tagName === 'LI' ? '- ' : ''}${node.textContent}`);
+    }
+    lines.push('', location.origin + location.pathname);
+    const btn = el('button', 'qm-chip qm-result__copy', 'Copia risultato');
+    btn.setAttribute('type', 'button');
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(lines.join('\n')).then(
+        () => { btn.textContent = 'Copiato'; },
+        () => { btn.textContent = 'Copia non riuscita'; },
+      );
+    });
+    return btn;
   }
 
   /** @param {ItemData} data */

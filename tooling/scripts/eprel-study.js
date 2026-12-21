@@ -13,6 +13,7 @@
  * fetch ignores, download the same pages with curl into tooling/.cache/eprel/<group>-<page>.json.
  * The page numbers and the tool data are recomputed here, never typed by hand
  * (tests/unit/eprel-study.test.js checks the page, the tool data and the source quote).
+ * After a fridge build also run `npm run client-data` (assets/data/fridge.json, fetched by the tool).
  */
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from 'node:fs';
 

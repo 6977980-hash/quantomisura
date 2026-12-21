@@ -34,11 +34,12 @@ const BLOCKED = [
   '/front-page.php',
   '/data/items/example.json',
   '/data/items/bed.json',
+  '/data/items/fridge.json',
   '/content/sources.json',
   '/content/site.json',
 ];
 
-const ALLOWED = ['/style.css', '/assets/css/main.css', '/assets/js/calc.js', '/assets/js/tool.js', '/assets/js/ads.js', '/assets/img/favicon.svg', '/assets/img/logo.png'];
+const ALLOWED = ['/style.css', '/assets/data/fridge.json', '/assets/css/main.css', '/assets/js/calc.js', '/assets/js/tool.js', '/assets/js/ads.js', '/assets/img/favicon.svg', '/assets/img/logo.png'];
 
 test.describe('theme .htaccess', () => {
   for (const path of BLOCKED) {
