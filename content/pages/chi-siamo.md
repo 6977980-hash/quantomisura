@@ -7,7 +7,7 @@ menu_order: 1
 status: publish
 review: pending
 ---
-**QuantoMisura** è un sito indipendente sulle misure della casa: letti, materassi, piatti doccia, porte, tavoli. È nato nel 2026 con un'idea semplice: quando stai per comprare un mobile, ti serve una risposta chiara (quanto misura?) e un modo veloce per capire se entra nel tuo spazio (ci sta?).
+**QuantoMisura** è un sito indipendente sulle misure della casa: letti, materassi, lenzuola, piatti doccia, porte, tavoli, lavatrici, frigoriferi e lavastoviglie. È nato nel 2026 con un'idea semplice: quando stai per comprare un mobile, ti serve una risposta chiara (quanto misura?) e un modo veloce per capire se entra nel tuo spazio (ci sta?).
 
 ## Chi cura il sito
 

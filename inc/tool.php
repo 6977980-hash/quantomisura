@@ -4,8 +4,9 @@
  * item data inlined as JSON (the .htaccess blocks /data), and the two ES modules
  * (assets/js/calc.js = pure maths, assets/js/tool.js = UI) loaded only where the tool is.
  *
- * Front matter "item" picks the tool: bed, mattress, shower, door, table, wardrobe, washer, fridge, dishwasher. A suffix preselects a
- * size: "bed-matrimoniale" = bed tool with the double bed selected. '' = universal tool (home).
+ * Front matter "item" picks the tool: bed, mattress, shower, door, table, chair, wardrobe, washer, fridge, dishwasher. A suffix
+ * preselects a size: "bed-matrimoniale" = bed tool with the double bed selected. Several tools joined by "_" ("chair_table")
+ * share one box with a picker, the first one open. '' = universal tool (home).
  *
  * @package QuantoMisura
  */
@@ -24,6 +25,7 @@ function qm_tool_types() {
 		'shower'     => 'Piatto doccia',
 		'door'       => 'Porta interna',
 		'table'      => 'Tavolo da pranzo',
+		'chair'      => 'Altezza sedia e tavolo',
 		'wardrobe'   => 'Letto e armadio',
 		'washer'     => 'Lavatrice',
 		'fridge'     => 'Frigorifero',
@@ -32,13 +34,173 @@ function qm_tool_types() {
 }
 
 /**
- * Tool types in the universal tool on the home page. The fridge table (thousands of EPREL models)
- * is too heavy to inline on every home page view: it lives on its own page only.
+ * Tool types whose data is not inlined (I-03): the fridge table (thousands of EPREL models, ~8 KB
+ * gzipped) would push the home page and the fridge page over the 30 KB JS budget. Their panel
+ * carries data-qm-src instead, and assets/js/tool.js fetches the data when the user starts on that
+ * panel (first focus, picker choice, example or "Verifica"). The file is assets/data/<type>.json
+ * (the .htaccess blocks /data), written by tooling/scripts/client-data.js;
+ * tests/unit/client-data.test.js checks it matches data/items.
  *
  * @return string[]
  */
-function qm_tool_home_types() {
-	return array_values( array_diff( array_keys( qm_tool_types() ), array( 'fridge' ) ) );
+function qm_tool_lazy_types() {
+	return array( 'fridge' );
+}
+
+/**
+ * Example spaces for the appliance tools (I-04): a label and the field values it fills in.
+ * They are only sample inputs (the user's space), not product sizes or rules: the result comes
+ * from the same EPREL data as a typed-in space.
+ *
+ * @param string $type Tool type.
+ * @return array<int,array{label:string,values:array<string,string>}>
+ */
+function qm_tool_examples( $type ) {
+	$examples = array(
+		'washer'     => array(
+			array(
+				'Spazio piccolo',
+				array(
+					'qm-was-w' => '45',
+					'qm-was-d' => '65',
+				),
+			),
+			array(
+				'Spazio medio',
+				array(
+					'qm-was-w' => '62',
+					'qm-was-d' => '62',
+				),
+			),
+			array(
+				'Sotto un piano',
+				array(
+					'qm-was-w' => '65',
+					'qm-was-d' => '60',
+					'qm-was-h' => '85',
+				),
+			),
+		),
+		'fridge'     => array(
+			array(
+				'Spazio stretto',
+				array(
+					'qm-fri-type' => 'libero',
+					'qm-fri-w'    => '58',
+					'qm-fri-h'    => '180',
+					'qm-fri-d'    => '65',
+				),
+			),
+			array(
+				'Spazio medio',
+				array(
+					'qm-fri-type' => 'libero',
+					'qm-fri-w'    => '70',
+					'qm-fri-h'    => '190',
+					'qm-fri-d'    => '70',
+				),
+			),
+			array(
+				'Spazio grande',
+				array(
+					'qm-fri-type' => 'libero',
+					'qm-fri-w'    => '100',
+					'qm-fri-h'    => '190',
+					'qm-fri-d'    => '80',
+				),
+			),
+			array(
+				'Nicchia da incasso',
+				array(
+					'qm-fri-type' => 'incasso',
+					'qm-fri-w'    => '56',
+					'qm-fri-h'    => '178',
+					'qm-fri-d'    => '55',
+				),
+			),
+		),
+		'chair'      => array(
+			array(
+				'Tavolo 75, sedia 45',
+				array(
+					'qm-cha-table' => '75',
+					'qm-cha-seat'  => '45',
+				),
+			),
+			array(
+				'Tavolo con fascia e braccioli',
+				array(
+					'qm-cha-table' => '76',
+					'qm-cha-seat'  => '46',
+					'qm-cha-under' => '68',
+					'qm-cha-arms'  => '70',
+				),
+			),
+			array(
+				'Bancone e sgabello',
+				array(
+					'qm-cha-table' => '110',
+					'qm-cha-seat'  => '75',
+				),
+			),
+		),
+		'dishwasher' => array(
+			array(
+				'Vano da 60 cm',
+				array(
+					'qm-dish-type' => 'incasso',
+					'qm-dish-w'    => '60',
+					'qm-dish-h'    => '82',
+					'qm-dish-d'    => '57',
+				),
+			),
+			array(
+				'Vano da 45 cm',
+				array(
+					'qm-dish-type' => 'incasso',
+					'qm-dish-w'    => '45',
+					'qm-dish-h'    => '82',
+					'qm-dish-d'    => '57',
+				),
+			),
+			array(
+				'Sul piano (compatta)',
+				array(
+					'qm-dish-type' => 'libero',
+					'qm-dish-w'    => '55',
+					'qm-dish-h'    => '50',
+					'qm-dish-d'    => '50',
+				),
+			),
+		),
+	);
+	$out      = array();
+	foreach ( $examples[ $type ] ?? array() as $example ) {
+		$out[] = array(
+			'label'  => $example[0],
+			'values' => $example[1],
+		);
+	}
+	return $out;
+}
+
+/**
+ * Example buttons of one tool type ('' when it has none). They fill the fields and run the check
+ * (assets/js/tool.js); the panel's other text fields are emptied first.
+ *
+ * @param string $type Tool type.
+ * @return string
+ */
+function qm_tool_examples_html( $type ) {
+	$buttons = '';
+	foreach ( qm_tool_examples( $type ) as $example ) {
+		$buttons .= sprintf(
+			' <button class="qm-chip" type="button" data-qm-ex="%1$s">%2$s</button>',
+			esc_attr( (string) wp_json_encode( $example['values'] ) ),
+			esc_html( $example['label'] )
+		);
+	}
+	return '' === $buttons ? '' : '<p class="qm-tool__ex"><span class="qm-tool__ex-label">Prova un esempio:</span>' . $buttons . '</p>';
 }
 
 /**
@@ -48,7 +210,7 @@ function qm_tool_home_types() {
  * @return array{type:string,variant:string} type '' = unknown/universal.
  */
 function qm_tool_parse_item( $item ) {
-	$item = sanitize_key( $item );
+	$item = explode( '_', sanitize_key( $item ) )[0];
 	foreach ( array_keys( qm_tool_types() ) as $type ) {
 		if ( $item === $type ) {
 			return array(
@@ -67,6 +229,24 @@ function qm_tool_parse_item( $item ) {
 		'type'    => '',
 		'variant' => '',
 	);
+}
+
+/**
+ * Tool types of one box: one per "_"-separated part of the item key that names a known tool.
+ * Empty for '' (the home page shows them all).
+ *
+ * @param string $item Item key, e.g. "chair_table".
+ * @return string[]
+ */
+function qm_tool_item_types( $item ) {
+	$types = array();
+	foreach ( explode( '_', sanitize_key( $item ) ) as $part ) {
+		$type = qm_tool_parse_item( $part )['type'];
+		if ( '' !== $type && ! in_array( $type, $types, true ) ) {
+			$types[] = $type;
+		}
+	}
+	return $types;
 }
 
 /**
@@ -241,6 +421,14 @@ function qm_tool_fields( $type, $variant ) {
 				. qm_tool_cm_field( 'qm-tab-w', 'Larghezza dello spazio (cm)' )
 				. qm_tool_cm_field( 'qm-tab-l', 'Lunghezza dello spazio (cm)' )
 				. '</div>';
+		case 'chair':
+			return '<div class="qm-tool__row">'
+				. qm_tool_cm_field( 'qm-cha-table', 'Altezza del tavolo (cm)', 'Da terra al piano, sopra.' )
+				. qm_tool_cm_field( 'qm-cha-seat', 'Altezza della seduta (cm)', 'Da terra al centro della seduta.' )
+				. '</div><div class="qm-tool__row">'
+				. qm_tool_cm_field( 'qm-cha-under', 'Spazio sotto il tavolo (cm, facoltativo)', 'Da terra al bordo più basso sotto il piano: fascia o piano.' )
+				. qm_tool_cm_field( 'qm-cha-arms', 'Altezza dei braccioli (cm, facoltativa)', 'Solo per sedie con braccioli: da terra al bracciolo.' )
+				. '</div>';
 		case 'wardrobe':
 			return '<div class="qm-tool__row">'
 				. qm_tool_cm_field( 'qm-war-room', 'Profondità della stanza (cm)', 'Dalla parete della testata alla parete dell\'armadio.' )
@@ -321,19 +509,27 @@ function qm_tool_bed_length_hint() {
  */
 function qm_tool( $item = '' ) {
 	$parsed = qm_tool_parse_item( $item );
-	$types  = '' === $parsed['type'] ? qm_tool_home_types() : array( $parsed['type'] );
-	$active = '' === $parsed['type'] ? 'bed' : $parsed['type'];
+	$home   = '' === $parsed['type'];
+	$types  = $home ? array_keys( qm_tool_types() ) : qm_tool_item_types( $item );
+	$active = $home ? 'bed' : $parsed['type'];
 
 	$data   = array();
 	$panels = '';
 	foreach ( $types as $type ) {
-		$data[ $type ] = qm_tool_client_data( qm_tool_data( $type ) );
-		$is_active     = $type === $active;
-		$panels       .= sprintf(
-			'<fieldset class="qm-tool__panel" data-qm-panel="%1$s"%2$s><legend class="qm-sr">%3$s</legend>%4$s</fieldset>',
+		$src = '';
+		if ( in_array( $type, qm_tool_lazy_types(), true ) ) {
+			$src = ' data-qm-src="' . esc_url( qm_asset_url( 'assets/data/' . $type . '.json' ) ) . '"';
+		} else {
+			$data[ $type ] = qm_tool_client_data( qm_tool_data( $type ) );
+		}
+		$is_active = $type === $active;
+		$panels   .= sprintf(
+			'<fieldset class="qm-tool__panel" data-qm-panel="%1$s"%2$s%3$s><legend class="qm-sr">%4$s</legend>%5$s%6$s</fieldset>',
 			esc_attr( $type ),
+			$src,
 			$is_active ? '' : ' hidden disabled',
 			esc_html( qm_tool_types()[ $type ] ),
+			qm_tool_examples_html( $type ),
 			qm_tool_fields( $type, $is_active ? $parsed['variant'] : '' )
 		);
 	}

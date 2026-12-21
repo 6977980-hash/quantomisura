@@ -23,19 +23,19 @@ Le misure più comuni in vendita in Italia. Ogni voce porta alla pagina con la t
 | [Letto matrimoniale](/misure-letto-matrimoniale/) | 160 × 190 cm (anche 160 × 200) |
 | [Letto king size](/misure-letto-king-size/) | 180 × 200 cm |
 | [Materassi](/misure-materassi/) | stessa misura della rete del letto |
-| [Ingombro del letto](/ingombro-letto/) | la struttura aggiunge in mediana da 8 a 20 cm |
+| [Ingombro del letto](/ingombro-letto/) | la struttura aggiunge di solito da 8 a 20 cm |
 | [Lenzuola matrimoniali](/misure-lenzuola/) | lenzuolo sopra circa 240–270 × 270–300 cm |
 | [Distanza tra letto e armadio](/distanza-letto-armadio/) | circa 70 cm (ante scorrevoli), 80–100 cm (ante a battente) |
 | [Piatto doccia](/misure-piatto-doccia/) | quadrato da 70 × 70 a 100 × 100 cm |
 | [Porta interna](/misure-porta-standard/) | 60, 70, 80 o 90 × 210 cm |
 | [Lavatrice](/misure-lavatrice/) | 60 cm di larghezza, circa 56 cm di profondità, 85 cm di altezza |
-| [Frigorifero](/misure-frigorifero/) | 60 cm di larghezza, circa 60 cm di profondità, alto in mediana 180 cm |
+| [Frigorifero](/misure-frigorifero/) | 60 cm di larghezza, circa 60 cm di profondità, alto di solito 180 cm (valore mediano) |
 | [Lavastoviglie da incasso](/misure-lavastoviglie/) | 60 cm di larghezza (slim 45 cm), 55 cm di profondità, 82 cm di altezza |
 | [Tavolo da pranzo](/altezza-tavolo/) | alto 75–80 cm, sedia con seduta a circa 45 cm |
 
 ## Come si usa lo strumento «Ci sta?»
 
-1. **Scegli cosa vuoi controllare**: letto, materasso, piatto doccia, porta interna, tavolo da pranzo, letto e armadio, lavatrice o lavastoviglie.
+1. **Scegli cosa vuoi controllare**: letto, materasso, piatto doccia, porta interna, tavolo da pranzo, letto e armadio, lavatrice, frigorifero o lavastoviglie. Per lavatrice, frigorifero e lavastoviglie puoi partire da un esempio e poi cambiare le misure.
 2. **Scegli la misura o il tipo** quando lo strumento lo chiede, per esempio la misura del materasso o il tipo di letto.
 3. **Scrivi le misure del tuo spazio in centimetri**: per una parete di 3,50 m scrivi 350.
 4. **Premi «Verifica»** e leggi il risultato: ti dice se ci sta, se lo spazio intorno è comodo o solo al limite e, quando serve, quale misura standard entra.
@@ -55,11 +55,11 @@ Lo strumento è gratuito e non serve registrarsi. Il risultato è una stima basa
 
 ### Le misure di un letto sono quelle del materasso o del letto intero?
 
-Le misure standard, come 160 × 190 cm per il matrimoniale, sono quelle del materasso e della rete. Il letto completo è più grande: nei 154 letti che abbiamo raccolto la struttura aggiunge in mediana da 8 a 20 cm, secondo il tipo di letto.
+Le misure standard, come 160 × 190 cm per il matrimoniale, sono quelle del materasso e della rete. Il letto completo è più grande: nei 154 letti che abbiamo raccolto la struttura aggiunge di solito da 8 a 20 cm (valore mediano), secondo il tipo di letto.
 
 ### Quanto spazio serve intorno a un letto?
 
-Conviene lasciare almeno 60 cm liberi sui lati del letto; in una camera piccola si può scendere a circa 50 cm, ma il passaggio diventa stretto. Tra letto e armadio un passaggio di circa 70 cm è considerato ideale.
+Conviene lasciare almeno 60 cm liberi sui lati del letto; in una camera piccola si può scendere a circa 50 cm, ma il passaggio diventa stretto. Tra letto e armadio serve un passaggio di circa 70 cm con ante scorrevoli, 80–100 cm con ante a battente.
 
 ### Quanto deve essere grande una camera da letto?
 

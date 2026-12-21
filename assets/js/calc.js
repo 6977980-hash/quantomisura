@@ -418,6 +418,52 @@ export function checkTable(input, cfg) {
 }
 
 /**
+ * @typedef {object} ChairConfig
+ * @property {{ ok: number, warn: number, high: number }} gap Table top minus seat height (cm): comfortable
+ *   from ok, "al limite" from warn, higher than the standard combinations above high.
+ */
+
+/**
+ * @typedef {object} ChairResult
+ * @property {number} gap Table top minus seat height (cm).
+ * @property {'low' | 'tight' | 'ok' | 'high'} gapKind low = less than gap.warn; tight = between warn and ok;
+ *   ok = from gap.ok to gap.high; high = more than gap.high.
+ * @property {number | null} thigh Free space between the seat and the lowest edge under the table
+ *   (apron or top), when the user gave it (cm, can be ≤ 0).
+ * @property {number | null} arms Margin between the armrests and the lowest edge under the table
+ *   (or the table top when that edge is unknown), when the user gave the armrest height (cm).
+ * @property {boolean} armsKnownEdge The armrest margin is measured to the edge under the table, not the top.
+ * @property {Level} level
+ */
+
+/**
+ * Chair and table heights (I-02): space for the legs between the seat and the table top, between the
+ * seat and the apron (fascia) or top underside, and whether armrests slide under the table.
+ * Only the seat–top gap has sourced thresholds; the other two are plain geometry (≤ 0 = does not pass).
+ *
+ * @param {{ seat: number, table: number, under?: number, arms?: number }} input cm from the floor:
+ *   seat height, table top height, lowest edge under the table (optional), armrest height (optional).
+ * @param {ChairConfig} cfg
+ * @returns {ChairResult}
+ */
+export function checkChairTable(input, cfg) {
+  const gap = r1(input.table - input.seat);
+  /** @type {ChairResult['gapKind']} */
+  let gapKind = 'ok';
+  if (gap < cfg.gap.warn) gapKind = 'low';
+  else if (gap < cfg.gap.ok) gapKind = 'tight';
+  else if (gap > cfg.gap.high) gapKind = 'high';
+  /** @type {Level[]} */
+  const levels = [gapKind === 'low' ? 'bad' : gapKind === 'ok' ? 'ok' : 'warn'];
+  const thigh = input.under === undefined ? null : r1(input.under - input.seat);
+  if (thigh !== null && thigh <= 0) levels.push('bad');
+  const edge = input.under ?? input.table;
+  const arms = input.arms === undefined ? null : r1(edge - input.arms);
+  if (arms !== null && arms <= 0) levels.push('warn');
+  return { gap, gapKind, thigh, arms, armsKnownEdge: input.under !== undefined, level: worstLevel(levels) };
+}
+
+/**
  * @typedef {object} WardrobeConfig
  * @property {{ cm: number }} depth Typical wardrobe depth (default when the user leaves it empty).
  * @property {{ cm: number }} [minDepth] Shallowest wardrobes on the market (some sliding models).

@@ -5,6 +5,7 @@
 // Run after changing sizes: cd tooling && node scripts/charts.js [name ...]   (commit the WebP files)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { chromium } from '@playwright/test';
+import { loadStudy as loadBeds, outerBySize } from './bed-study.js';
 import { loadStudy as loadEprel, studyModels, categoryStats, fridgeStats, dishwasherStats } from './eprel-study.js';
 
 const root = new URL('../../', import.meta.url);
@@ -135,9 +136,11 @@ function bedWardrobe() {
   const b = item('bed');
   const wd = item('wardrobe');
   const m = b.sizes.find((/** @type {{id:string}} */ x) => x.id === 'matrimoniale');
-  const f = b.frame.types.find((/** @type {{id:string}} */ x) => x.id === b.frame.default);
-  const bedW = m.width + f.extraWidth;
-  const bedL = m.length + f.extraLength;
+  // Same example as the page (audit K-01): the study's median outer size for this mattress and the default type.
+  const row = outerBySize(loadBeds().beds).find((r) => r.width === m.width && r.length === m.length && r.type === b.frame.default);
+  if (!row) throw new Error(`bed study: no ${m.width} × ${m.length} ${b.frame.default} row`);
+  const bedW = row.outerWidth;
+  const bedL = row.outerLength;
   const pass = wd.passage.ok;
   const depth = wd.depth.cm;
   const room = bedL + pass + depth;
@@ -337,7 +340,7 @@ const charts = {
   ),
   'distanza-letto-armadio': frame(
     'Distanza tra letto e armadio: circa 70 cm',
-    'Matrimoniale con struttura, passaggio comodo e armadio profondo 60 cm, visti dall\'alto',
+    'Matrimoniale 160 × 190 con contenitore, passaggio comodo e armadio profondo 60 cm, visti dall\'alto',
     bedWardrobe(),
   ),
   lavatrice: frame(

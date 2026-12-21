@@ -125,6 +125,29 @@ test('washing machine page: EPREL Dataset schema and the washer tool', async ({ 
   await expect(page.locator('.qm-result')).toContainText('Ci sta una lavatrice slim, profonda al massimo 50 cm');
 });
 
+test('table height page: chair + table tools in one box (I-02)', async ({ page }) => {
+  await page.goto('/altezza-tavolo/');
+  await expect(page.locator('.qm-tool')).toHaveAttribute('data-qm-item', 'chair_table');
+  const json = await page.locator('#ci-sta .qm-tool__data').textContent();
+  expect(Object.keys(JSON.parse(json ?? '{}'))).toEqual(['chair', 'table']);
+  await expect(page.locator('#qm-tool-type')).toHaveValue('chair');
+  await page.fill('#qm-cha-table', '75');
+  await page.fill('#qm-cha-seat', '45');
+  await page.click('#ci-sta button[type="submit"]');
+  await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
+  await expect(page.locator('.qm-result')).toContainText('tra seduta e piano restano 30 cm');
+  // Example: apron at 68 cm, armrests at 70 cm -> the armrests do not slide under.
+  await page.getByRole('button', { name: 'Tavolo con fascia e braccioli' }).click();
+  await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'warn');
+  await expect(page.locator('.qm-result')).toContainText('Spazio per le cosce sotto la fascia: 22 cm');
+  await expect(page.locator('.qm-result')).toContainText('I braccioli non passano sotto la fascia');
+  await page.selectOption('#qm-tool-type', 'table');
+  await page.fill('#qm-tab-w', '260');
+  await page.fill('#qm-tab-l', '300');
+  await page.click('#ci-sta button[type="submit"]');
+  await expect(page.locator('.qm-result')).toContainText('120 × 80 cm');
+});
+
 test('fridge page: EPREL Dataset schema and the fridge tool (free-standing and built-in)', async ({ page }) => {
   await page.goto('/misure-frigorifero/');
   const graph = JSON.parse((await page.locator('script[type="application/ld+json"]').first().textContent()) ?? '{}')['@graph'];
@@ -152,11 +175,12 @@ test('fridge page: EPREL Dataset schema and the fridge tool (free-standing and b
   await page.fill('#qm-fri-h', '90');
   await page.fill('#qm-fri-d', '60');
   await page.click('#ci-sta button[type="submit"]');
-  await expect(page.locator('.qm-result__head')).toContainText('litri senza margine, fino a 40 litri con lo spazio consigliato');
-  // P-05: model rows are inlined as columns (smaller).
+  // Free-standing gap 5 cm per side, 10 cm behind, 10 cm above (Ali 2026-12-21): 40 × 80 × 50 cm with the gap.
+  await expect(page.locator('.qm-result__head')).toContainText('fino a 100 litri senza margine, fino a 30 litri con lo spazio consigliato');
+  // I-03: the fridge table is not inlined; it is fetched from assets/data/ (columns, smaller).
   const json = JSON.parse((await page.locator('#ci-sta .qm-tool__data').textContent()) ?? '{}');
-  expect(json.fridge.models.rows).toBeUndefined();
-  expect(json.fridge.models.cols).toHaveLength(6);
+  expect(json.fridge).toBeUndefined();
+  await expect(page.locator('[data-qm-panel="fridge"]')).toHaveAttribute('data-qm-src', /\/assets\/data\/fridge\.json\?v=/);
 });
 
 test('dishwasher page: EPREL Dataset schema and the dishwasher tool (built-in niche depth)', async ({ page }) => {
@@ -179,11 +203,16 @@ test('dishwasher page: EPREL Dataset schema and the dishwasher tool (built-in ni
   await expect(page.locator('.qm-result')).toContainText('servono almeno 55 cm');
 });
 
-test('home tool: no fridge in the picker (its data is too heavy for the home page)', async ({ page }) => {
+test('home tool: the fridge is in the picker, its data is fetched only when chosen', async ({ page }) => {
+  /** @type {string[]} */
+  const urls = [];
+  page.on('request', (req) => urls.push(req.url()));
   await page.goto('/');
-  await expect(page.locator('#qm-tool-type option[value="fridge"]')).toHaveCount(0);
-  await expect(page.locator('#qm-tool-type option[value="washer"]')).toHaveCount(1);
-  await expect(page.locator('#qm-tool-type option[value="dishwasher"]')).toHaveCount(1);
+  for (const type of ['washer', 'fridge', 'dishwasher']) await expect(page.locator(`#qm-tool-type option[value="${type}"]`)).toHaveCount(1);
+  expect(urls.filter((u) => u.includes('fridge.json'))).toEqual([]);
+  await page.selectOption('#qm-tool-type', 'fridge');
+  await page.locator('[data-qm-panel="fridge"] .qm-chip', { hasText: 'Spazio medio' }).click();
+  await expect(page.locator('.qm-result')).toContainText('Ci sta un frigorifero standard da 60 cm');
 });
 
 test('home: short answer above the tool, the tool title on the first phone screen', async ({ page }) => {

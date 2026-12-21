@@ -7,7 +7,7 @@ template: templates/page-misura.php
 parent: bagno
 next: misure-porta-standard
 related: misure-porta-standard, misure-lavatrice
-checked: 2026-12-19
+checked: 2026-12-21
 item: shower
 image: assets/img/charts/piatto-doccia.webp
 image_alt: Disegno in scala dei piatti doccia standard, quadrati da 70 × 70 a 100 × 100 cm e rettangolari da 70 × 90 a 90 × 120 cm
@@ -15,7 +15,7 @@ menu_order: 5
 status: publish
 review: pending
 ---
-I piatti doccia quadrati standard misurano **70 × 70, 80 × 80, 90 × 90 e 100 × 100 cm**. I rettangolari più comuni sono **70 × 90, 72 × 90, 70 × 100, 70 × 120, 80 × 100, 80 × 120 e 90 × 120 cm**. La misura minima consigliata è 70 × 70 cm; per una doccia comoda conviene una larghezza di almeno 80 cm.
+I piatti doccia quadrati standard misurano **70 × 70, 75 × 75, 80 × 80, 90 × 90 e 100 × 100 cm**. I rettangolari più comuni sono **70 × 90, 72 × 90, 70 × 100, 70 × 120, 80 × 100, 80 × 120 e 90 × 120 cm**. La misura minima consigliata è 70 × 70 cm; per una doccia comoda conviene una larghezza di almeno 80 cm.
 
 | Forma | Misure standard (cm) |
 |---|---|

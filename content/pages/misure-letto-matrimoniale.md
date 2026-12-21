@@ -29,7 +29,7 @@ Il letto matrimoniale standard in Italia misura **160 × 190 cm**: sono le misur
 
 ## Quanto spazio serve intorno al letto matrimoniale?
 
-Conviene lasciare **almeno 60 cm liberi** sui lati del letto per salire, scendere e rifare il letto senza fatica. In una camera piccola si può scendere a circa 50 cm, ma il passaggio diventa stretto. Se di fronte al letto c'è un armadio, un passaggio di **70 cm** [tra letto e armadio](/distanza-letto-armadio/) è considerato ideale.
+Conviene lasciare **almeno 60 cm liberi** sui lati del letto per salire, scendere e rifare il letto senza fatica. In una camera piccola si può scendere a circa 50 cm, ma il passaggio diventa stretto. Se di fronte al letto c'è un armadio, [tra letto e armadio](/distanza-letto-armadio/) serve un passaggio di circa **70 cm** con ante scorrevoli, **80–100 cm** con ante a battente.
 
 Un armadio con ante a battente è profondo circa **60 cm** e le ante hanno bisogno di spazio per aprirsi: in una stanza piccola le ante scorrevoli fanno risparmiare spazio.
 
@@ -87,7 +87,7 @@ No: il materasso sporgerebbe di 10 cm. Materasso e rete devono avere la stessa m
 
 ### Quanto spazio lasciare tra letto e armadio?
 
-Circa 70 cm è la misura considerata ideale per passare e aprire cassetti e ante con comodità. Con lo strumento nella pagina sulla [distanza tra letto e armadio](/distanza-letto-armadio/) puoi calcolarla per la tua camera.
+Circa 70 cm con ante scorrevoli, 80–100 cm con ante a battente, perché l'anta aperta occupa il passaggio. Con lo strumento nella pagina sulla [distanza tra letto e armadio](/distanza-letto-armadio/) puoi calcolarla per la tua camera.
 
 ## Fonti
 

@@ -17,6 +17,7 @@ import {
   fitShowerTrays,
   fitDoors,
   checkTable,
+  checkChairTable,
   checkWardrobe,
   wardrobeDepthAdvice,
   fitWashers,
@@ -46,6 +47,7 @@ import {
  * @property {TableConfig['people']} [people]
  * @property {TableConfig['shapes']} [shapes]
  * @property {TableConfig['clearance']} [clearance]
+ * @property {import('./calc.js').ChairConfig['gap']} [gap] Seat–table top gap thresholds (chair tool).
  * @property {import('./calc.js').WardrobeConfig['depth']} [depth]
  * @property {import('./calc.js').WardrobeConfig['doorWidth']} [doorWidth]
  * @property {import('./calc.js').WardrobeConfig['passage']} [passage]
@@ -182,6 +184,16 @@ function bedTable(list, chosen, centre) {
   return wrap;
 }
 
+/**
+ * Turn the inlined or fetched columns of model data back into rows.
+ * @param {ItemData} item
+ * @returns {ItemData}
+ */
+function prep(item) {
+  if (item.models) item.models = { ...item.models, rows: unpackRows(item.models) };
+  return item;
+}
+
 class Tool {
   /** @param {HTMLElement} root */
   constructor(root) {
@@ -196,15 +208,30 @@ class Tool {
     this.out = out;
     /** @type {Record<string, ItemData>} */
     this.data = JSON.parse(json.textContent || '{}');
-    for (const item of Object.values(this.data)) {
-      if (item.models) item.models = { ...item.models, rows: unpackRows(item.models) };
-    }
+    for (const item of Object.values(this.data)) prep(item);
+    /** @type {Record<string, Promise<void>>} Data being fetched (panels with data-qm-src). */
+    this.loads = {};
     this.picker = /** @type {HTMLSelectElement | null} */ (root.querySelector('#qm-tool-type'));
     this.form.addEventListener('submit', (e) => {
       e.preventDefault();
       this.run();
     });
     this.picker?.addEventListener('change', () => this.switchPanel());
+    // Data not inlined (the fridge): fetch it as soon as the user starts on that panel.
+    this.form.addEventListener('focusin', () => this.load(this.type));
+    this.picker?.addEventListener('change', () => this.load(this.type));
+    // I-04: an example button fills the panel's fields and runs the check.
+    this.form.addEventListener('click', (e) => {
+      const btn = e.target instanceof Element ? e.target.closest('[data-qm-ex]') : null;
+      const panel = btn?.closest('.qm-tool__panel');
+      if (!(btn instanceof HTMLElement) || !panel) return;
+      for (const input of panel.querySelectorAll('input')) input.value = '';
+      for (const [id, value] of Object.entries(JSON.parse(btn.dataset.qmEx || '{}'))) {
+        const field = panel.querySelector(`#${id}`);
+        if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) field.value = String(value);
+      }
+      this.run();
+    });
     // A result stays on screen after the inputs change: mark it out of date (no auto-recalculation).
     const stale = (/** @type {Event} */ e) => {
       if (e.target !== this.picker) this.markStale();
@@ -317,10 +344,40 @@ class Tool {
     return field ? field.value : '';
   }
 
+  /**
+   * Fetch the data of a panel that has none inlined (data-qm-src: the fridge, inc/tool.php).
+   * @param {string} type
+   * @returns {Promise<void>}
+   */
+  load(type) {
+    const panel = this.root.querySelector(`[data-qm-panel="${type}"]`);
+    const src = panel instanceof HTMLElement ? panel.dataset.qmSrc : '';
+    if (this.data[type] || !src) return Promise.resolve();
+    this.loads[type] ||= fetch(src)
+      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
+      .then((item) => {
+        this.data[type] = prep(item);
+      })
+      .catch(() => {
+        delete this.loads[type];
+      });
+    return this.loads[type];
+  }
+
   run() {
     const type = this.type;
     const data = this.data[type];
-    if (!data) return;
+    if (!data) {
+      const panel = this.root.querySelector(`[data-qm-panel="${type}"]`);
+      if (!(panel instanceof HTMLElement) || !panel.dataset.qmSrc) return;
+      this.show(el('p', 'qm-tool__hint', 'Carico i dati…'));
+      this.load(type).then(() => {
+        if (this.type !== type) return;
+        if (this.data[type]) this.run();
+        else this.show(el('p', 'qm-tool__hint qm-tool__hint--err', 'Non riesco a caricare i dati: controlla la connessione e riprova.'));
+      });
+      return;
+    }
     /** @type {HTMLElement | null} */
     let node = null;
     if (type === 'bed') node = this.bed(data);
@@ -328,6 +385,7 @@ class Tool {
     else if (type === 'shower') node = this.shower(data);
     else if (type === 'door') node = this.door(data);
     else if (type === 'table') node = this.table(data);
+    else if (type === 'chair') node = this.chair(data);
     else if (type === 'wardrobe') node = this.wardrobe(data);
     else if (type === 'washer') node = this.washer(data);
     else if (type === 'fridge') node = this.fridge(data);
@@ -336,8 +394,42 @@ class Tool {
       node = el('p', 'qm-tool__hint qm-tool__hint--err', 'Controlla i valori segnati in rosso.');
       const first = this.root.querySelector('[aria-invalid="true"]');
       if (first instanceof HTMLElement) first.focus();
+    } else if (navigator.clipboard) {
+      node.append(this.copyButton(node));
     }
     this.show(node);
+  }
+
+  /**
+   * I-05: "Copia risultato" copies the inputs and the result as plain text with the page address
+   * (no result in the URL, so nothing new to index).
+   * @param {HTMLElement} box
+   * @returns {HTMLElement}
+   */
+  copyButton(box) {
+    const panel = this.root.querySelector('.qm-tool__panel:not([hidden])');
+    const lines = [`Ci sta? ${panel?.querySelector('legend')?.textContent || ''}`];
+    for (const field of panel?.querySelectorAll('input, select') || []) {
+      const label = this.root.querySelector(`label[for="${field.id}"]`)?.textContent;
+      const value = field instanceof HTMLSelectElement
+        ? field.selectedOptions[0]?.textContent
+        : /** @type {HTMLInputElement} */ (field).value.trim();
+      if (label && value) lines.push(`${label}: ${value}`);
+    }
+    lines.push('');
+    for (const node of box.querySelectorAll('.qm-result__head, .qm-result__list li, .qm-result__note')) {
+      lines.push(`${node.tagName === 'LI' ? '- ' : ''}${node.textContent}`);
+    }
+    lines.push('', location.origin + location.pathname);
+    const btn = el('button', 'qm-chip qm-result__copy', 'Copia risultato');
+    btn.setAttribute('type', 'button');
+    btn.addEventListener('click', () => {
+      navigator.clipboard.writeText(lines.join('\n')).then(
+        () => { btn.textContent = 'Copiato'; },
+        () => { btn.textContent = 'Copia non riuscita'; },
+      );
+    });
+    return btn;
   }
 
   /** @param {ItemData} data */
@@ -499,6 +591,62 @@ class Tool {
     return resultBox(res.level, head, rows, [
       `Tra il bordo del tavolo e il muro conviene lasciare circa ${warn}–${cm(cfg.clearance.ok)}: ${cm(cfg.clearance.warn)} è il minimo, ${cm(cfg.clearance.ok)} è più comodo.`,
     ]);
+  }
+
+  /** @param {ItemData} data */
+  chair(data) {
+    const table = this.num('qm-cha-table', { max: 200 });
+    const seat = this.num('qm-cha-seat', { max: 200 });
+    const under = this.num('qm-cha-under', { optional: true, max: 200 });
+    const arms = this.num('qm-cha-arms', { optional: true, max: 200 });
+    if (!table || !seat || under === null || arms === null || !data.gap) return null;
+    /** @type {[string, string][]} */
+    const wrong = [];
+    if (seat >= table) wrong.push(['qm-cha-seat', 'La seduta deve essere più bassa del tavolo.']);
+    if (under !== undefined && under >= table) wrong.push(['qm-cha-under', 'Lo spazio sotto deve essere più basso del piano del tavolo.']);
+    if (arms !== undefined && arms <= seat) wrong.push(['qm-cha-arms', 'I braccioli devono essere più alti della seduta.']);
+    for (const [id, message] of wrong) this.flag(id, message);
+    if (wrong.length) return null;
+    const g = data.gap;
+    const res = checkChairTable({ table, seat, under, arms }, { gap: g });
+    const span = (/** @type {number} */ a, /** @type {number} */ b) => `${formatCm(a, { unit: false })}–${cm(b)}`;
+    const range = span(g.ok, g.high);
+    const seatRange = span(table - g.high, table - g.ok);
+    const heads = {
+      low: `Il tavolo è troppo basso per questa sedia: tra seduta e piano restano ${cm(res.gap)}.`,
+      tight: `Ci sta, ma al limite: tra seduta e piano restano ${cm(res.gap)}.`,
+      ok: `Ci sta: tra seduta e piano restano ${cm(res.gap)}, spazio comodo per le gambe.`,
+      high: `Il tavolo è alto per questa sedia: tra seduta e piano ci sono ${cm(res.gap)}.`,
+    };
+    /** @type {Level} */
+    const gapLevel = res.gapKind === 'low' ? 'bad' : res.gapKind === 'ok' ? 'ok' : 'warn';
+    /** @type {{ text: string, level?: Level }[]} */
+    const rows = [{ text: `Tra seduta e piano del tavolo: ${cm(res.gap)} (consigliati ${range})`, level: gapLevel }];
+    const notes = [];
+    if (res.gapKind === 'low' || res.gapKind === 'tight') {
+      notes.push(`Per una seduta di ${cm(seat)} il tavolo ideale è alto circa ${cm(seat + g.ok)}; per questo tavolo la seduta ideale è alta ${seatRange}.`);
+    } else if (res.gapKind === 'high') {
+      notes.push(`Con un tavolo da 75–80 cm e una sedia da 45 cm restano ${range}: qui il piano arriva più in alto. Se ti sembra alto, scegli una seduta di ${seatRange} o aggiungi un cuscino.`);
+    }
+    if (res.thigh !== null) {
+      if (res.thigh <= 0) rows.push({ text: 'Le gambe non entrano sotto: la seduta è più alta della fascia del tavolo.', level: 'bad' });
+      else {
+        rows.push({ text: `Spazio per le cosce sotto la fascia: ${cm(res.thigh)}` });
+        notes.push(`Da seduto, misura dalla seduta alla parte più alta delle cosce: deve essere meno di ${cm(res.thigh)}.`);
+      }
+    } else if (res.arms === null) {
+      notes.push('Se il tavolo ha una fascia sotto il piano, misura lo spazio sotto il tavolo: le gambe devono entrare sotto la fascia, non solo sotto il piano.');
+    }
+    if (res.arms !== null) {
+      const edge = res.armsKnownEdge ? 'la fascia' : 'il piano';
+      if (res.arms > 0) rows.push({ text: `I braccioli passano sotto ${edge} (margine ${cm(res.arms)})`, level: 'ok' });
+      else rows.push({ text: `I braccioli non passano sotto ${edge}: la sedia resta lontana dal tavolo`, level: 'warn' });
+      if (!res.armsKnownEdge && res.arms > 0) notes.push('Con i braccioli conta il bordo più basso sotto il tavolo: misura lo spazio sotto il tavolo per esserne sicuro.');
+    }
+    let head = heads[res.gapKind];
+    if (res.thigh !== null && res.thigh <= 0 && res.gapKind !== 'low') head = 'Non ci sta: le gambe non entrano sotto il tavolo.';
+    else if (res.gapKind === 'ok' && res.arms !== null && res.arms <= 0) head = `Le gambe ci stanno (${cm(res.gap)} tra seduta e piano), ma i braccioli non passano sotto il tavolo.`;
+    return resultBox(res.level, head, rows, notes);
   }
 
   /** @param {ItemData} data */

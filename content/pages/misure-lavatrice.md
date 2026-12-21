@@ -7,7 +7,7 @@ template: templates/page-misura.php
 parent: bagno
 next: misure-piatto-doccia
 related: misure-piatto-doccia, misure-porta-standard, altezza-tavolo, misure-frigorifero, misure-lavastoviglie
-checked: 2026-12-20
+checked: 2026-12-21
 item: washer
 dataset: lavatrici
 image: assets/img/charts/lavatrice.webp
@@ -93,6 +93,8 @@ Ogni lavatrice venduta nell'Unione europea deve essere registrata nella banca da
 
 Le varianti dello stesso modello (per esempio un colore diverso, con la stessa marca, capacità, misure e consumi) contano una volta sola: restano **7.514 lavatrici**. Abbiamo escluso 149 schede con misure non plausibili, per esempio errori di battitura. Altre 137 lavatrici hanno misure insolite (mini o più larghe di 60 cm) e non rientrano nei cinque tipi della tabella, né nello strumento. Le misure scritte per errore in millimetri (595 invece di 59,5) sono state convertite in centimetri. I dati completi, con marca, modello e numero di registrazione EPREL di ogni lavatrice, si possono [scaricare in formato JSON](https://raw.githubusercontent.com/6977980-hash/quantomisura/main/data/studies/lavatrici.json).
 
+Questo e gli altri nostri studi, con la licenza e le indicazioni per citarli, sono elencati nella pagina [Studi e dati](/studi/).
+
 ## Domande frequenti
 
 ### Quali sono le misure standard di una lavatrice?
@@ -120,6 +122,7 @@ Sì, quasi tutte le lavatrici a carica frontale sono larghe 60 cm, ma senza spaz
 - [EPREL, lavatrici per uso domestico](https://eprel.ec.europa.eu/screen/product/washingmachines2019) (Commissione europea): misure in cm, capacità e tipo di ogni lavatrice registrata; dati scaricati il 20 dicembre 2026.
 - [Regolamento delegato (UE) 2019/2014](https://eur-lex.europa.eu/eli/reg_del/2019/2014/oj) (EUR-Lex): la scheda informativa dell'etichetta energetica deve riportare altezza, larghezza e profondità in cm.
 - [Guida a misure, dimensioni e capacità della lavatrice](https://www.haier-europe.com/it_IT/pages/guida-misure-dimensioni-capacita-lavatrice) (Haier): misure tipiche per tipo; margine di almeno 2–3 cm ai lati e dietro.
+- [Che dimensioni deve avere la mia lavatrice?](https://www.samsung.com/it/home-appliances/buying-guide/what-size-washing-machine-do-i-need/) (Samsung Italia): almeno 25 mm su entrambi i lati e 50 mm sul retro sotto un piano; almeno 550 mm per aprire completamente gli sportelli.
 - [What size washing machine do I need?](https://www.samsung.com/ca/home-appliances/buying-guide/what-size-washing-machine-do-i-need/) (Samsung Canada): almeno 25 mm per lato e 50 mm dietro sotto un piano; almeno 550 mm davanti per aprire l'oblò.
 - [Lavatrici slim](https://www.altroconsumo.it/elettrodomestici/lavatrici/news/lavatrici-slim) (Altroconsumo): slim profonde 40–50 cm contro i 60 cm delle standard; carica dall'alto larga 40 cm; giudizi delle slim nei test.
 - [Guida alle migliori lavatrici slim](https://www.mediaworld.it/it/content/speciali/guide-acquisto/guida-migliori-lavatrici-slim) (MediaWorld): slim alte 85 cm e larghe 60 cm.

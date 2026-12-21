@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { unpackRows } from '../../../assets/js/calc.js';
+import { clientData, LAZY_TYPES } from '../../scripts/client-data.js';
 
 const dir = new URL('../../../assets/js/', import.meta.url);
 const items = new URL('../../../data/items/', import.meta.url);
@@ -25,26 +26,37 @@ for (const [name, files] of Object.entries(PAGES)) {
   });
 }
 
-/**
- * Item data as inc/tool.php qm_tool_client_data() inlines it: model rows as columns.
- * @param {any} data
- */
-function clientData(data) {
-  if (!data.models?.rows) return data;
-  const cols = data.models.rows[0].map((/** @type {unknown} */ _, /** @type {number} */ i) => data.models.rows.map((/** @type {unknown[]} */ r) => r[i]));
-  const { rows, ...rest } = data.models;
-  return { ...data, models: { ...rest, cols } };
-}
+const read = (/** @type {string} */ f) => JSON.parse(readFileSync(new URL(f, items), 'utf8'));
+/** Gzipped size of the inline JSON of some item data. @param {any[]} list */
+const inline = (list) => gzipSync(Buffer.from(JSON.stringify(Object.fromEntries(list.map((d) => [d.type, d]))))).length;
 
-// P-05: tool.js + calc.js + the inline item data of the heaviest tool page (the fridge) under 30 KB.
+// P-05: tool.js + calc.js + the item data inlined on each tool page under 30 KB. The fridge data
+// (LAZY_TYPES) is not inlined: tool.js fetches it as JSON when the user starts on that panel (I-03).
 for (const file of readdirSync(items).filter((f) => f.endsWith('.json'))) {
   test(`tool page JS + inline ${file} data under 30 KB gzipped`, () => {
-    const data = clientData(JSON.parse(readFileSync(new URL(file, items), 'utf8')));
-    const inline = gzipSync(Buffer.from(JSON.stringify({ [data.type]: data }))).length;
-    const total = gz('tool.js') + gz('calc.js') + inline;
+    const data = clientData(read(file));
+    const total = gz('tool.js') + gz('calc.js') + (LAZY_TYPES.includes(data.type) ? 0 : inline([data]));
     assert.ok(total < 30 * 1024, `${file}: ${total} bytes gzipped`);
   });
 }
+
+test('table height page (chair + table tools in one box) under 30 KB gzipped', () => {
+  const total = gz('tool.js') + gz('calc.js') + inline(['chair.json', 'table.json'].map((f) => clientData(read(f))));
+  assert.ok(total < 30 * 1024, `${total} bytes gzipped`);
+});
+
+test('home page: tool JS + the inline data of every non-lazy type under 30 KB gzipped', () => {
+  const all = readdirSync(items).filter((f) => f.endsWith('.json')).map((f) => clientData(read(f)));
+  const total = gz('tool.js') + gz('calc.js') + inline(all.filter((d) => d.type && !LAZY_TYPES.includes(d.type)));
+  assert.ok(total < 30 * 1024, `${total} bytes gzipped`);
+});
+
+test('fetched item data stays small (under 12 KB gzipped)', () => {
+  for (const type of LAZY_TYPES) {
+    const size = gzipSync(readFileSync(new URL(`../../../assets/data/${type}.json`, import.meta.url))).length;
+    assert.ok(size < 12 * 1024, `${type}: ${size} bytes gzipped`);
+  }
+});
 
 test('the column form unpacks to the same rows', () => {
   const data = JSON.parse(readFileSync(new URL('fridge.json', items), 'utf8'));

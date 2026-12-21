@@ -167,6 +167,20 @@ test.describe('universal tool on the home page', () => {
     await expect(result(page)).toContainText('80 cm (sufficiente)');
     await expect(result(page)).toContainText('80 cm è il minimo');
 
+    await picker.selectOption('chair');
+    await page.fill('#qm-cha-table', '72');
+    await page.fill('#qm-cha-seat', '45');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toHaveAttribute('data-qm-level', 'warn');
+    await expect(result(page)).toContainText('Ci sta, ma al limite: tra seduta e piano restano 27 cm');
+    await page.fill('#qm-cha-under', '44');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toHaveAttribute('data-qm-level', 'bad');
+    await expect(result(page)).toContainText('Le gambe non entrano sotto');
+    await page.fill('#qm-cha-seat', '80');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(page.locator('#qm-cha-seat-err')).toHaveText('La seduta deve essere più bassa del tavolo.');
+
     await picker.selectOption('wardrobe');
     await page.fill('#qm-war-room', '320');
     await page.fill('#qm-war-bed', '205');
@@ -314,6 +328,55 @@ test.describe('universal tool on the home page', () => {
     await expect(result(page)).toHaveAttribute('data-qm-level', 'warn');
     await expect(result(page)).toContainText('l\'anta aperta tocca il letto');
     await expect(page.locator('#qm-war-bed-hint')).toContainText('circa 209 cm');
+    expect(problems).toEqual([]);
+  });
+
+  test('phase 3: fridge fetched on demand, example buttons, copy result', async ({ page, context }) => {
+    const problems = watchErrors(page);
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    /** @type {string[]} */
+    const urls = [];
+    page.on('request', (req) => urls.push(req.url()));
+    await page.goto('/');
+    const picker = page.locator('#qm-tool-type');
+
+    // I-03: the fridge is on the picker, its data is not inlined and is fetched only when chosen.
+    const inline = await page.locator('#ci-sta .qm-tool__data').textContent();
+    expect(Object.keys(JSON.parse(inline ?? '{}'))).not.toContain('fridge');
+    expect(urls.filter((u) => u.includes('fridge.json'))).toEqual([]);
+    const fetched = page.waitForResponse((res) => res.url().includes('/assets/data/fridge.json') && res.ok());
+    await picker.selectOption('fridge');
+    await fetched;
+
+    // I-04: an example fills the fields and runs the check.
+    await page.locator('[data-qm-panel="fridge"] .qm-chip', { hasText: 'Spazio medio' }).click();
+    await expect(page.locator('#qm-fri-w')).toHaveValue('70');
+    await expect(result(page)).toHaveAttribute('data-qm-level', 'ok');
+    await expect(result(page).locator('.qm-result__head')).toContainText('frigorifero standard da 60 cm');
+    await page.locator('[data-qm-panel="fridge"] .qm-chip', { hasText: 'Nicchia da incasso' }).click();
+    await expect(page.locator('#qm-fri-type')).toHaveValue('incasso');
+    await expect(result(page).locator('.qm-result__head')).toContainText('frigorifero da incasso');
+
+    // I-05: the result is copied as plain text with the inputs and the page address.
+    await result(page).locator('.qm-result__copy').click();
+    await expect(result(page).locator('.qm-result__copy')).toHaveText('Copiato');
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    expect(copied).toContain('Larghezza dello spazio (cm): 56');
+    expect(copied).toContain('Ci sta un frigorifero da incasso');
+    expect(copied).not.toContain('Copia risultato');
+    expect(copied.trim().split('\n').pop()).toMatch(/^http:\/\/localhost:8888\/$/);
+
+    // An example empties the panel's other fields (no height left over under a worktop).
+    await picker.selectOption('washer');
+    await page.locator('[data-qm-panel="washer"] .qm-chip', { hasText: 'Sotto un piano' }).click();
+    await expect(page.locator('#qm-was-h')).toHaveValue('85');
+    await page.locator('[data-qm-panel="washer"] .qm-chip', { hasText: 'Spazio piccolo' }).click();
+    await expect(page.locator('#qm-was-h')).toHaveValue('');
+    await expect(result(page)).toContainText('carica dall\'alto');
+
+    await picker.selectOption('dishwasher');
+    await page.locator('[data-qm-panel="dishwasher"] .qm-chip', { hasText: 'Vano da 45 cm' }).click();
+    await expect(result(page).locator('.qm-result__head')).toContainText('slim da 45 cm');
     expect(problems).toEqual([]);
   });
 

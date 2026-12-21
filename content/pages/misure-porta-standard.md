@@ -7,7 +7,7 @@ template: templates/page-misura.php
 parent: porte-e-finestre
 next: misure-piatto-doccia
 related: misure-piatto-doccia, misure-lavatrice
-checked: 2026-12-19
+checked: 2026-12-21
 item: door
 image: assets/img/charts/porta-standard.webp
 image_alt: Disegno in scala delle porte interne standard larghe 60, 70, 80 e 90 cm e alte 210 cm, accanto a una persona alta 175 cm
@@ -36,7 +36,7 @@ Le porte interne standard sono larghe **60, 70, 80 o 90 cm** e alte **210 cm** (
 
 ## Quanto deve essere larga una porta per legge?
 
-Non c'è una larghezza unica valida per tutte le case. Il [D.M. 236/1989](https://www.normattiva.it/uri-res/N2Ls?urn:nir:ministero.lavori.pubblici:decreto:1989-06-14;236) sull'eliminazione delle barriere architettoniche si applica agli **edifici privati di nuova costruzione**, all'edilizia residenziale pubblica nuova e alle **ristrutturazioni** di questi edifici (art. 1). Per questi casi chiede una luce netta di **almeno 80 cm** per la porta d'ingresso di ogni edificio e di ogni unità immobiliare e di **almeno 75 cm** per le altre porte, con le maniglie tra **85 e 95 cm** di altezza (consigliati 90 cm).
+Non c'è una larghezza unica valida per tutte le case. Il [D.M. 236/1989](https://www.normattiva.it/uri-res/N2Ls?urn:nir:ministero.lavori.pubblici:decreto:1989-06-14;236) sull'eliminazione delle barriere architettoniche si applica agli **edifici privati di nuova costruzione**, all'edilizia residenziale pubblica nuova e alle **ristrutturazioni** di questi edifici (art. 1). Per questi casi il [punto 8.1.1](https://www.normattiva.it/uri-res/N2Ls?urn:nir:ministero.lavori.pubblici:decreto:1989-06-14;236~art8) chiede una luce netta di **almeno 80 cm** per la porta d'ingresso di ogni edificio e di ogni unità immobiliare e di **almeno 75 cm** per le altre porte, con le maniglie tra **85 e 95 cm** di altezza (consigliati 90 cm).
 
 In una casa esistente che non ristrutturi, le porte già montate non devono essere allargate per questa norma. Se stai progettando lavori, chiedi al tecnico quali requisiti valgono per il tuo intervento.
 
@@ -71,5 +71,6 @@ Per gli edifici nuovi o ristrutturati a cui si applica il D.M. 236/1989, le port
 ## Fonti
 
 - [Misure porte interne standard: luce, vano, telaio, rilievo](https://www.edilizia.com/guide/misure-porte-interne-standard-luce-vano-telaio-rilievo/) (edilizia.com): larghezze 60, 70, 80 e 90 cm, altezze 200 o 210 cm, foro muro di circa 90 × 215 cm per un'anta 80 × 210, luce netta minima del D.M. 236/1989 (80 e 75 cm), maniglie tra 85 e 95 cm, ingombro delle porte a scomparsa, come rilevare il vano.
-- [D.M. 14 giugno 1989, n. 236](https://www.normattiva.it/uri-res/N2Ls?urn:nir:ministero.lavori.pubblici:decreto:1989-06-14;236) (Normattiva, testo ufficiale): campo di applicazione (art. 1: edifici privati nuovi, edilizia residenziale pubblica nuova, ristrutturazioni) e prescrizioni sulle porte.
+- [D.M. 14 giugno 1989, n. 236](https://www.normattiva.it/uri-res/N2Ls?urn:nir:ministero.lavori.pubblici:decreto:1989-06-14;236) (Normattiva, testo ufficiale): campo di applicazione (art. 1: edifici privati nuovi, edilizia residenziale pubblica nuova, ristrutturazioni).
+- [D.M. 236/1989, art. 8, punto 8.1.1](https://www.normattiva.it/uri-res/N2Ls?urn:nir:ministero.lavori.pubblici:decreto:1989-06-14;236~art8) (Normattiva, testo ufficiale): luce netta di almeno 80 cm per la porta di accesso di ogni edificio e unità immobiliare, almeno 75 cm per le altre porte; maniglie tra 85 e 95 cm (consigliata 90 cm).
 - [Scheda tecnica controtelaio ECLISSE Unico](https://cdn.shopify.com/s/files/1/0553/5118/1409/files/unico-est-int_eclisse.pdf) (PDF del produttore): luce di passaggio 80 × 200/210 cm, ingombro massimo 171,5 × 209/219 cm.

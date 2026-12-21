@@ -5,9 +5,9 @@
       "title": "Bed size (sezione Italia)",
       "publisher": "Wikipedia",
       "url": "https://en.wikipedia.org/wiki/Bed_size",
-      "checked": "2026-12-19",
+      "checked": "2026-12-21",
       "status": "ok",
-      "quote": "Italy: una piazza (singolo) 80 × 190 and 90 × 190; una piazza e mezza 120 × 190; piazza e mezza francese 140 × 190; due piazze (matrimoniale) 160 × 190 and 180 × 190. / Italia: una piazza e mezza o letto da prete. / France: the most common sizes for double beds are Valet size 140 × 190, Queen size 160 × 200, King size 180 × 200. / Today, the 200 cm length is the most common bed length sold by pan-European retailers. / North America: King 76 × 80 in (193 cm × 202 cm in the US)."
+      "quote": "Italy: una piazza (singolo) 80 × 190 and 90 × 190; una piazza e mezza 120 × 190; piazza e mezza francese 140 × 190; due piazze (matrimoniale) 160 × 190 and 180 × 190. / Italia: una piazza e mezza o letto da prete. / France: the most common sizes for double beds are Valet size 140 × 190, Queen size 160 × 200, King size 180 × 200. / Today, the 200 cm length is the most common bed length sold by pan-European retailers. / King size: 193 × 202 cm in the US. / Standard bed sizes in North America (ISPA): King 76 × 79.5 in (193 × 202 cm). / While the dimensions are specified to the half-inch below, the actual dimensions used by manufacturers or various websites may be half an inch larger or smaller."
     },
     "arredamento-camera-misure": {
       "title": "Misure camera da letto",
@@ -115,13 +115,21 @@
       "status": "ok",
       "quote": "Un tavolo per 4 di solito ha dimensioni di circa 120x80 cm; per sei persone 160x90 cm; 200x100 cm per otto. / Quadrato 90x90 per quattro, 120x120 per sei. / Rotondo 90-100 cm per quattro, 120-140 per sei, almeno 150-160 per otto. / Almeno 60 cm in larghezza per commensale. / la misura standard si aggira intorno ai 75-80 cm / la superficie di seduta misura da terra circa 45 cm / dobbiamo poter assicurare almeno 30 cm per poter accomodare le gambe. / Se il complemento d'arredo è in una zona di passaggio bisogna prevedere una distanza dal muro di circa 1 metro. / Se c'è un mobile dietro ad esso sarà necessario osservare una distanza di almeno 120 cm."
     },
+    "arredamento-tavoli-sedie": {
+      "title": "Tavoli e sedie da cucina",
+      "publisher": "arredamento.it",
+      "url": "https://www.arredamento.it/tavoli-e-sedie-da-cucina.asp",
+      "checked": "2026-12-21",
+      "status": "ok",
+      "quote": "L’altezza del tavolo deve essere pari a 73-75 cm, mentre quello della seduta deve equivalere a 45-50 cm; la distanza fra i due piani, quello della sedia e quello del tavolo quindi, deve essere di 25-30 cm circa, considerando anche il bordo inferiore del tavolo, per risultare confortevole. / i braccioli inoltre devono poter essere anche inseriti sotto il piano del tavolo, quindi anche l’altezza va considerata nel caso di braccioli."
+    },
     "pfister-tavoli": {
       "title": "Tavoli da pranzo: guida",
       "publisher": "Pfister",
       "url": "https://www.pfister.ch/it/kompetenz/online-ratgeber/esszimmer/esstische",
-      "checked": "2026-12-14",
+      "checked": "2026-12-21",
       "status": "ok",
-      "quote": "Tra il tavolo e la parete o altri mobili dovrebbe esserci una distanza di circa 80-90 cm."
+      "quote": "Tra il tavolo e la parete o altri mobili dovrebbe esserci una distanza di circa 80-90 cm. / La maggior parte dei tavoli è progettata con un’altezza di circa 76 cm / Misura l’altezza di seduta delle sedie, aggiungi 30 cm e voilà: hai ottenuto l’altezza perfetta per il tavolo di casa tua."
     },
     "arredamento-letto-matrimoniale": {
       "title": "Misure letto matrimoniale",
@@ -209,7 +217,15 @@
       "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:ministero.lavori.pubblici:decreto:1989-06-14;236",
       "checked": "2026-12-19",
       "status": "ok",
-      "quote": "Art. 1 - Le norme contenute nel presente decreto si applicano: 1) agli edifici privati di nuova costruzione, residenziali e non, ivi compresi quelli di edilizia residenziale convenzionata; 2) agli edifici di edilizia residenziale pubblica sovvenzionata ed agevolata, di nuova costruzione; 3) alla ristrutturazione degli edifici privati di cui ai precedenti punti 1) e 2), anche se preesistenti alla entrata in vigore del presente decreto; 4) agli spazi esterni di pertinenza degli edifici di cui ai punti precedenti. (Luce netta 80/75 cm e maniglie 85–95 cm: punto 8.1.1, riportati da edilizia-porte.)"
+      "quote": "Art. 1 - Le norme contenute nel presente decreto si applicano: 1) agli edifici privati di nuova costruzione, residenziali e non, ivi compresi quelli di edilizia residenziale convenzionata; 2) agli edifici di edilizia residenziale pubblica sovvenzionata ed agevolata, di nuova costruzione; 3) alla ristrutturazione degli edifici privati di cui ai precedenti punti 1) e 2), anche se preesistenti alla entrata in vigore del presente decreto; 4) agli spazi esterni di pertinenza degli edifici di cui ai punti precedenti. (Porte: art. 8, punto 8.1.1, vedi normattiva-dm-236-1989-art8.)"
+    },
+    "normattiva-dm-236-1989-art8": {
+      "title": "D.M. 14 giugno 1989, n. 236, art. 8, punto 8.1.1 (porte), testo ufficiale",
+      "publisher": "Normattiva",
+      "url": "https://www.normattiva.it/uri-res/N2Ls?urn:nir:ministero.lavori.pubblici:decreto:1989-06-14;236~art8",
+      "checked": "2026-12-21",
+      "status": "ok",
+      "quote": "8.1.1 PORTE. La luce netta della porta di accesso di ogni edificio e di ogni unita' immobiliare deve essere di almeno 80 cm. La luce netta delle altre porte deve essere di almeno 75 cm. / L'altezza delle maniglie deve essere compresa tra 85 e 95 cm (consigliata 90 cm)."
     },
     "normattiva-dpr-380-art24": {
       "title": "D.P.R. 6 giugno 2001, n. 380, art. 24 (agibilità), comma 5-bis",
@@ -331,6 +347,14 @@
       "status": "ok",
       "quote": "If you choose undercounter installation you'll need at least 25 mm of clearance on both sides, as well as at least 50 mm of space at the back. / at least 25 mm of space at the top and sides, at least 50 mm-100 mm of rear space (stacked). / You will need at least 550 mm to fully open the doors."
     },
+    "samsung-it-spazio-lavatrice": {
+      "title": "Che dimensioni deve avere la mia lavatrice?",
+      "publisher": "Samsung Italia",
+      "url": "https://www.samsung.com/it/home-appliances/buying-guide/what-size-washing-machine-do-i-need/",
+      "checked": "2026-12-21",
+      "status": "ok",
+      "quote": "se scegli l'installazione sottopiano devi considerare uno spazio di almeno 25 mm su entrambi i lati e di almeno 50 mm sul retro per i tubi e la ventilazione. / Sarà necessario avere uno spazio di almeno 550 mm per aprire completamente gli sportelli"
+    },
     "altroconsumo-lavatrici-slim": {
       "title": "Lavatrici slim",
       "publisher": "Altroconsumo",
@@ -386,6 +410,15 @@
       "checked": "2026-12-20",
       "status": "ok",
       "quote": "At least 50mm of clearance on each side. / A minimum of 50mm of space behind the refrigerator. / Ensure 100mm of clearance above the refrigerator. / Ensure enough room to open and close the door fully."
+    },
+    "samsung-it-spazio-frigorifero": {
+      "title": "Consigli pratici per la cura e la manutenzione del tuo frigorifero Samsung",
+      "publisher": "Samsung Italia",
+      "url": "https://www.samsung.com/it/support/home-appliances/consigli-pratici-per-la-cura-e-la-manutenzione-del-tuo-frigorifero-samsung/",
+      "checked": "2026-12-21",
+      "status": "ok",
+      "quote": "Sono necessari almeno 10 centimetri di distanza tra il frigorifero e la parete posteriore e 5 centimetri di distanza dal soffitto e dalle pareti laterali. Questo garantirà la corretta circolazione dell'aria intorno al prodotto e permetterà al frigorifero di liberare il calore.",
+      "decision": "Ali 2026-12-21: the two Samsung pages differ (UAE: 5 cm behind, 10 cm above; Italia: 10 cm behind, 5 cm above). The site uses the larger value of the two for each side: 5 cm per side, 10 cm behind, 10 cm above."
     },
     "siemens-frigo-incasso": {
       "title": "Cos'è un frigorifero da incasso? Misure",
