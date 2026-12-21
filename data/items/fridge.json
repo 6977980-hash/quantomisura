@@ -4,9 +4,9 @@
   "margins": {
     "libero": {
       "side": 5,
-      "back": 5,
+      "back": 10,
       "top": 10,
-      "source": "samsung-spazio-frigorifero"
+      "source": "samsung-spazio-frigorifero samsung-it-spazio-frigorifero"
     },
     "incasso": {
       "side": 1,

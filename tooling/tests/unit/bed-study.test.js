@@ -75,6 +75,43 @@ test('the study page shows the computed numbers', () => {
   }
 });
 
+// Audit S-13 (K-01…K-03): bed footprints quoted on other pages are the study's per-size medians.
+test('footprints on the king, distanza and ingombro pages come from the study', () => {
+  const read = (/** @type {string} */ slug) => readFileSync(new URL(`content/pages/${slug}.md`, root), 'utf8');
+  const sizes = outerBySize(study.beds);
+  const row = (/** @type {number} */ w, /** @type {number} */ l, /** @type {string} */ type) => {
+    const r = sizes.find((s) => s.width === w && s.length === l && s.type === type);
+    assert.ok(r, `study row ${w}x${l} ${type}`);
+    return /** @type {NonNullable<typeof r>} */ (r);
+  };
+  const m190 = row(160, 190, 'contenitore');
+  const k200 = row(180, 200, 'contenitore');
+  const i190 = row(160, 190, 'imbottito');
+
+  const king = read('misure-letto-king-size');
+  assert.ok(king.includes(`| Ingombro con contenitore (mediana del nostro studio) | ${m190.outerWidth} × ${m190.outerLength} cm | ${k200.outerWidth} × ${k200.outerLength} cm |`), 'king: footprint row');
+  assert.ok(king.includes(`| circa ${m190.outerWidth + 120} cm | circa ${k200.outerWidth + 120} cm |`), 'king: room width = footprint + 2 × 60 cm');
+  assert.ok(king.includes(`(${m190.count} letti 160 × 190 e ${k200.count} letti 180 × 200)`), 'king: counts');
+
+  const dist = read('distanza-letto-armadio');
+  const ex = dist.match(/stanza profonda (\d+) cm, un matrimoniale 160 × 190 con contenitore è lungo circa (\d+) cm/);
+  assert.ok(ex, 'distanza: example sentence');
+  const [room, len] = [Number(ex[1]), Number(ex[2])];
+  assert.equal(len, m190.outerLength, 'distanza: bed length');
+  assert.ok(dist.includes(`${room} − ${len} − 60 = **${room - len - 60} cm**`), 'distanza: subtraction');
+  assert.ok(dist.includes(`mancano ${70 - (room - len - 60)} cm`) && dist.includes(`ne mancano ${80 - (room - len - 60)}`), 'distanza: missing cm');
+  assert.ok(dist.includes(`imbottito della stessa misura è lungo in mediana ${i190.outerLength} cm: ne restano ${room - i190.outerLength - 60}.`), 'distanza: imbottito');
+  assert.ok(dist.includes(`con contenitore lungo ${m190.outerLength} cm`), 'distanza: image_alt');
+
+  assert.ok(page.includes(`un matrimoniale 160 × 190 imbottito occupa in mediana ${i190.outerWidth} × ${i190.outerLength} cm`), 'ingombro: intro example');
+  assert.ok(page.includes(`Con un materasso 160 × 190 l'ingombro mediano dei letti con contenitore del campione è ${m190.outerWidth} × ${m190.outerLength} cm`), 'ingombro: FAQ');
+  const m200 = row(160, 200, 'contenitore');
+  assert.ok(page.includes(`con un materasso 160 × 200 è ${m200.outerWidth} × ${m200.outerLength} cm`), 'ingombro: FAQ 160 × 200');
+
+  const mat = read('misure-letto-matrimoniale');
+  assert.ok(mat.includes(`I matrimoniali 160 × 190 imbottiti del campione occupano in mediana **${i190.outerWidth} × ${i190.outerLength} cm**`), 'matrimoniale: imbottito');
+});
+
 test('bed.json bySize rows are the study medians per size and type (K-01/K-02 tool hints)', () => {
   const rows = outerBySize(study.beds).map((r) => [r.width, r.length, r.type, r.count, r.outerWidth, r.outerLength]);
   assert.deepEqual(bed.frame.bySize.rows, rows);

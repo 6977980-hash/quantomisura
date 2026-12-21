@@ -7,7 +7,7 @@ template: templates/page-misura.php
 parent: soggiorno
 next: misure-lavatrice
 related: misure-lavastoviglie, misure-lavatrice, altezza-tavolo, misure-porta-standard
-checked: 2026-12-20
+checked: 2026-12-21
 item: fridge
 dataset: frigoriferi
 image: assets/img/charts/frigorifero.webp
@@ -54,12 +54,12 @@ La profondità dichiarata di solito non comprende le maniglie: se il frigorifero
 
 ## Quanto spazio lasciare intorno al frigorifero?
 
-Per un frigorifero a libera installazione conviene lasciare circa **5 cm su ogni lato, 5 cm dietro e 10 cm sopra**, perché il calore del motore deve uscire. Uno spazio largo 60 cm basta quindi solo per un frigorifero stretto; per uno standard da 60 cm conviene uno spazio largo circa 70 cm.
+Per un frigorifero a libera installazione conviene lasciare circa **5 cm su ogni lato, 10 cm dietro e 10 cm sopra**, perché il calore del motore deve uscire. Uno spazio largo 60 cm basta quindi solo per un frigorifero stretto; per uno standard da 60 cm conviene uno spazio largo circa 70 cm.
 
 | Dove | Spazio consigliato |
 |---|---|
 | Ai lati | 5 cm per lato |
-| Dietro | 5 cm |
+| Dietro | 10 cm |
 | Sopra | 10 cm |
 | Davanti | quanto serve per aprire del tutto la porta |
 
@@ -124,7 +124,7 @@ L'altezza più diffusa è 177 cm (i combinati da incasso). Esistono anche modell
 
 ### Quanto spazio lasciare sopra il frigorifero?
 
-Circa 10 cm, e circa 5 cm ai lati e dietro, perché il calore deve uscire. Il manuale del modello indica le distanze esatte.
+Circa 10 cm, come dietro, e circa 5 cm ai lati, perché il calore deve uscire. Il manuale del modello indica le distanze esatte.
 
 ### Quanto è profondo un frigorifero?
 
@@ -134,6 +134,7 @@ Un frigorifero standard è profondo in mediana 60 cm; i modelli larghi e gli ame
 
 - [EPREL, apparecchi di refrigerazione](https://eprel.ec.europa.eu/screen/product/refrigeratingappliances2019) (Commissione europea): misure, volume e tipo di ogni frigorifero registrato; dati scaricati il 20 dicembre 2026.
 - [Regolamento delegato (UE) 2019/2016](https://eur-lex.europa.eu/eli/reg_del/2019/2016/oj) (EUR-Lex): la scheda dell'etichetta energetica deve riportare altezza, larghezza e profondità.
-- [How much free space should I allow around my refrigerator?](https://www.samsung.com/ae/support/home-appliances/how-much-free-space-should-i-allow-around-my-refrigerator/) (Samsung): almeno 50 mm per lato e dietro, 100 mm sopra; spazio per aprire del tutto la porta.
+- [How much free space should I allow around my refrigerator?](https://www.samsung.com/ae/support/home-appliances/how-much-free-space-should-i-allow-around-my-refrigerator/) (Samsung Emirati Arabi Uniti): almeno 50 mm per lato e dietro, 100 mm sopra; spazio per aprire del tutto la porta.
+- [Consigli pratici per la cura e la manutenzione del tuo frigorifero Samsung](https://www.samsung.com/it/support/home-appliances/consigli-pratici-per-la-cura-e-la-manutenzione-del-tuo-frigorifero-samsung/) (Samsung Italia): almeno 10 cm dietro, 5 cm ai lati e sopra. Le due pagine non coincidono: per ogni lato usiamo la distanza più grande.
 - [Cos'è un frigorifero da incasso?](https://www.siemens-home.bsh-group.com/it/inspiration/blog/misure-frigo-incasso) (Siemens): combinati da incasso alti 177,2 cm e larghi 54,1–55,8 cm; l'apparecchio deve essere più piccolo della nicchia di almeno 2–3 cm.
 - [Come si installano i frigo-congelatori side-by-side?](https://www.bosch-home.com/ch/it/shop/frigoriferi-congelatori/side-by-side/faq-installazione) (Bosch): side by side americani alti 175,6 e 180 cm e larghi 90 e 91 cm.
