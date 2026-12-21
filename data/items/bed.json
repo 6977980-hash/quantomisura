@@ -4,7 +4,9 @@
   "default": "matrimoniale",
   "sizes": [
     { "id": "singolo", "label": "Singolo", "width": 80, "length": 190, "source": "wiki-bed-size" },
-    { "id": "singolo-largo-200", "label": "Singolo largo", "width": 90, "length": 200, "source": "altroconsumo-materassi" },
+    { "id": "singolo-largo", "label": "Singolo largo", "width": 90, "length": 190, "source": "wiki-bed-size altroconsumo-materassi" },
+    { "id": "singolo-200", "label": "Singolo lungo", "width": 80, "length": 200, "source": "altroconsumo-materassi" },
+    { "id": "singolo-largo-200", "label": "Singolo largo lungo", "width": 90, "length": 200, "source": "altroconsumo-materassi" },
     { "id": "una-piazza-e-mezza", "label": "Una piazza e mezza", "width": 120, "length": 190, "source": "wiki-bed-size" },
     { "id": "una-piazza-e-mezza-200", "label": "Una piazza e mezza lunga", "width": 120, "length": 200, "source": "arredamento-letto-piazza-e-mezza" },
     { "id": "francese", "label": "Alla francese", "width": 140, "length": 190, "source": "wiki-bed-size" },
@@ -21,11 +23,32 @@
       { "id": "semplice", "label": "Struttura semplice (legno o metallo)", "extraWidth": 8, "extraLength": 8 },
       { "id": "contenitore", "label": "Con contenitore o cassetti", "extraWidth": 12, "extraLength": 9 },
       { "id": "imbottito", "label": "Imbottito (tessuto o similpelle)", "extraWidth": 19, "extraLength": 20 }
-    ]
+    ],
+    "bySize": {
+      "source": "studio-ingombro-letti",
+      "columns": ["width", "length", "type", "count", "outerWidth", "outerLength"],
+      "rows": [
+      [90, 200, "semplice", 11, 98, 207],
+      [90, 200, "contenitore", 13, 97, 207],
+      [90, 200, "imbottito", 3, 96, 208],
+      [140, 190, "contenitore", 4, 159, 206],
+      [140, 190, "imbottito", 5, 173, 210],
+      [140, 200, "semplice", 15, 148, 208],
+      [140, 200, "contenitore", 12, 149, 207],
+      [140, 200, "imbottito", 8, 150, 218],
+      [160, 190, "contenitore", 8, 176, 209],
+      [160, 190, "imbottito", 10, 194, 210],
+      [160, 200, "semplice", 15, 168, 208],
+      [160, 200, "contenitore", 18, 174, 209],
+      [160, 200, "imbottito", 13, 175, 219],
+      [180, 200, "contenitore", 6, 199, 217],
+      [180, 200, "imbottito", 7, 200, 223]
+      ]
+    }
   },
   "thresholds": {
     "side": { "ok": 60, "warn": 50, "source": "arredamento-camera-misure arredamento-camera-piccola" },
     "foot": { "ok": 70, "warn": 50, "source": "bed-foot-passage" }
   },
-  "legal": { "minAreaOne": 9, "minAreaTwo": 14, "twoPeopleMinWidth": 160, "source": "dm-1975 wiki-bed-size" }
+  "legal": { "minAreaOne": 9, "minAreaTwo": 14, "twoPeopleMinWidth": 120, "source": "dm-1975 wiki-bed-size" }
 }

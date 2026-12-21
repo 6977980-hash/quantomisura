@@ -33,7 +33,7 @@ test.describe('bed tool on a misura page', () => {
     await expect(result(page)).toContainText('Ai piedi del letto: 70 cm (comodo)');
     await expect(result(page)).toContainText('Matrimoniale (160 × 190 cm)');
     const compare = result(page).locator('.qm-compare');
-    await expect(compare.locator('tbody tr')).toHaveCount(10);
+    await expect(compare.locator('tbody tr')).toHaveCount(12);
     await expect(compare.locator('.qm-compare__on')).toContainText(/Matrimoniale\s*160 × 190/);
     await expect(result(page)).toContainText('Ingombro stimato del letto: 172 × 199 cm');
     await expect(result(page)).toContainText('Misure indicative');
@@ -46,6 +46,8 @@ test.describe('bed tool on a misura page', () => {
     await expect(result(page)).toContainText('Lato sinistro: 56,5 cm (stretto)');
     await expect(result(page)).toContainText('Ai piedi del letto: 59 cm (stretto)');
     await expect(result(page)).toHaveAttribute('data-qm-level', 'warn');
+    // K-02: padded 160 × 190 beds in the study are much bigger than the estimate.
+    await expect(result(page)).toContainText('in mediana 194 × 210 cm');
     expect(problems).toEqual([]);
   });
 
@@ -236,6 +238,82 @@ test.describe('universal tool on the home page', () => {
     await page.click('#ci-sta button[type="submit"]');
     await expect(result(page)).toHaveAttribute('data-qm-level', 'bad');
     await expect(result(page)).toContainText('hai misurato la porta invece del foro');
+    expect(problems).toEqual([]);
+  });
+
+  test('audit 2026-12-21: appliances, doors, shower, wardrobe, stale result', async ({ page }) => {
+    const problems = watchErrors(page);
+    await page.goto('/');
+    const picker = page.locator('#qm-tool-type');
+
+    // T-13: 90 × 190 and 80 × 200 can be chosen.
+    await expect(page.locator('#qm-bed-size option[value="singolo-largo"]')).toHaveText(/Singolo largo/);
+    await expect(page.locator('#qm-bed-size option[value="singolo-200"]')).toHaveCount(1);
+
+    // T-22: a result that no longer matches the inputs is marked.
+    await page.fill('#qm-bed-w', '350');
+    await page.fill('#qm-bed-d', '400');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toHaveAttribute('data-qm-level', 'ok');
+    await page.fill('#qm-bed-w', '100');
+    await expect(result(page)).toHaveClass(/qm-result--stale/);
+    await expect(result(page)).toContainText('Le misure sono cambiate');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).not.toHaveClass(/qm-result--stale/);
+
+    // T-11: 60 × 45 under a worktop: up to 8 kg, not the one 12 kg sheet.
+    await picker.selectOption('washer');
+    await page.fill('#qm-was-w', '0,6');
+    await page.fill('#qm-was-d', '45');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(page.locator('#qm-was-w-err')).toContainText('Sembra una misura in metri');
+    await page.fill('#qm-was-w', '60');
+    await page.fill('#qm-was-h', '90');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toHaveAttribute('data-qm-level', 'warn');
+    await expect(result(page)).toContainText('fino a 8 kg');
+    await expect(result(page)).not.toContainText('12 kg');
+
+    // T-12: a 59 cm built-in niche: only a few odd sheets, no "60 cm" headline.
+    await picker.selectOption('dishwasher');
+    await page.fill('#qm-dish-w', '59');
+    await page.fill('#qm-dish-h', '80');
+    await page.fill('#qm-dish-d', '55');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toHaveAttribute('data-qm-level', 'warn');
+    await expect(result(page).locator('.qm-result__head')).toContainText('pochi modelli particolari');
+    await expect(result(page).locator('.qm-result__head')).not.toContainText('60 cm');
+
+    // T-14 / T-21: clear width note; an opening bigger than any standard one.
+    await picker.selectOption('door');
+    await page.fill('#qm-door-w', '90');
+    await page.fill('#qm-door-h', '215');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toContainText('luce netta');
+    await expect(result(page)).toContainText('non basta per l\'ingresso');
+    await page.fill('#qm-door-w', '160');
+    await page.fill('#qm-door-h', '270');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toHaveAttribute('data-qm-level', 'warn');
+    await expect(result(page)).toContainText('più grande di quello della porta standard più grande (circa 100 × 215 cm)');
+
+    // T-16: 68 × 68 gives 65 × 65, under the recommended 70 × 70.
+    await picker.selectOption('shower');
+    await page.fill('#qm-sho-w', '68');
+    await page.fill('#qm-sho-d', '68');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toHaveAttribute('data-qm-level', 'warn');
+    await expect(result(page)).toContainText('misura minima consigliata per una doccia è 70 × 70 cm');
+
+    // T-20: a 90 cm hinged door in a 90 cm passage touches the bed.
+    await picker.selectOption('wardrobe');
+    await page.fill('#qm-war-room', '350');
+    await page.fill('#qm-war-bed', '200');
+    await page.fill('#qm-war-door', '90');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toHaveAttribute('data-qm-level', 'warn');
+    await expect(result(page)).toContainText('l\'anta aperta tocca il letto');
+    await expect(page.locator('#qm-war-bed-hint')).toContainText('circa 209 cm');
     expect(problems).toEqual([]);
   });
 

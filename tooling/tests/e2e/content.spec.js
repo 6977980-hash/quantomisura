@@ -145,6 +145,17 @@ test('fridge page: EPREL Dataset schema and the fridge tool (free-standing and b
   await page.click('#ci-sta button[type="submit"]');
   await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
   await expect(page.locator('.qm-result')).toContainText('Ci sta un frigorifero da incasso alto fino a 178 cm');
+  // T-18: without the margin the capacity is bigger: the headline gives both.
+  await page.selectOption('#qm-fri-type', 'libero');
+  await page.fill('#qm-fri-w', '50');
+  await page.fill('#qm-fri-h', '90');
+  await page.fill('#qm-fri-d', '60');
+  await page.click('#ci-sta button[type="submit"]');
+  await expect(page.locator('.qm-result__head')).toContainText('litri senza margine, fino a 40 litri con lo spazio consigliato');
+  // P-05: model rows are inlined as columns (smaller).
+  const json = JSON.parse((await page.locator('#ci-sta .qm-tool__data').textContent()) ?? '{}');
+  expect(json.fridge.models.rows).toBeUndefined();
+  expect(json.fridge.models.cols).toHaveLength(6);
 });
 
 test('dishwasher page: EPREL Dataset schema and the dishwasher tool (built-in niche depth)', async ({ page }) => {
