@@ -228,21 +228,21 @@ test('home: short answer above the tool, the tool title on the first phone scree
 test('bedroom planner: example plan, drag, rotate, overlap and door checks', async ({ page, isMobile }) => {
   await page.goto('/progettare-camera-da-letto/');
   const plan = page.locator('#pianta');
-  // Example: 350 × 400 room, double bed with storage frame (172 × 199), nightstands, wardrobe, door.
+  // Example: 350 × 400 room, double bed with storage frame (176 × 209), nightstands, wardrobe, door.
   await expect(page.locator('#qm-plan-w')).toHaveValue('350');
   await expect(plan.locator('.qm-plan__item')).toHaveCount(5);
   await expect(plan.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
-  await expect(plan.locator('.qm-result')).toContainText('Letto matrimoniale, passaggio a sinistra: 89 cm (comodo)');
-  await expect(plan.locator('.qm-result')).toContainText('Armadio, passaggio davanti: 141 cm (comodo)');
+  await expect(plan.locator('.qm-result')).toContainText('Letto matrimoniale, passaggio a sinistra: 87 cm (comodo)');
+  await expect(plan.locator('.qm-result')).toContainText('Armadio, passaggio davanti: 131 cm (comodo)');
   await expect(plan.locator('.qm-result')).toContainText('14 m²');
   // No ad right below the planner (many buttons): the first ad comes after the next heading.
   expect(await page.locator('#pianta + .qm-ad').count()).toBe(0);
 
-  // Keyboard: move the bed 30 cm down (10 cm steps with Shift): the foot passage shrinks to 111 cm.
+  // Keyboard: move the bed 30 cm down (10 cm steps with Shift): the foot passage shrinks to 101 cm.
   const bed = plan.locator('.qm-plan__item--bed');
   await bed.focus();
   for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+ArrowDown');
-  await expect(plan.locator('.qm-result')).toContainText('Armadio, passaggio davanti: 111 cm (comodo)');
+  await expect(plan.locator('.qm-result')).toContainText('Armadio, passaggio davanti: 101 cm (comodo)');
 
   // Smaller room: the wardrobe passage becomes tight (hinged doors need 80 cm) and the area note appears.
   await page.fill('#qm-plan-d', '320');
@@ -306,7 +306,7 @@ test('room planner: new pieces, saved plan, share link, PNG and living room exam
 
   // Saved in this browser.
   const saved = await page.evaluate(() => localStorage.getItem('qm-plan'));
-  expect(saved).toMatch(/^350x400_b,89,0,172,199,0,matrimoniale_/);
+  expect(saved).toMatch(/^350x400_b,87,0,176,209,0,matrimoniale_/);
   await page.reload();
   await expect(items).toHaveCount(8);
 
@@ -331,7 +331,7 @@ test('room planner: new pieces, saved plan, share link, PNG and living room exam
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/progettare-camera-da-letto\/$/);
   await plan.locator('.qm-plan__item--bed').focus();
   await page.keyboard.press('ArrowDown');
-  await expect(page).toHaveURL(/#p=350x400_b,89,1,/);
+  await expect(page).toHaveURL(/#p=350x400_b,87,1,/);
   expect(await page.evaluate(() => localStorage.getItem('qm-plan'))).toBe(own);
   await plan.locator('.qm-plan__mine').click();
   await expect(page.locator('#qm-plan-d')).toHaveValue('500');
@@ -348,7 +348,7 @@ test('bed and wardrobe results open in the planner with the same verdict', async
   await page.locator('.qm-result a.qm-chip').click();
   await expect(page.locator('#qm-plan-w')).toHaveValue('300');
   await expect(page.locator('#pianta .qm-result')).toHaveAttribute('data-qm-level', 'ok');
-  await expect(page.locator('#pianta .qm-result')).toContainText('passaggio a sinistra: 64 cm (comodo)');
+  await expect(page.locator('#pianta .qm-result')).toContainText('passaggio a sinistra: 62 cm (comodo)');
 
   await page.goto('/distanza-letto-armadio/');
   await page.fill('#qm-war-room', '330');
@@ -357,4 +357,45 @@ test('bed and wardrobe results open in the planner with the same verdict', async
   await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'warn');
   await page.locator('.qm-result a.qm-chip').click();
   await expect(page.locator('#pianta .qm-result')).toContainText('Armadio, passaggio davanti: 65 cm');
+});
+
+test('planner refuses impossible sizes and reports openings that collide (T-29 to T-33)', async ({ page }) => {
+  const url = '/progettare-camera-da-letto/';
+  const result = page.locator('#pianta .qm-result');
+  /** Open a plan link in a fresh page. @param {string} code */
+  const open = async (code) => {
+    await page.goto('about:blank');
+    await page.goto(`${url}#p=${code}`);
+  };
+  // A bed of a link is never smaller than its mattress; typing a smaller one is refused; tenths are kept.
+  await open('400x400_b,100,0,90,180,0,matrimoniale');
+  const bed = page.locator('.qm-plan__item--bed');
+  await expect(bed).toHaveAttribute('aria-label', /160 × 190 cm/);
+  await bed.focus();
+  await page.fill('#qm-plan-f0', '159,5');
+  await page.press('#qm-plan-f0', 'Tab');
+  await expect(page.locator('#qm-plan-f0-err')).toContainText('più piccolo del materasso (160 × 190 cm)');
+  await expect(bed).toHaveAttribute('aria-label', /160 × 190 cm/);
+  await page.fill('#qm-plan-f0', '170,5');
+  await page.press('#qm-plan-f0', 'Tab');
+  await expect(page.locator('#qm-plan-f0-err')).toBeEmpty();
+  await expect(bed).toHaveAttribute('aria-label', /170,5 × 190 cm/);
+
+  // Room change: a wardrobe on the bottom wall stays on it (U-02).
+  await open('350x400_a,75,340,200,60,180,b,50');
+  await page.fill('#qm-plan-d', '450');
+  await page.press('#qm-plan-d', 'Tab');
+  await expect(result).toContainText('Armadio, passaggio davanti: 390 cm');
+
+  await open('400x400_p,s,100,90,s_f,s,110,90,s');
+  await expect(result).toHaveAttribute('data-qm-level', 'warn');
+  await expect(result).toContainText('si sovrappongono sulla stessa parete');
+
+  await open('400x400_p,s,0,450,s');
+  await expect(result).toHaveAttribute('data-qm-level', 'bad');
+  await expect(result).toContainText('è più larga della parete');
+  await page.locator('.qm-plan__item--door').focus();
+  await page.fill('#qm-plan-f0', '420');
+  await page.press('#qm-plan-f0', 'Tab');
+  await expect(page.locator('#qm-plan-f0-err')).toContainText('la parete misura 400 cm');
 });

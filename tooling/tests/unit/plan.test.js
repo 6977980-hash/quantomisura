@@ -2,8 +2,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { levelFor, checkWardrobe, bedroomArea } from '../../../assets/js/calc.js';
-import { footprint, frontDir, sideDirs, overlapArea, gapFrom, swingHits, doorAt, rotate, snapRect, clampInto, evaluatePlan, encodePlan, decodePlan } from '../../../assets/js/plan.js';
+import { levelFor, checkWardrobe, bedroomArea, checkBed } from '../../../assets/js/calc.js';
+import { footprint, frontDir, sideDirs, overlapArea, gapFrom, swingHits, doorAt, rotate, snapRect, clampInto, evaluatePlan, resizeRoom, encodePlan, decodePlan } from '../../../assets/js/plan.js';
 
 const items = new URL('../../../data/items/', import.meta.url);
 /** @param {string} f */
@@ -169,4 +169,50 @@ test('plan code: bad links are refused, bad rows dropped, pieces kept in the roo
   const [far] = decodePlan('350x400_d,1900,1900,200,90,0', 12)?.items ?? [];
   assert.deepEqual([far.x, far.y], [150, 310]);
   assert.equal(decodePlan(`350x400${'_n,0,0,45,40,0'.repeat(50)}`, 12)?.items.length, 12);
+});
+
+test('T-25: bed foot, same level as the bed tool, also against the wall', () => {
+  for (const [gap, level] of /** @type {[number, string][]} */ ([[0, 'bad'], [4, 'bad'], [6, 'bad'], [20, 'bad'], [50, 'warn'], [70, 'ok']])) {
+    const r = { w: 350, d: 199 + gap };
+    const plan = evaluatePlan(r, [bed()], cfg, rules);
+    const tool = checkBed({ roomWidth: r.w, roomDepth: r.d, placement: 'testata', bed: { id: 'm', width: 160, length: 190 }, real: { width: 172, length: 199 } }, { frame: () => ({ extraWidth: 0, extraLength: 0 }), thresholds: bedData.thresholds, legal: bedData.legal });
+    const foot = plan.checks.find((c) => c.kind === 'foot');
+    assert.deepEqual([foot?.cm, foot?.level, plan.level, tool.level], [gap, level, level, level]);
+  }
+});
+
+test('T-30: doors and windows on top of each other on the same wall', () => {
+  const at = (/** @type {any} */ o) => door({ wall: 's', w: 90, ...o });
+  const win = { id: 'f', kind: 'window', label: 'Finestra', wall: 's', pos: 110, w: 90, hinge: 'start' };
+  const r = { w: 400, d: 400 };
+  assert.deepEqual(levels([at({ pos: 100 }), win], 'openings', r), ['warn']);
+  assert.deepEqual(levels([at({ pos: 100 }), at({ id: 'q', pos: 150 })], 'openings', r), ['warn']);
+  assert.deepEqual(levels([win, { ...win, id: 'g' }], 'openings', r), ['warn']);
+  assert.deepEqual(levels([at({ pos: 20 }), win], 'openings', r), []); // side by side
+  assert.deepEqual(levels([at({ pos: 100, wall: 'n' }), win], 'openings', r), []);
+});
+
+test('T-31: a door or window wider than its wall is an error, also from a link and after a room change', () => {
+  const r = { w: 400, d: 400 };
+  assert.deepEqual(levels([door({ wall: 's', pos: 0, w: 450 })], 'outside', r), ['bad']);
+  assert.deepEqual(levels([door({ wall: 's', pos: 0, w: 400 })], 'outside', r), []);
+  const link = decodePlan('400x400_p,s,0,450,s', 12);
+  assert.equal(evaluatePlan(link?.room ?? r, link?.items ?? [], cfg, rules).level, 'bad');
+  const list = [door({ wall: 's', pos: 10, w: 350 })];
+  resizeRoom(list, r, { w: 300, d: 400 });
+  assert.deepEqual([list[0].pos, ...levels(list, 'outside', { w: 300, d: 400 })], [0, 'bad']);
+});
+
+test('U-02: pieces against a wall stay on it when the room changes', () => {
+  const w = wardrobe();
+  const b = bed();
+  const chest = piece('chest', { x: 305, y: 100, rot: 90 }); // 45 deep, against the right wall
+  resizeRoom([b, w, chest], room, { w: 380, d: 450 });
+  assert.deepEqual([[b.x, b.y], [w.x, w.y], [chest.x, chest.y]], [[89, 0], [75, 390], [335, 100]]);
+  resizeRoom([b, w, chest], { w: 380, d: 450 }, { w: 300, d: 320 });
+  assert.deepEqual([[b.x, b.y], [w.x, w.y], [chest.x, chest.y]], [[89, 0], [75, 260], [255, 100]]);
+});
+
+test('T-33: tenths of a centimetre survive the plan code', () => {
+  assert.equal(encodePlan(room, decodePlan('350x400_b,89.5,0,176.5,209.3,0,matrimoniale', 12)?.items ?? []), '350x400_b,89.5,0,176.5,209.3,0,matrimoniale');
 });

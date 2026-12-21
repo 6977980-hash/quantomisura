@@ -120,20 +120,36 @@ const r1 = (n) => Math.round(n * 10) / 10;
  */
 
 /**
- * Frame allowance of a bed type (falls back to the default type).
+ * @typedef {object} Allowance
+ * @property {number} extraWidth
+ * @property {number} extraLength
+ * @property {number} beds Study beds of this mattress size behind the numbers (0 = median of all sizes).
+ */
+
+/** The study median of one mattress size is used only from this many beds. */
+const SIZE_MIN_BEDS = 8;
+
+/**
+ * Frame allowance of a bed type (falls back to the default type): the study median of that mattress size
+ * when it has enough beds, else the median of all sizes.
  *
  * @param {FrameTypes} frame
  * @param {string} [id]
- * @returns {{ extraWidth: number, extraLength: number }}
+ * @param {{ width: number, length: number }} [bed] Mattress size.
+ * @returns {Allowance}
  */
-export function frameAllowance(frame, id) {
+export function frameAllowance(frame, id, bed) {
   const t = frame.types.find((x) => x.id === id) || frame.types.find((x) => x.id === frame.default) || frame.types[0];
-  return { extraWidth: t.extraWidth, extraLength: t.extraLength };
+  const row = bed && frame.bySize?.rows.find((r) => r[0] === bed.width && r[1] === bed.length && r[2] === t.id);
+  if (bed && row && Number(row[3]) >= SIZE_MIN_BEDS) {
+    return { extraWidth: Number(row[4]) - bed.width, extraLength: Number(row[5]) - bed.length, beds: Number(row[3]) };
+  }
+  return { extraWidth: t.extraWidth, extraLength: t.extraLength, beds: 0 };
 }
 
 /**
  * @typedef {object} BedConfig
- * @property {{ extraWidth: number, extraLength: number }} frame
+ * @property {(bed: BedSize) => { extraWidth: number, extraLength: number }} frame Frame allowance for a mattress size.
  * @property {{ side: Threshold, foot: Threshold }} thresholds
  * @property {{ minAreaOne: number, minAreaTwo: number, twoPeopleMinWidth: number }} legal
  */
@@ -174,9 +190,10 @@ export function frameAllowance(frame, id) {
  * @returns {BedResult}
  */
 export function checkBed(input, cfg) {
+  const extra = cfg.frame(input.bed);
   const footprint = input.real
     ? { width: input.real.width, length: input.real.length }
-    : { width: input.bed.width + cfg.frame.extraWidth, length: input.bed.length + cfg.frame.extraLength };
+    : { width: input.bed.width + extra.extraWidth, length: input.bed.length + extra.extraLength };
   const freeWidth = input.roomWidth - footprint.width;
   const freeDepth = input.roomDepth - footprint.length;
   const fits = freeWidth >= 0 && freeDepth >= 0;
@@ -341,6 +358,27 @@ export function matchMattress(input, sizes, tolerance) {
 }
 
 /**
+ * The standard mattress nearest to the frame, when it is slightly too big for it (up to the tolerance on
+ * each side): a 159 cm frame is more likely a 160 cm one measured badly than a 140 cm one.
+ *
+ * @param {{ frameWidth: number, frameLength: number }} input Inner size of the frame (cm), in either order.
+ * @param {BedSize[]} sizes
+ * @param {number} tolerance
+ * @returns {{ size: BedSize, overWidth: number, overLength: number } | null}
+ */
+export function nearestLarger(input, sizes, tolerance) {
+  const frameWidth = Math.min(input.frameWidth, input.frameLength);
+  const frameLength = Math.max(input.frameWidth, input.frameLength);
+  /** @param {BedSize} s */
+  const distance = (s) => Math.abs(s.width - frameWidth) + Math.abs(s.length - frameLength);
+  const size = [...sizes].sort((a, b) => distance(a) - distance(b))[0];
+  if (!size) return null;
+  const overWidth = r1(Math.max(0, size.width - frameWidth));
+  const overLength = r1(Math.max(0, size.length - frameLength));
+  return overWidth + overLength > 0 && overWidth <= tolerance && overLength <= tolerance ? { size, overWidth, overLength } : null;
+}
+
+/**
  * @typedef {object} TrayFit
  * @property {{ id: string, width: number, depth: number }} size
  * @property {boolean} rotated True when the tray fits only turned by 90°.
@@ -442,6 +480,7 @@ export function checkTable(input, cfg) {
  * @typedef {object} ChairConfig
  * @property {{ ok: number, warn: number, high: number }} gap Table top minus seat height (cm): comfortable
  *   from ok, "al limite" from warn, higher than the standard combinations above high.
+ * @property {{ ok: number }} thigh Seat to the lowest edge under the table (cm): comfortable from ok.
  */
 
 /**
@@ -460,7 +499,7 @@ export function checkTable(input, cfg) {
 /**
  * Chair and table heights (I-02): space for the legs between the seat and the table top, between the
  * seat and the apron (fascia) or top underside, and whether armrests slide under the table.
- * Only the seat–top gap has sourced thresholds; the other two are plain geometry (≤ 0 = does not pass).
+ * The armrests are plain geometry (≤ 0 = does not pass).
  *
  * @param {{ seat: number, table: number, under?: number, arms?: number }} input cm from the floor:
  *   seat height, table top height, lowest edge under the table (optional), armrest height (optional).
@@ -477,7 +516,7 @@ export function checkChairTable(input, cfg) {
   /** @type {Level[]} */
   const levels = [gapKind === 'low' ? 'bad' : gapKind === 'ok' ? 'ok' : 'warn'];
   const thigh = input.under === undefined ? null : r1(input.under - input.seat);
-  if (thigh !== null && thigh <= 0) levels.push('bad');
+  if (thigh !== null) levels.push(thigh <= 0 ? 'bad' : thigh < cfg.thigh.ok ? 'warn' : 'ok');
   const edge = input.under ?? input.table;
   const arms = input.arms === undefined ? null : r1(edge - input.arms);
   if (arms !== null && arms <= 0) levels.push('warn');
@@ -490,7 +529,8 @@ export function checkChairTable(input, cfg) {
  * @property {{ cm: number }} [minDepth] Shallowest wardrobes on the market (some sliding models).
  * @property {{ cm: number }} doorWidth Typical hinged door leaf width (default).
  * @property {Threshold} passage Passage between bed and wardrobe (sliding doors).
- * @property {{ ok: number }} hinged Comfortable space in front of hinged doors (open door + passage).
+ * @property {{ ok: number, open: number }} hinged Hinged doors: comfortable space in front (open door + passage),
+ *   and the space to leave in front of an open door wider than usual.
  */
 
 /**
@@ -501,6 +541,7 @@ export function checkChairTable(input, cfg) {
  * @property {number} need Passage needed to be comfortable with this type of door (cm).
  * @property {number} missing Centimetres missing to the comfortable passage (0 = none).
  * @property {boolean} doorsOpen Hinged doors open fully (always true for sliding doors).
+ * @property {number} openGap Space left in front of a fully open hinged door (cm, negative = it cannot open fully).
  * @property {boolean} doorTouches A fully open hinged door reaches the bed (door leaf ≥ passage): nobody can pass.
  * @property {number} maxDepth Deepest wardrobe that still leaves a comfortable passage (cm, can be ≤ 0).
  * @property {Level} slidingLevel Level the same passage would have with sliding doors.
@@ -509,7 +550,7 @@ export function checkChairTable(input, cfg) {
 /**
  * Bed in front of a wardrobe: free passage between them, and whether hinged doors can open.
  * Hinged doors need the passage to be at least as wide as one door leaf to open fully; the passage is
- * comfortable only when it is wider than the leaf (otherwise the open door touches the bed).
+ * comfortable from hinged.ok, or from the leaf plus hinged.open when the leaf is wider than usual.
  *
  * @param {{ roomDepth: number, bedLength: number, wardrobeDepth: number, doors: 'battente' | 'scorrevole', doorWidth: number }} input cm
  * @param {WardrobeConfig} cfg
@@ -519,15 +560,16 @@ export function checkWardrobe(input, cfg) {
   const passage = r1(input.roomDepth - input.bedLength - input.wardrobeDepth);
   const fits = passage >= 0;
   const hinged = input.doors === 'battente';
-  const need = hinged ? Math.max(cfg.hinged.ok, input.doorWidth) : cfg.passage.ok;
+  const need = hinged ? Math.max(cfg.hinged.ok, input.doorWidth + cfg.hinged.open) : cfg.passage.ok;
   const doorsOpen = !hinged || passage >= input.doorWidth;
-  const doorTouches = hinged && passage <= input.doorWidth;
+  const openGap = r1(passage - input.doorWidth);
+  const doorTouches = hinged && openGap <= 0;
   const slidingLevel = fits ? levelFor(passage, cfg.passage) : 'bad';
   /** @type {Level} */
   let level = 'bad';
   if (!fits) level = 'bad';
   else if (!hinged) level = slidingLevel;
-  else if (passage >= need && !doorTouches) level = 'ok';
+  else if (passage >= need) level = 'ok';
   else if (doorsOpen && passage >= cfg.passage.warn) level = 'warn';
   return {
     fits,
@@ -536,6 +578,7 @@ export function checkWardrobe(input, cfg) {
     need,
     missing: r1(Math.max(0, need - passage)),
     doorsOpen,
+    openGap,
     doorTouches,
     maxDepth: r1(input.roomDepth - input.bedLength - need),
     slidingLevel,
@@ -555,246 +598,6 @@ export function wardrobeDepthAdvice(maxDepth, cfg) {
   if (maxDepth < (cfg.minDepth?.cm ?? cfg.depth.cm)) return 'none';
   if (maxDepth < cfg.depth.cm) return 'shallow';
   return 'standard';
-}
-
-/** A capacity counts for "fino a …" only when at least this many fitting models have it. */
-export const CAP_MIN_MODELS = 10;
-
-/**
- * Robust "up to" capacity of the models that fit, so one odd product sheet cannot set it:
- * the largest capacity held by at least CAP_MIN_MODELS models; when no single capacity has that many,
- * the largest capacity that at least CAP_MIN_MODELS models reach. 0 when fewer than CAP_MIN_MODELS
- * models fit (too few to say "fino a …").
- *
- * @param {Map<number, number>} counts capacity -> models
- * @returns {number}
- */
-export function robustMax(counts) {
-  const caps = [...counts.keys()].sort((a, b) => b - a);
-  const held = caps.find((c) => (counts.get(c) ?? 0) >= CAP_MIN_MODELS);
-  if (held !== undefined) return held;
-  let seen = 0;
-  for (const c of caps) {
-    seen += counts.get(c) ?? 0;
-    if (seen >= CAP_MIN_MODELS) return c;
-  }
-  return 0;
-}
-
-/** @param {Map<number, number>} m @param {number} cap @param {number} n */
-const addCount = (m, cap, n) => m.set(cap, (m.get(cap) ?? 0) + n);
-
-/**
- * @typedef {object} WasherConfig
- * @property {{ side: number, back: number, front: number }} clearance Recommended free space (cm) on each side, behind, in front.
- * @property {{ id: string, label: string, short: string }[]} categories
- * @property {{ rows: (number|string)[][] }} models Rows [width, depth, height, kg, category id, number of models].
- */
-
-/**
- * @typedef {object} WasherCategoryFit
- * @property {string} id
- * @property {string} label
- * @property {string} short
- * @property {number} total Models of this category.
- * @property {number} comfy Models that fit with the recommended space around them.
- * @property {number} tight Models that fit only without that space (0 < margin < recommended).
- * @property {number} maxKgComfy Capacity "up to" that fits with the recommended space (robustMax; 0 = none or
- *   fewer than CAP_MIN_MODELS models).
- * @property {number} maxKgTight Same, for models that fit at all.
- * @property {boolean} lidBlocked Top loader under a worktop: the lid cannot open.
- */
-
-/**
- * @typedef {object} WasherResult
- * @property {Level} level ok = the best type fits with the recommended space; warn = only without it; bad = nothing fits.
- * @property {{ id: string, comfy: boolean } | null} best Type to suggest: a front loader (standard, maxi, slim,
- *   built-in) before a top loader, and one that fits with the recommended space before one that fits only without it.
- * @property {WasherCategoryFit[]} categories In the config order.
- * @property {number} maxWidth Widest machine with the recommended space (cm).
- * @property {number} maxDepth Deepest machine with the recommended space (cm).
- * @property {number} total Models in the data.
- * @property {number} comfy Models that fit with the recommended space.
- * @property {number} tight Models that fit only without it.
- * @property {boolean} few The suggested type fits with fewer than CAP_MIN_MODELS models (unusual sheets): level is
- *   at most warn and the UI does not name the type.
- */
-
-/**
- * Which washing machines on sale fit a space. Width needs `side` cm free on both sides, depth `back` cm
- * behind (hoses). Height (optional, e.g. under a worktop) only needs to be at least the machine height;
- * a top loader cannot open its lid under a worktop, so with a height limit it never fits.
- *
- * @param {{ width: number, depth: number, height?: number }} input Space in cm (height undefined = no limit above).
- * @param {WasherConfig} cfg
- * @returns {WasherResult}
- */
-export function fitWashers(input, cfg) {
-  const maxWidth = r1(input.width - 2 * cfg.clearance.side);
-  const maxDepth = r1(input.depth - cfg.clearance.back);
-  const height = input.height ?? Infinity;
-  const categories = cfg.categories.map((c) => ({ id: c.id, label: c.label, short: c.short, total: 0, comfy: 0, tight: 0, maxKgComfy: 0, maxKgTight: 0, lidBlocked: false }));
-  const byId = new Map(categories.map((c) => [c.id, c]));
-  /** @type {Map<string, { comfy: Map<number, number>, any: Map<number, number> }>} */
-  const kgs = new Map(categories.map((c) => [c.id, { comfy: new Map(), any: new Map() }]));
-  for (const row of cfg.models.rows) {
-    const [w, d, h, kg, id, n] = /** @type {[number, number, number, number, string, number]} */ (row);
-    const cat = byId.get(id);
-    const kgCount = kgs.get(id);
-    if (!cat || !kgCount) continue;
-    cat.total += n;
-    if (w > input.width || d > input.depth || h > height) continue;
-    if (id === 'alto' && input.height !== undefined) {
-      cat.lidBlocked = true;
-      continue;
-    }
-    if (w <= maxWidth && d <= maxDepth) {
-      cat.comfy += n;
-      addCount(kgCount.comfy, kg, n);
-    } else {
-      cat.tight += n;
-    }
-    addCount(kgCount.any, kg, n);
-  }
-  for (const cat of categories) {
-    const k = kgs.get(cat.id);
-    if (!k) continue;
-    cat.maxKgComfy = robustMax(k.comfy);
-    cat.maxKgTight = robustMax(k.any);
-  }
-  const sum = (/** @type {'total'|'comfy'|'tight'} */ k) => categories.reduce((a, c) => a + c[k], 0);
-  const front = ['standard', 'maxi', 'slim', 'incasso'].map((id) => byId.get(id)).filter((c) => c !== undefined);
-  const top = byId.get('alto');
-  /** @type {{ id: string, comfy: boolean } | null} */
-  let best = null;
-  // A type with enough models first, so a handful of odd sheets does not decide the suggestion.
-  const pick = (/** @type {WasherCategoryFit[]} */ list, /** @type {'comfy'|'tight'} */ k) => list.find((c) => c[k] >= CAP_MIN_MODELS) || list.find((c) => c[k] > 0);
-  const found = pick(front, 'comfy') || pick(front, 'tight') || (top && top.comfy > 0 ? top : undefined) || (top && top.tight > 0 ? top : undefined);
-  if (found) best = { id: found.id, comfy: found.comfy > 0 };
-  const few = found ? (found.comfy > 0 ? found.comfy : found.tight) < CAP_MIN_MODELS : false;
-  /** @type {Level} */
-  const level = !best ? 'bad' : best.comfy && !few ? 'ok' : 'warn';
-  return { level, best, categories, maxWidth, maxDepth, total: sum('total'), comfy: sum('comfy'), tight: sum('tight'), few };
-}
-
-/**
- * @typedef {object} ApplianceCategory
- * @property {string} id
- * @property {string} label
- * @property {string} [group] Only categories of the chosen group are checked (e.g. libero / incasso).
- */
-
-/**
- * @typedef {object} ApplianceConfig
- * @property {Record<string, { side: number, back: number, top: number, minDepth?: number }>} margins Recommended
- *   free space (cm) per group: each side, behind, above. minDepth = the group needs a niche at least this deep
- *   and the models' own depth is not compared (built-in dishwashers: the declared depth includes the door).
- * @property {ApplianceCategory[]} categories Preferred first (the headline suggests the first that fits).
- * @property {{ rows: (number|string)[][] }} models Rows [width, depth, height, capacity, category id, number of models].
- */
-
-/**
- * @typedef {object} ApplianceCategoryFit
- * @property {string} id
- * @property {string} label
- * @property {number} total Models of this category.
- * @property {number} comfy Models that fit with the recommended space around them.
- * @property {number} tight Models that fit only without that space.
- * @property {number} maxCapComfy Capacity "up to" that fits with the recommended space (robustMax, so one odd
- *   product sheet cannot set it); 0 = none or fewer than CAP_MIN_MODELS models.
- * @property {number} maxCapTight Same, for models that fit at all.
- * @property {number} maxHeightComfy Tallest model that fits with the recommended space (cm, 0 = none).
- */
-
-/**
- * @typedef {object} ApplianceResult
- * @property {Level} level ok = the best category fits with the recommended space; warn = only without it; bad = nothing.
- * @property {{ id: string, comfy: boolean } | null} best Category to suggest, in config order: the first
- *   where at least TYPICAL_SHARE of the models fit with the recommended space; else the first where that
- *   share fits at all (without the space); else the first with any model that fits.
- * @property {ApplianceCategoryFit[]} categories Categories of the chosen group, config order.
- * @property {number} maxWidth Widest appliance with the recommended space (cm).
- * @property {number} maxDepth
- * @property {number} maxHeight
- * @property {number} total
- * @property {number} comfy
- * @property {number} tight
- * @property {boolean} few The suggested category fits with fewer than CAP_MIN_MODELS models (unusual sheets): level
- *   is at most warn and the UI does not name the category.
- */
-
-/**
- * Share of a category's models that must fit before the headline suggests that category: a handful of
- * unusual models (e.g. 8 of 6.720 standard fridges are only 52 cm wide) does not make it a fit.
- */
-export const TYPICAL_SHARE = 0.2;
-
-/**
- * Which appliances on sale (EPREL study) fit a space: the width needs `side` cm free on both sides,
- * the depth `back` cm behind, the height `top` cm above.
- *
- * @param {{ width: number, depth: number, height: number, group: string }} input Space in cm.
- * @param {ApplianceConfig} cfg
- * @returns {ApplianceResult}
- */
-export function fitAppliances(input, cfg) {
-  const m = cfg.margins[input.group] ?? { side: 0, back: 0, top: 0 };
-  const maxWidth = r1(input.width - 2 * m.side);
-  const maxDepth = r1(input.depth - m.back);
-  const maxHeight = r1(input.height - m.top);
-  const categories = cfg.categories
-    .filter((c) => (c.group ?? '') === (cfg.categories.some((x) => x.group) ? input.group : ''))
-    .map((c) => ({ id: c.id, label: c.label, total: 0, comfy: 0, tight: 0, maxCapComfy: 0, maxCapTight: 0, maxHeightComfy: 0 }));
-  const byId = new Map(categories.map((c) => [c.id, c]));
-  /** @type {Map<string, { comfy: Map<number, number>, any: Map<number, number> }>} */
-  const caps = new Map(categories.map((c) => [c.id, { comfy: new Map(), any: new Map() }]));
-  for (const row of cfg.models.rows) {
-    const [w, d, h, cap, id, n] = /** @type {[number, number, number, number, string, number]} */ (row);
-    const cat = byId.get(id);
-    const capCount = caps.get(id);
-    if (!cat || !capCount) continue;
-    cat.total += n;
-    const deep = m.minDepth !== undefined ? input.depth >= m.minDepth : d <= input.depth;
-    const deepComfy = m.minDepth !== undefined ? deep : d <= maxDepth;
-    if (w > input.width || !deep || h > input.height) continue;
-    if (w <= maxWidth && deepComfy && h <= maxHeight) {
-      cat.comfy += n;
-      addCount(capCount.comfy, cap, n);
-      cat.maxHeightComfy = Math.max(cat.maxHeightComfy, h);
-    } else {
-      cat.tight += n;
-    }
-    addCount(capCount.any, cap, n);
-  }
-  for (const cat of categories) {
-    const c = caps.get(cat.id);
-    if (!c) continue;
-    cat.maxCapComfy = robustMax(c.comfy);
-    cat.maxCapTight = robustMax(c.any);
-  }
-  const typical = (/** @type {number} */ n, /** @type {number} */ total) => n > 0 && n >= TYPICAL_SHARE * total;
-  /** @type {[(c: ApplianceCategoryFit) => boolean, boolean][]} */
-  const steps = [
-    [(c) => typical(c.comfy, c.total), true],
-    [(c) => typical(c.comfy + c.tight, c.total), false],
-    [(c) => c.comfy > 0, true],
-    [(c) => c.tight > 0, false],
-  ];
-  /** @type {{ id: string, comfy: boolean } | null} */
-  let best = null;
-  let few = false;
-  for (const [test, comfy] of steps) {
-    const c = categories.find(test);
-    if (c) {
-      best = { id: c.id, comfy };
-      few = (comfy ? c.comfy : c.comfy + c.tight) < CAP_MIN_MODELS;
-      break;
-    }
-  }
-  /** @type {Level} */
-  const level = !best ? 'bad' : best.comfy && !few ? 'ok' : 'warn';
-  const sum = (/** @type {'total'|'comfy'|'tight'} */ k) => categories.reduce((a, c) => a + c[k], 0);
-  return { level, best, categories, maxWidth, maxDepth, maxHeight, total: sum('total'), comfy: sum('comfy'), tight: sum('tight'), few };
 }
 
 /**

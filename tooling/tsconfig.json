@@ -21,6 +21,9 @@
       "qm-calc": [
         "../assets/js/calc.js"
       ],
+      "qm-appliances": [
+        "../assets/js/appliances.js"
+      ],
       "qm-plan": [
         "../assets/js/plan.js"
       ],

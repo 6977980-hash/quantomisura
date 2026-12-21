@@ -68,7 +68,7 @@
  * One result row. kind: what was checked; dir: where the passage is (drawing directions); cm: free space.
  *
  * @typedef {object} Check
- * @property {'outside' | 'overlap' | 'door' | 'side' | 'foot' | 'wall' | 'front' | 'blocked' | 'window'} kind
+ * @property {'outside' | 'overlap' | 'openings' | 'door' | 'side' | 'foot' | 'wall' | 'front' | 'blocked' | 'window'} kind
  * @property {Level | null} level null = information only (side against the wall).
  * @property {Item} item
  * @property {Item} [other] Overlap / door: the other item.
@@ -256,6 +256,25 @@ export function clampInto(r, room) {
 }
 
 /**
+ * Room size changed: pieces against the right or bottom wall stay against it, everything is kept inside.
+ * @param {Item[]} items Changed in place.
+ * @param {Room} from
+ * @param {Room} to
+ */
+export function resizeRoom(items, from, to) {
+  for (const item of items) {
+    if (onWall(item)) {
+      item.pos = Math.min(item.pos, Math.max(0, wallLength(item.wall, to) - item.w));
+      continue;
+    }
+    const r = footprint(item, from);
+    if (r.x > AGAINST && r.x + r.w >= from.w - AGAINST) r.x += to.w - from.w;
+    if (r.y > AGAINST && r.y + r.h >= from.d - AGAINST) r.y += to.d - from.d;
+    Object.assign(item, clampInto(r, to));
+  }
+}
+
+/**
  * Snap a dragged rectangle to the walls and to the edges of other furniture when it is within tol cm,
  * otherwise to whole centimetres.
  *
@@ -325,7 +344,8 @@ export function rotate(item, room) {
 }
 
 /**
- * Check a whole plan: furniture outside the room or overlapping, a door that hits something, and the
+ * Check a whole plan: furniture outside the room or overlapping, doors and windows wider than their wall or
+ * on top of each other (a warning: a high window can be above a door), a door that hits something, and the
  * passages with the same thresholds as the "Ci sta?" tool (bed sides and foot, wardrobe front, around a table),
  * plus the space in front of desk, chest, sofa and radiator and a wardrobe that covers a window.
  *
@@ -356,7 +376,14 @@ export function evaluatePlan(room, items, cfg, rules) {
       }
     }
   }
-  for (const w of /** @type {Door[]} */ (items.filter((i) => i.kind === 'window'))) {
+  const openings = items.filter(onWall);
+  openings.forEach((a, i) => {
+    if (a.w > wallLength(a.wall, room)) checks.push({ kind: 'outside', level: 'bad', item: a });
+    for (const b of openings.slice(i + 1)) {
+      if (a.wall === b.wall && Math.min(a.pos + a.w, b.pos + b.w) - Math.max(a.pos, b.pos) > EPS) checks.push({ kind: 'openings', level: 'warn', item: a, other: b });
+    }
+  });
+  for (const w of openings.filter((i) => i.kind === 'window')) {
     // Only a wardrobe is tall enough to cover a window; each of the two leaves is half the window wide.
     const area = wallStrip(w, room, w.w / 2);
     const other = furniture.find((f) => f.kind === 'wardrobe' && overlapArea(area, rectOf(f)) > 0);
@@ -383,9 +410,7 @@ export function evaluatePlan(room, items, cfg, rules) {
       if (f.kind === 'table') continue;
       const dir = frontDir(f);
       const foot = gapFrom(r, dir, room, others);
-      if (foot.cm > AGAINST) {
-        checks.push({ kind: 'foot', level: rules.levelFor(foot.cm, cfg.bed.foot), item: f, dir, cm: foot.cm, zone: foot.zone });
-      }
+      checks.push({ kind: 'foot', level: rules.levelFor(foot.cm, cfg.bed.foot), item: f, dir, cm: foot.cm, zone: foot.zone });
     } else if (f.kind === 'wardrobe' || cfg.front[f.kind]) {
       const dir = frontDir(f);
       const g = gapFrom(r, dir, room, others);

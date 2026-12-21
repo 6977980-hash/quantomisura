@@ -307,7 +307,8 @@ function qm_tool_client_data( $data ) {
 
 /**
  * Load the tool modules (once). calc.js is mapped as the bare specifier "qm-calc" through
- * the WordPress import map, so both files keep their own content-hash URL.
+ * the WordPress import map, so both files keep their own content-hash URL. appliances.js (rules for
+ * washers, fridges and dishwashers) is imported by tool.js only when one of them is chosen.
  */
 function qm_tool_enqueue() {
 	static $done = false;
@@ -316,7 +317,19 @@ function qm_tool_enqueue() {
 	}
 	$done = true;
 	wp_register_script_module( 'qm-calc', qm_asset_url( 'assets/js/calc.js' ), array(), null );
-	wp_enqueue_script_module( 'qm-tool', qm_asset_url( 'assets/js/tool.js' ), array( 'qm-calc' ), null );
+	wp_register_script_module( 'qm-appliances', qm_asset_url( 'assets/js/appliances.js' ), array(), null );
+	wp_enqueue_script_module(
+		'qm-tool',
+		qm_asset_url( 'assets/js/tool.js' ),
+		array(
+			'qm-calc',
+			array(
+				'id'     => 'qm-appliances',
+				'import' => 'dynamic',
+			),
+		),
+		null
+	);
 }
 
 /**

@@ -12,8 +12,9 @@ const items = new URL('../../../data/items/', import.meta.url);
 const gz = (f) => gzipSync(readFileSync(new URL(f, dir))).length;
 
 // Each page loads its own set: tool pages calc + tool, the planner page calc + plan + planner; ads.js everywhere.
-// planner-png.js is imported only when the user asks for the image.
-const ON_CLICK = ['planner-png.js'];
+// planner-png.js is imported only when the user asks for the image, appliances.js only when an appliance is chosen.
+const ON_CLICK = ['planner-png.js', 'appliances.js'];
+const APPLIANCES = ['washer', 'fridge', 'dishwasher'];
 const PAGES = { 'tool page': ['ads.js', 'calc.js', 'tool.js'], 'planner page': ['ads.js', 'calc.js', 'plan.js', 'planner.js'] };
 
 test('every theme JS file belongs to a page set', () => {
@@ -37,7 +38,7 @@ const inline = (list) => gzipSync(Buffer.from(JSON.stringify(Object.fromEntries(
 for (const file of readdirSync(items).filter((f) => f.endsWith('.json'))) {
   test(`tool page JS + inline ${file} data under 30 KB gzipped`, () => {
     const data = clientData(read(file));
-    const total = gz('tool.js') + gz('calc.js') + (LAZY_TYPES.includes(data.type) ? 0 : inline([data]));
+    const total = gz('tool.js') + gz('calc.js') + (APPLIANCES.includes(data.type) ? gz('appliances.js') : 0) + (LAZY_TYPES.includes(data.type) ? 0 : inline([data]));
     assert.ok(total < 30 * 1024, `${file}: ${total} bytes gzipped`);
   });
 }

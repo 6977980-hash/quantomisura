@@ -44,7 +44,7 @@ add_action( 'wp_head', 'qm_planner_css', 9 );
  */
 function qm_planner_data() {
 	$bed = qm_tool_data( 'bed' );
-	unset( $bed['frame']['bySize'], $bed['frame']['real'] );
+	unset( $bed['frame']['real'] );
 	$data = array(
 		'bed'      => $bed,
 		'wardrobe' => array_merge( qm_tool_data( 'wardrobe' ), array( 'label' => 'Armadio' ) ),
