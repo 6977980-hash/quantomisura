@@ -7,6 +7,7 @@ import {
   worstLevel,
   checkBed,
   largestComfortableBed,
+  realBedsFit,
   compareBeds,
   frameSmallerThanMattress,
   frameAllowance,
@@ -577,6 +578,24 @@ test('T-20: hinged door as wide as the passage touches the bed: never "comodo"',
   assert.deepEqual([wider.doorTouches, wider.level], [false, 'ok']);
   const usual = run(350, 50);
   assert.deepEqual([usual.doorTouches, usual.level], [false, 'ok']);
+});
+
+test('realBedsFit checks each study bed of the chosen mattress with its own outer size (I-06)', () => {
+  const room = { roomWidth: 300, roomDepth: 300, placement: /** @type {const} */ ('testata') };
+  const rows = [
+    [160, 190, 170, 200], // sides 65, foot 100: comfortable
+    [160, 190, 185, 230], // sides 57.5, foot 70: tight
+    [160, 190, 194, 250], // foot 50, sides 53: tight
+    [160, 190, 200, 260], // foot 40: no
+    [160, 200, 170, 210], // other mattress: not counted
+  ];
+  assert.deepEqual(realBedsFit(room, bedSize('matrimoniale'), rows, bedCfg), { total: 4, ok: 1, warn: 2, bad: 1 });
+  assert.deepEqual(realBedsFit(room, bedSize('singolo'), rows, bedCfg), { total: 0, ok: 0, warn: 0, bad: 0 });
+  // Real data: in a 292 × 269 room the estimate (contenitore, 172 × 199) is comfortable, but none of
+  // the 19 real 160 × 190 beds is: Italian 190 beds are longer than the all-sizes median.
+  const cfg = { frame: frameAllowance(bed.frame, 'contenitore'), thresholds: bed.thresholds, legal: bed.legal };
+  const real = realBedsFit({ roomWidth: 292, roomDepth: 269, placement: 'testata' }, bedSize('matrimoniale'), bed.frame.real.rows, cfg);
+  assert.deepEqual(real, { total: 19, ok: 0, warn: 12, bad: 7 });
 });
 
 test('chair and table: seat–top gap levels follow the sourced thresholds', () => {

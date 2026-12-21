@@ -116,6 +116,7 @@ const r1 = (n) => Math.round(n * 10) / 10;
  * @property {FrameType[]} types
  * @property {{ rows: (number|string)[][] }} [bySize] Study medians per mattress size and type:
  *   [width, length, type, beds, outer width, outer length] (data/items/bed.json, from the bed-frame study).
+ * @property {{ rows: number[][] }} [real] Every bed of the study: [width, length, outer width, outer length].
  */
 
 /**
@@ -227,6 +228,26 @@ export function frameSmallerThanMattress(mattress, real) {
 export function largestComfortableBed(room, sizes, cfg) {
   const sorted = [...sizes].sort((a, b) => b.width * b.length - a.width * a.length);
   return sorted.find((bed) => checkBed({ ...room, bed }, cfg).level === 'ok') ?? null;
+}
+
+/**
+ * Real beds of the bed-frame study for one mattress size, checked in the room with their own
+ * outer size (I-06). Rows are [mattress width, mattress length, outer width, outer length].
+ *
+ * @param {{ roomWidth: number, roomDepth: number, placement: BedPlacement }} room
+ * @param {BedSize} bed Mattress size chosen in the form.
+ * @param {number[][]} rows data/items/bed.json frame.real.rows
+ * @param {BedConfig} cfg
+ * @returns {{ total: number, ok: number, warn: number, bad: number }}
+ */
+export function realBedsFit(room, bed, rows, cfg) {
+  const count = { total: 0, ok: 0, warn: 0, bad: 0 };
+  for (const r of rows) {
+    if (r[0] !== bed.width || r[1] !== bed.length) continue;
+    count.total++;
+    count[checkBed({ ...room, bed, real: { width: r[2], length: r[3] } }, cfg).level]++;
+  }
+  return count;
 }
 
 /**
