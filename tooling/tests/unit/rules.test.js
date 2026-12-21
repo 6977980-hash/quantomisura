@@ -19,14 +19,12 @@ import {
   checkChairTable,
   checkWardrobe,
   wardrobeDepthAdvice,
-  fitWashers,
-  fitAppliances,
-  CAP_MIN_MODELS,
-  robustMax,
+  nearestLarger,
   unpackRows,
   looksLikeMetres,
   parseCm,
 } from '../../../assets/js/calc.js';
+import { fitWashers, fitAppliances, CAP_MIN_MODELS, robustMax } from '../../../assets/js/appliances.js';
 
 /** @param {string} name */
 const item = (name) => JSON.parse(readFileSync(new URL(`../../../data/items/${name}.json`, import.meta.url), 'utf8'));
@@ -38,7 +36,7 @@ const table = item('table');
 const chair = item('chair');
 // Fixed allowance (+10 / +15 cm) keeps the expected numbers below readable; the real per-type
 // allowances come from the bed-frame study and are checked in bed-study.test.js.
-const bedCfg = { frame: { extraWidth: 10, extraLength: 15 }, thresholds: bed.thresholds, legal: bed.legal };
+const bedCfg = { frame: () => ({ extraWidth: 10, extraLength: 15 }), thresholds: bed.thresholds, legal: bed.legal };
 /** @param {string} id */
 const bedSize = (id) => bed.sizes.find((/** @type {{id: string}} */ s) => s.id === id);
 const matr = bedSize('matrimoniale'); // 160 x 190 -> footprint 170 x 205 with the test frame
@@ -243,7 +241,7 @@ test('wardrobe: hinged doors, passage, missing cm and max depth', () => {
   assert.equal(blocked.passage, 35);
   assert.equal(blocked.doorsOpen, false);
   assert.equal(blocked.level, 'bad');
-  assert.equal(war({ doorWidth: 90, roomDepth: 360 }).need, 90);
+  assert.equal(war({ doorWidth: 90, roomDepth: 360 }).need, 115); // 90 + 25 in front of the open door
 });
 
 test('wardrobe: sliding doors and no room at all', () => {
@@ -362,11 +360,11 @@ test('T-10: every table shape/people pair offered has a size, except the ones th
 test('frameAllowance: each bed type, unknown id falls back to the default type', () => {
   const def = bed.frame.types.find((/** @type {{id: string}} */ t) => t.id === bed.frame.default);
   assert.ok(def, 'default type exists');
-  for (const t of bed.frame.types) assert.deepEqual(frameAllowance(bed.frame, t.id), { extraWidth: t.extraWidth, extraLength: t.extraLength });
-  assert.deepEqual(frameAllowance(bed.frame, 'nope'), { extraWidth: def.extraWidth, extraLength: def.extraLength });
-  assert.deepEqual(frameAllowance(bed.frame), { extraWidth: def.extraWidth, extraLength: def.extraLength });
-  const imb = checkBed({ roomWidth: 400, roomDepth: 400, placement: 'testata', bed: matr }, { ...bedCfg, frame: frameAllowance(bed.frame, 'imbottito') });
-  const sem = checkBed({ roomWidth: 400, roomDepth: 400, placement: 'testata', bed: matr }, { ...bedCfg, frame: frameAllowance(bed.frame, 'semplice') });
+  for (const t of bed.frame.types) assert.deepEqual(frameAllowance(bed.frame, t.id), { extraWidth: t.extraWidth, extraLength: t.extraLength, beds: 0 });
+  assert.deepEqual(frameAllowance(bed.frame, 'nope'), { extraWidth: def.extraWidth, extraLength: def.extraLength, beds: 0 });
+  assert.deepEqual(frameAllowance(bed.frame), { extraWidth: def.extraWidth, extraLength: def.extraLength, beds: 0 });
+  const imb = checkBed({ roomWidth: 400, roomDepth: 400, placement: 'testata', bed: matr }, { ...bedCfg, frame: () => frameAllowance(bed.frame, 'imbottito') });
+  const sem = checkBed({ roomWidth: 400, roomDepth: 400, placement: 'testata', bed: matr }, { ...bedCfg, frame: () => frameAllowance(bed.frame, 'semplice') });
   assert.ok(imb.footprint.width > sem.footprint.width && imb.footprint.length > sem.footprint.length);
 });
 
@@ -574,8 +572,11 @@ test('T-20: hinged door as wide as the passage touches the bed: never "comodo"',
   const run = (/** @type {number} */ room, /** @type {number} */ doorWidth) => checkWardrobe({ roomDepth: room, bedLength: 200, wardrobeDepth: 60, doors: 'battente', doorWidth }, cfg);
   const equal = run(350, 90);
   assert.deepEqual([equal.passage, equal.doorsOpen, equal.doorTouches, equal.level], [90, true, true, 'warn']);
-  const wider = run(351, 90);
-  assert.deepEqual([wider.doorTouches, wider.level], [false, 'ok']);
+  // T-28: passage 90; a wide open door must leave 25 cm in front of it.
+  assert.deepEqual([90, 89, 80, 66, 65, 55, 45].map((d) => run(350, d).level), ['warn', 'warn', 'warn', 'warn', 'ok', 'ok', 'ok']);
+  assert.deepEqual([run(350, 89).openGap, run(350, 89).need, run(350, 89).missing], [1, 114, 24]);
+  assert.deepEqual([run(340, 55).level, run(339, 55).level, run(340, 60).level], ['ok', 'warn', 'warn']);
+  assert.deepEqual([run(350, 95).openGap, run(350, 95).doorsOpen, run(350, 95).level], [-5, false, 'bad']);
   const usual = run(350, 50);
   assert.deepEqual([usual.doorTouches, usual.level], [false, 'ok']);
 });
@@ -591,15 +592,16 @@ test('realBedsFit checks each study bed of the chosen mattress with its own oute
   ];
   assert.deepEqual(realBedsFit(room, bedSize('matrimoniale'), rows, bedCfg), { total: 4, ok: 1, warn: 2, bad: 1 });
   assert.deepEqual(realBedsFit(room, bedSize('singolo'), rows, bedCfg), { total: 0, ok: 0, warn: 0, bad: 0 });
-  // Real data: in a 292 × 269 room the estimate (contenitore, 172 × 199) is comfortable, but none of
-  // the 19 real 160 × 190 beds is: Italian 190 beds are longer than the all-sizes median.
-  const cfg = { frame: frameAllowance(bed.frame, 'contenitore'), thresholds: bed.thresholds, legal: bed.legal };
+  // Real data, 292 × 269 room: the estimate of this size (contenitore, 176 × 209) is tight, like the real beds (D-1).
+  const cfg = { frame: (/** @type {any} */ b) => frameAllowance(bed.frame, 'contenitore', b), thresholds: bed.thresholds, legal: bed.legal };
   const real = realBedsFit({ roomWidth: 292, roomDepth: 269, placement: 'testata' }, bedSize('matrimoniale'), bed.frame.real.rows, cfg);
   assert.deepEqual(real, { total: 19, ok: 0, warn: 12, bad: 7 });
+  const estimate = checkBed({ roomWidth: 292, roomDepth: 269, placement: 'testata', bed: matr }, cfg);
+  assert.deepEqual([estimate.footprint, estimate.level], [{ width: 176, length: 209 }, 'warn']);
 });
 
 test('chair and table: seat–top gap levels follow the sourced thresholds', () => {
-  const cfg = { gap: chair.gap };
+  const cfg = { gap: chair.gap, thigh: chair.thigh };
   assert.deepEqual([chair.gap.warn, chair.gap.ok, chair.gap.high], [25, 30, 35]);
   const r = (/** @type {number} */ t, /** @type {number} */ s) => checkChairTable({ table: t, seat: s }, cfg);
   assert.deepEqual([r(75, 45).gap, r(75, 45).gapKind, r(75, 45).level], [30, 'ok', 'ok']);
@@ -614,13 +616,37 @@ test('chair and table: seat–top gap levels follow the sourced thresholds', () 
 });
 
 test('chair and table: space under the apron and armrests', () => {
-  const cfg = { gap: chair.gap };
+  const cfg = { gap: chair.gap, thigh: chair.thigh };
   const fine = checkChairTable({ table: 76, seat: 46, under: 68, arms: 66 }, cfg);
-  assert.deepEqual([fine.thigh, fine.arms, fine.armsKnownEdge, fine.level], [22, 2, true, 'ok']);
+  assert.deepEqual([fine.thigh, fine.arms, fine.armsKnownEdge, fine.level], [22, 2, true, 'warn']);
   const arms = checkChairTable({ table: 76, seat: 46, under: 68, arms: 68 }, cfg);
   assert.deepEqual([arms.arms, arms.level], [0, 'warn']); // touching = does not slide under
   const legs = checkChairTable({ table: 76, seat: 46, under: 46 }, cfg);
   assert.deepEqual([legs.thigh, legs.level], [0, 'bad']);
   const top = checkChairTable({ table: 75, seat: 45, arms: 74.5 }, cfg);
   assert.deepEqual([top.arms, top.armsKnownEdge, top.level], [0.5, false, 'ok']);
+});
+
+test('T-26: less than 25 cm between the seat and the edge under the table is never "comodo"', () => {
+  const at = (/** @type {number} */ under) => checkChairTable({ table: 75, seat: 45, under }, { gap: chair.gap, thigh: chair.thigh }).level;
+  assert.deepEqual([45, 46, 50, 69.9, 70].map(at), ['bad', 'warn', 'warn', 'warn', 'ok']);
+});
+
+test('T-27: a standard mattress a few cm too big is named when it is the nearest', () => {
+  const near = (/** @type {number} */ w, /** @type {number} */ l) => nearestLarger({ frameWidth: w, frameLength: l }, mattress.sizes, mattress.tolerance.cm);
+  assert.deepEqual([near(159, 190)?.size.id, near(159, 190)?.overWidth, near(159, 190)?.overLength], ['160x190', 1, 0]);
+  assert.equal(near(190, 159)?.size.id, '160x190');
+  assert.equal(near(79, 189)?.size.id, '80x190');
+  assert.equal(near(156, 197)?.size.id, '160x200');
+  assert.equal(near(150, 190), null);
+  assert.equal(near(180, 200), null);
+});
+
+test('D-1: allowance of the mattress size from 8 study beds, else the median of all sizes', () => {
+  const of = (/** @type {string} */ type, /** @type {number} */ width, /** @type {number} */ length) => Object.values(frameAllowance(bed.frame, type, { width, length }));
+  assert.deepEqual(of('contenitore', 160, 190), [16, 19, 8]);
+  assert.deepEqual(of('contenitore', 160, 200), [14, 9, 18]);
+  assert.deepEqual(of('contenitore', 180, 200), [12, 9, 0]); // 6 beds only
+  assert.deepEqual(of('contenitore', 80, 190), [12, 9, 0]);
+  assert.deepEqual(of('imbottito', 160, 190), [34, 20, 10]);
 });

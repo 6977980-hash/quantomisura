@@ -4,6 +4,11 @@
   "depth": { "cm": 60, "source": "arredamento-armadio-misure" },
   "doorWidth": { "cm": 50, "source": "arredamento-guida-armadio" },
   "passage": { "ok": 70, "warn": 50, "source": "arredamento-camera-misure arredamento-camera-piccola" },
-  "hinged": { "ok": 80, "source": "arredamento-armadio-misure" },
+  "hinged": {
+    "ok": 80,
+    "open": 25,
+    "source": "arredamento-armadio-misure",
+    "note": "ok 80: lower end of '80-100 cm per l'apertura delle ante e il passaggio'. open 25 is derived, not quoted: the same source has doors of 45-55 cm, and 80 - 55 = 25 cm are left in front of the open door. Wider doors need their width + 25."
+  },
   "minDepth": { "cm": 40, "source": "arredamento-armadio-misure" }
 }

@@ -1,6 +1,11 @@
 {
   "type": "chair",
   "label": "Altezza sedia e tavolo",
+  "thigh": {
+    "ok": 25,
+    "source": "arredamento-tavoli-sedie",
+    "note": "Seat to the lowest edge under the table (apron or top): '25-30 cm circa, considerando anche il bordo inferiore del tavolo, per risultare confortevole'. Below 25 the tool never says comfortable."
+  },
   "gap": {
     "ok": 30,
     "warn": 25,

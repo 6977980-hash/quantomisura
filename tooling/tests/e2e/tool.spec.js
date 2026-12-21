@@ -22,34 +22,33 @@ test.describe('bed tool on a misura page', () => {
     await page.goto('/misura-esempio-letto/');
     await expect(page.locator('#qm-bed-size')).toHaveValue('matrimoniale');
     await expect(page.locator('#qm-tool-type')).toHaveCount(0);
-    // Default bed type "con contenitore" (Ali 2026-12-20): 160 × 190 + 12 / 9 cm (bed-frame study) = 172 × 199.
+    // Default bed type "con contenitore" (Ali 2026-12-20): 160 × 190 + 16 / 19 cm (study median of this size, D-1) = 176 × 209.
     await expect(page.locator('#qm-bed-type')).toHaveValue('contenitore');
-    await page.fill('#qm-bed-w', '292');
-    await page.fill('#qm-bed-d', '269');
+    await page.fill('#qm-bed-w', '296');
+    await page.fill('#qm-bed-d', '279');
     await page.click('#ci-sta button[type="submit"]');
     await expect(result(page)).toHaveAttribute('data-qm-level', 'ok');
     await expect(result(page)).toContainText('Ci sta, con spazio comodo');
     await expect(result(page)).toContainText('Lato sinistro: 60 cm (comodo)');
     await expect(result(page)).toContainText('Ai piedi del letto: 70 cm (comodo)');
-    await expect(result(page)).toContainText('Matrimoniale (160 × 190 cm)');
+    await expect(result(page)).toContainText('più grande che ci sta comodo: Matrimoniale lungo (160 × 200 cm)');
     const compare = result(page).locator('.qm-compare');
     await expect(compare.locator('tbody tr')).toHaveCount(12);
     await expect(compare.locator('.qm-compare__on')).toContainText(/Matrimoniale\s*160 × 190/);
-    await expect(result(page)).toContainText('Ingombro stimato del letto: 172 × 199 cm');
+    await expect(result(page)).toContainText('Ingombro stimato del letto: 176 × 209 cm');
     // I-06: the 19 real 160 × 190 beds of the study, each with its own outer size.
-    await expect(result(page)).toContainText('dei 154 letti in vendita in Italia del nostro studio, 19 sono per materasso 160 × 190 cm. Con il loro ingombro reale, in questa stanza 12 ci stanno ma stretti e 7 non ci stanno');
+    await expect(result(page)).toContainText('dei 154 letti in vendita in Italia del nostro studio, 19 sono per materasso 160 × 190 cm. Con il loro ingombro reale, in questa stanza 4 ci stanno comodi, 14 ci stanno ma stretti e 1 non ci sta');
     await expect(result(page)).toContainText('Misure indicative');
     expect(page.url()).not.toContain('?');
 
-    // An upholstered bed is bigger (+19 / +20 cm): same room, now tight.
+    // An upholstered bed is bigger (+34 / +20 cm for this size): same room, sides just tight.
     await page.selectOption('#qm-bed-type', 'imbottito');
     await page.click('#ci-sta button[type="submit"]');
-    await expect(result(page)).toContainText('Ingombro stimato del letto: 179 × 210 cm');
-    await expect(result(page)).toContainText('Lato sinistro: 56,5 cm (stretto)');
-    await expect(result(page)).toContainText('Ai piedi del letto: 59 cm (stretto)');
+    await expect(result(page)).toContainText('Ingombro stimato del letto: 194 × 210 cm');
+    await expect(result(page)).toContainText('Lato sinistro: 51 cm (stretto)');
+    await expect(result(page)).toContainText('Ai piedi del letto: 69 cm (stretto)');
     await expect(result(page)).toHaveAttribute('data-qm-level', 'warn');
-    // K-02: padded 160 × 190 beds in the study are much bigger than the estimate.
-    await expect(result(page)).toContainText('in mediana 194 × 210 cm');
+    await expect(result(page)).toContainText('la mediana di 10 letti');
     expect(problems).toEqual([]);
   });
 
@@ -188,7 +187,7 @@ test.describe('universal tool on the home page', () => {
     await page.fill('#qm-war-bed', '205');
     await page.click('#ci-sta button[type="submit"]');
     await expect(result(page)).toHaveAttribute('data-qm-level', 'warn');
-    await expect(result(page)).toContainText('restano solo 55 cm');
+    await expect(result(page)).toContainText('il passaggio è di 55 cm: davanti all\'anta aperta lo spazio è solo di 5 cm');
     await expect(result(page)).toContainText('Ti mancano 25 cm');
     await expect(result(page)).toContainText('usiamo 60 cm');
     await page.selectOption('#qm-war-doors', 'scorrevole');
@@ -311,6 +310,7 @@ test.describe('universal tool on the home page', () => {
     await page.fill('#qm-door-h', '270');
     await page.click('#ci-sta button[type="submit"]');
     await expect(result(page)).toHaveAttribute('data-qm-level', 'warn');
+    await expect(result(page).locator('.qm-result__head')).toContainText('troppo grande per una porta standard');
     await expect(result(page)).toContainText('più grande di quello della porta standard più grande (circa 100 × 215 cm)');
 
     // T-16: 68 × 68 gives 65 × 65, under the recommended 70 × 70.
@@ -330,6 +330,28 @@ test.describe('universal tool on the home page', () => {
     await expect(result(page)).toHaveAttribute('data-qm-level', 'warn');
     await expect(result(page)).toContainText('l\'anta aperta tocca il letto');
     await expect(page.locator('#qm-war-bed-hint')).toContainText('circa 209 cm');
+    // T-28: a door 1 cm narrower than the passage opens, but nobody can pass in front of it.
+    await page.fill('#qm-war-door', '89');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toHaveAttribute('data-qm-level', 'warn');
+    await expect(result(page)).toContainText('Passaggio tra letto e armadio con le ante chiuse: 90 cm (comodo)');
+    await expect(result(page)).toContainText('Davanti all\'anta aperta (89 cm): 1 cm');
+
+    // T-26: 5 cm for the thighs is not comfortable.
+    await picker.selectOption('chair');
+    await page.fill('#qm-cha-table', '75');
+    await page.fill('#qm-cha-seat', '45');
+    await page.fill('#qm-cha-under', '50');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page)).toHaveAttribute('data-qm-level', 'warn');
+    await expect(result(page).locator('.qm-result__head')).toContainText('Poco spazio per le gambe');
+
+    // T-27: the nearest standard mattress is 1 cm too big.
+    await picker.selectOption('mattress');
+    await page.fill('#qm-mat-w', '159');
+    await page.fill('#qm-mat-l', '190');
+    await page.click('#ci-sta button[type="submit"]');
+    await expect(result(page).locator('.qm-result__head')).toContainText('Il più vicino è 160 × 190 cm, ma è più grande della rete di 1 cm in larghezza');
     expect(problems).toEqual([]);
   });
 
@@ -392,7 +414,7 @@ test.describe('universal tool on the home page', () => {
     const compare = result(page).locator('.qm-compare');
     await expect(compare.locator('thead')).toContainText('Dietro la testata');
     const single = compare.locator('tbody tr').filter({ hasText: /Singolo\s*80 × 190/ });
-    // Singolo 80 × 190 + default frame (+12 / +9) = 92 × 199: (300 − 92) / 2 = 104, (350 − 199) / 2 = 75,5.
+    // Singolo 80 × 190 (few study beds: general median) + default frame (+12 / +9) = 92 × 199: (300 − 92) / 2 = 104, (350 − 199) / 2 = 75,5.
     await expect(single.locator('td').nth(0)).toHaveText('104');
     await expect(single.locator('td').nth(2)).toHaveText('75,5');
   });

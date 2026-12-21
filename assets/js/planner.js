@@ -5,8 +5,8 @@
  * Reads the item data inlined by inc/planner.php. No innerHTML with user data.
  * Loaded as an ES module (WordPress import map: "qm-calc" -> calc.js, "qm-plan" -> plan.js).
  */
-import { parseCm, formatCm, levelFor, checkWardrobe, bedroomArea, frameAllowance, looksLikeMetres } from 'qm-calc';
-import { footprint, frontDir, evaluatePlan, overlapArea, snapRect, clampInto, rotate, doorAt, doorSwing, onWall, wallLength, encodePlan, decodePlan } from 'qm-plan';
+import { parseCm, formatCm, levelFor, checkWardrobe, bedroomArea, frameAllowance, frameSmallerThanMattress, looksLikeMetres } from 'qm-calc';
+import { footprint, frontDir, evaluatePlan, overlapArea, snapRect, clampInto, resizeRoom, rotate, doorAt, doorSwing, onWall, wallLength, encodePlan, decodePlan } from 'qm-plan';
 
 /** @typedef {import('./calc.js').Level} Level */
 /** @typedef {import('./plan.js').Item} Item */
@@ -60,9 +60,9 @@ function svg(tag, attrs, parent) {
 }
 
 /** @param {number} n */
-const cm = (n) => formatCm(n, { decimals: 0 });
+const cm = (n) => formatCm(n);
 /** @param {number} n */
-const num = (n) => formatCm(n, { decimals: 0, unit: false });
+const num = (n) => formatCm(n, { unit: false });
 
 class Planner {
   /** @param {HTMLElement} root */
@@ -106,6 +106,8 @@ class Planner {
     this.labels = new Map();
     /** The user's own saved plan, when a link opened another one: do not overwrite it. */
     this.own = '';
+    /** Code of the example as laid out by example(). */
+    this.sample = '';
   }
 
   start() {
@@ -236,14 +238,29 @@ class Planner {
     this.items = plan.items;
     for (const item of this.items) {
       item.id = `i${++this.seq}`;
-      const size = item.kind === 'bed' && this.data.bed.sizes.find((/** @type {{id: string}} */ s) => s.id === item.size);
-      item.label = size ? `Letto ${size.label.toLowerCase()}` : item.kind === 'bed' ? 'Letto' : this.data[item.kind].label;
-      if (item.kind === 'bed' && size) item.mattress = size.width;
+      const size = this.mattress(item);
+      item.label = size ? `Letto ${(size.label || '').toLowerCase()}` : item.kind === 'bed' ? 'Letto' : this.data[item.kind].label;
+      if (item.kind === 'bed' && size) {
+        // A link can be edited by hand: the bed is never smaller than its mattress.
+        item.mattress = size.width;
+        item.w = Math.max(item.w, size.width);
+        item.d = Math.max(item.d, size.length);
+        Object.assign(item, clampInto(footprint(item, this.room), this.room));
+      }
     }
     this.selected = null;
     this.showRoom();
     this.update(true);
     return true;
+  }
+
+  /**
+   * Mattress size of a bed (undefined for anything else, or a bed of unknown size).
+   * @param {Item} item
+   * @returns {import('./calc.js').BedSize | undefined}
+   */
+  mattress(item) {
+    return item.kind === 'bed' ? this.data.bed.sizes.find((/** @type {{id: string}} */ s) => s.id === item.size) : undefined;
   }
 
   /** Example: double bed with storage frame, two nightstands, wardrobe in front, door. */
@@ -261,7 +278,8 @@ class Planner {
     door.wall = 'w';
     door.pos = Math.round(bed.d + (this.room.d - bed.d - wardrobe.d - door.w) / 2);
     door.hinge = 'end';
-    this.items = [bed, stand1, stand2, wardrobe, door];
+    this.items = [bed, ...(bed.x >= stand1.w ? [stand1, stand2] : []), wardrobe, door];
+    this.sample = encodePlan(this.room, this.items);
     this.selected = null;
     this.update(true);
   }
@@ -281,7 +299,7 @@ class Planner {
     const item = { id, kind: /** @type {Furniture['kind']} */ (kind), label: d.label, x: 0, y: 0, rot: 0, w: d.width?.cm, d: d.depth?.cm };
     const s = d.sizes?.find((/** @type {{id: string}} */ x) => x.id === size);
     if (kind === 'bed') {
-      const extra = frameAllowance(d.frame, d.frame.default);
+      const extra = frameAllowance(d.frame, d.frame.default, s);
       return { ...item, label: `Letto ${s.label.toLowerCase()}`, w: s.width + extra.extraWidth, d: s.length + extra.extraLength, size, mattress: s.width };
     }
     if (s) return { ...item, w: s.width, d: s.depth };
@@ -308,7 +326,7 @@ class Planner {
         return [Math.round(max / 2), ...Array.from({ length: Math.floor(max / 10) + 1 }, (_, i) => i * 10)].map((pos) => ({ wall, pos }));
       });
       const taken = this.items.map((i) => footprint(i, this.room));
-      Object.assign(item, spots.find((s) => taken.every((r) => !overlapArea(r, footprint({ ...item, ...s }, this.room)))) || spots[0]);
+      Object.assign(item, spots.find((s) => item.w <= wallLength(s.wall, this.room) && taken.every((r) => !overlapArea(r, footprint({ ...item, ...s }, this.room)))) || spots[0]);
     }
     this.items.push(item);
     this.selected = item.id;
@@ -356,6 +374,7 @@ class Planner {
 
   readRoom() {
     let ok = true;
+    const next = { ...this.room };
     for (const [input, key] of /** @type {[HTMLInputElement, 'w' | 'd'][]} */ ([[this.roomW, 'w'], [this.roomD, 'd']])) {
       const v = parseCm(input.value, { max: 2000 });
       const err = this.root.querySelector(`#${input.id}-err`);
@@ -365,17 +384,15 @@ class Planner {
       if (err) err.textContent = msg;
       input.setAttribute('aria-invalid', msg ? 'true' : 'false');
       if (msg || v === null) ok = false;
-      else this.room[key] = v;
+      else next[key] = v;
     }
     if (!ok) return;
-    for (const item of this.items) {
-      if (onWall(item)) {
-        item.pos = Math.min(item.pos, Math.max(0, wallLength(item.wall, this.room) - item.w));
-      } else {
-        Object.assign(item, clampInto(footprint(item, this.room), this.room));
-      }
-    }
-    this.update(true);
+    // The example nobody has touched yet is laid out again for the new room.
+    const untouched = encodePlan(this.room, this.items) === this.sample;
+    if (!untouched) resizeRoom(this.items, this.room, next);
+    this.room = next;
+    if (untouched) this.example();
+    else this.update(true);
   }
 
   /** @param {string | null} id */
@@ -585,9 +602,18 @@ class Planner {
     }
 
     front.replaceChildren();
-    for (const c of res.checks) {
+    // Where two passages overlap only the smaller number is written (the list has them all).
+    /** @type {Rect[]} */
+    const labels = [];
+    for (const c of [...res.checks].sort((a, b) => (a.cm ?? 0) - (b.cm ?? 0))) {
       if (!c.zone || !c.level || c.cm === undefined || c.zone.w <= 0 || c.zone.h <= 0) continue;
-      const t = svg('text', { class: `qm-plan__cm qm-plan__cm--${c.level}`, x: c.zone.x + c.zone.w / 2, y: c.zone.y + c.zone.h / 2, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, front);
+      const x = c.zone.x + c.zone.w / 2;
+      const y = c.zone.y + c.zone.h / 2;
+      const w = num(c.cm).length * fs * 0.65;
+      const box = { x: x - w / 2, y: y - fs / 2, w, h: fs };
+      if (labels.some((l) => overlapArea(l, box))) continue;
+      labels.push(box);
+      const t = svg('text', { class: `qm-plan__cm qm-plan__cm--${c.level}`, x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, front);
       t.textContent = num(c.cm);
     }
     svg('rect', { class: 'qm-plan__walls', x: 0, y: 0, width: room.w, height: room.d }, front);
@@ -656,8 +682,9 @@ class Planner {
      * @param {string} label
      * @param {number} value
      * @param {(v: number) => void} set
+     * @param {(v: number) => string} [refuse] Message when the value is impossible.
      */
-    const field = (label, value, set) => {
+    const field = (label, value, set, refuse) => {
       const id = `qm-plan-f${fields.children.length}`;
       const wrap = el('div', 'qm-field');
       const lab = /** @type {HTMLLabelElement} */ (el('label', '', label));
@@ -667,27 +694,40 @@ class Planner {
       input.type = 'text';
       input.inputMode = 'decimal';
       input.autocomplete = 'off';
-      input.value = String(value);
+      input.value = String(value).replace('.', ',');
+      const err = el('p', 'qm-field__err');
+      err.id = `${id}-err`;
+      input.setAttribute('aria-describedby', err.id);
       input.addEventListener('change', () => {
-        const v = parseCm(input.value, { max: 600 });
-        const okv = v !== null && v >= 10;
-        input.setAttribute('aria-invalid', okv ? 'false' : 'true');
-        if (!okv || v === null) return;
-        set(Math.round(v));
+        const typed = parseCm(input.value, { max: 600 });
+        const v = typed === null ? 0 : Math.round(typed * 10) / 10;
+        const msg = v < 10 ? 'Scrivi una misura in cm, da 10 a 600.' : refuse?.(v) || '';
+        input.setAttribute('aria-invalid', String(!!msg));
+        err.textContent = msg;
+        if (msg) return;
+        set(v);
         if (!onWall(item)) Object.assign(item, clampInto(footprint(item, this.room), this.room));
         this.update(true);
       });
-      wrap.append(lab, input);
+      wrap.append(lab, input, err);
       fields.append(wrap);
     };
     if (onWall(item)) {
       field('Larghezza (cm)', item.w, (v) => {
         item.w = v;
         item.pos = Math.min(item.pos, Math.max(0, wallLength(item.wall, this.room) - v));
+      }, (v) => {
+        const len = wallLength(item.wall, this.room);
+        return v > len ? `Troppo larga: la parete misura ${cm(len)}.` : '';
       });
     } else {
-      field(item.kind === 'bed' ? 'Larghezza esterna (cm)' : 'Larghezza (cm)', item.w, (v) => (item.w = v));
-      field(item.kind === 'bed' ? 'Lunghezza esterna (cm)' : 'Profondità (cm)', item.d, (v) => (item.d = v));
+      const m = this.mattress(item);
+      const small = (/** @type {number} */ w, /** @type {number} */ d) => {
+        const s = m && frameSmallerThanMattress(m, { width: w, length: d });
+        return m && s && (s.width || s.length) ? `Il letto non può essere più piccolo del materasso (${num(m.width)} × ${cm(m.length)}). Per un altro letto, aggiungilo dal menu.` : '';
+      };
+      field(item.kind === 'bed' ? 'Larghezza esterna (cm)' : 'Larghezza (cm)', item.w, (v) => (item.w = v), (v) => small(v, item.d));
+      field(item.kind === 'bed' ? 'Lunghezza esterna (cm)' : 'Profondità (cm)', item.d, (v) => (item.d = v), (v) => small(item.w, v));
     }
     if (item.kind === 'wardrobe') {
       const wrap = el('div', 'qm-field');
@@ -732,9 +772,11 @@ class Planner {
     const lv = c.level ? LEVEL_TEXT[c.level] : '';
     switch (c.kind) {
       case 'outside':
-        return `${name}: esce dalla stanza.`;
+        return onWall(c.item) ? `${name}: è più larga della parete.` : `${name}: esce dalla stanza.`;
       case 'overlap':
         return `${name} e ${c.other ? THE[c.other.kind] : ''}: si sovrappongono.`;
+      case 'openings':
+        return `${name} e ${c.other ? THE[c.other.kind] : ''}: si sovrappongono sulla stessa parete.`;
       case 'door':
         return c.level === 'bad' && c.other ? `${name}: aprendosi urta ${THE[c.other.kind]}.` : `${name}: si apre senza urtare i mobili.`;
       case 'window':
@@ -760,7 +802,7 @@ class Planner {
   writeResult(res) {
     const head = {
       ok: 'Ci sta: i passaggi sono comodi.',
-      warn: 'Ci sta, ma alcuni passaggi sono stretti.',
+      warn: 'Ci sta, ma controlla i punti in giallo.',
       bad: 'Così non va: guarda i punti in rosso.',
     }[res.level];
     const box = el('div', `qm-result qm-result--${res.level}`);

@@ -2,7 +2,8 @@
 /**
  * "Ci sta?" tool UI. Reads the item data inlined by inc/tool.php, validates the inputs,
  * calls the pure rules in calc.js and writes the result. No innerHTML with user data.
- * Loaded as an ES module (WordPress import map: "qm-calc" -> assets/js/calc.js).
+ * Loaded as an ES module (WordPress import map: "qm-calc" -> calc.js, "qm-appliances" -> appliances.js,
+ * the second only when an appliance is chosen).
  */
 import {
   parseCm,
@@ -15,15 +16,13 @@ import {
   frameAllowance,
   bedroomArea,
   matchMattress,
+  nearestLarger,
   fitShowerTrays,
   fitDoors,
   checkTable,
   checkChairTable,
   checkWardrobe,
   wardrobeDepthAdvice,
-  fitWashers,
-  fitAppliances,
-  TYPICAL_SHARE,
   looksLikeMetres,
   unpackRows,
 } from 'qm-calc';
@@ -49,20 +48,23 @@ import {
  * @property {TableConfig['shapes']} [shapes]
  * @property {TableConfig['clearance']} [clearance]
  * @property {import('./calc.js').ChairConfig['gap']} [gap] Seat–table top gap thresholds (chair tool).
+ * @property {import('./calc.js').ChairConfig['thigh']} [thigh]
  * @property {import('./calc.js').WardrobeConfig['depth']} [depth]
  * @property {import('./calc.js').WardrobeConfig['doorWidth']} [doorWidth]
  * @property {import('./calc.js').WardrobeConfig['passage']} [passage]
  * @property {import('./calc.js').WardrobeConfig['hinged']} [hinged]
  * @property {import('./calc.js').WardrobeConfig['minDepth']} [minDepth]
  * @property {{ fromDepth: number, upTo: number }} [longer] Longer shower trays exist from this length.
- * @property {(import('./calc.js').WasherConfig['categories'][number] & { group?: string })[]} [categories]
- * @property {import('./calc.js').ApplianceConfig['margins']} [margins]
+ * @property {(import('./appliances.js').WasherConfig['categories'][number] & { group?: string })[]} [categories]
+ * @property {import('./appliances.js').ApplianceConfig['margins']} [margins]
  * @property {{ cm: number }} [door] Free space in front of a dishwasher to open the door.
  * @property {{ rows: (number|string)[][], cols?: (number|string)[][], checked?: string }} [models] The page
  *   inlines columns (cols); the constructor turns them into rows.
  */
 
 const NOTE = 'Misure indicative: controlla sempre le misure reali del prodotto e del tuo spazio prima di comprare.';
+/** Panels that need appliances.js. */
+const APPLIANCES = ['washer', 'fridge', 'dishwasher'];
 const LEVEL_TEXT = { ok: 'comodo', warn: 'stretto', bad: 'troppo stretto' };
 const SIDE_TEXT = {
   sinistra: 'Lato sinistro',
@@ -227,7 +229,9 @@ class Tool {
     /** @type {Record<string, ItemData>} */
     this.data = JSON.parse(json.textContent || '{}');
     for (const item of Object.values(this.data)) prep(item);
-    /** @type {Record<string, Promise<void>>} Data being fetched (panels with data-qm-src). */
+    /** @type {typeof import('./appliances.js') | null} */
+    this.rules = null;
+    /** @type {Record<string, Promise<void>>} Rules and data being fetched. */
     this.loads = {};
     this.picker = /** @type {HTMLSelectElement | null} */ (root.querySelector('#qm-tool-type'));
     this.form.addEventListener('submit', (e) => {
@@ -235,7 +239,7 @@ class Tool {
       this.run();
     });
     this.picker?.addEventListener('change', () => this.switchPanel());
-    // Data not inlined (the fridge): fetch it as soon as the user starts on that panel.
+    // Appliances: fetch the rules (and the fridge data) as soon as the user starts on that panel.
     this.form.addEventListener('focusin', () => this.load(this.type));
     this.picker?.addEventListener('change', () => this.load(this.type));
     // I-04: an example button fills the panel's fields and runs the check.
@@ -363,18 +367,22 @@ class Tool {
   }
 
   /**
-   * Fetch the data of a panel that has none inlined (data-qm-src: the fridge, inc/tool.php).
+   * Load what an appliance panel needs: the fit rules (appliances.js) and, for a panel without inlined
+   * data (data-qm-src: the fridge, inc/tool.php), its data.
    * @param {string} type
    * @returns {Promise<void>}
    */
   load(type) {
     const panel = this.root.querySelector(`[data-qm-panel="${type}"]`);
     const src = panel instanceof HTMLElement ? panel.dataset.qmSrc : '';
-    if (this.data[type] || !src) return Promise.resolve();
-    this.loads[type] ||= fetch(src)
-      .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
-      .then((item) => {
-        this.data[type] = prep(item);
+    if (this.ready(type) || !APPLIANCES.includes(type)) return Promise.resolve();
+    this.loads[type] ||= Promise.all([
+      import('qm-appliances'),
+      src && fetch(src).then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status))))),
+    ])
+      .then(([rules, item]) => {
+        this.rules = rules;
+        if (item) this.data[type] = prep(item);
       })
       .catch(() => {
         delete this.loads[type];
@@ -382,16 +390,20 @@ class Tool {
     return this.loads[type];
   }
 
+  /** Data (and rules, for an appliance) are here. @param {string} type */
+  ready(type) {
+    return Boolean(this.data[type] && (this.rules || !APPLIANCES.includes(type)));
+  }
+
   run() {
     const type = this.type;
     const data = this.data[type];
-    if (!data) {
-      const panel = this.root.querySelector(`[data-qm-panel="${type}"]`);
-      if (!(panel instanceof HTMLElement) || !panel.dataset.qmSrc) return;
+    if (!this.ready(type)) {
+      if (!APPLIANCES.includes(type)) return;
       this.show(el('p', 'qm-tool__hint', 'Carico i dati…'));
       this.load(type).then(() => {
         if (this.type !== type) return;
-        if (this.data[type]) this.run();
+        if (this.ready(type)) this.run();
         else this.show(el('p', 'qm-tool__hint qm-tool__hint--err', 'Non riesco a caricare i dati: controlla la connessione e riprova.'));
       });
       return;
@@ -460,7 +472,8 @@ class Tool {
     const bed = sizes.find((s) => s.id === this.val('qm-bed-size'));
     if (!w || !d || rw === null || rl === null || !bed || !data.frame || !data.thresholds || !data.legal) return null;
     const type = data.frame.types.find((t) => t.id === this.val('qm-bed-type')) || data.frame.types[0];
-    const cfg = { frame: frameAllowance(data.frame, type.id), thresholds: data.thresholds, legal: data.legal };
+    const frame = data.frame;
+    const cfg = { frame: (/** @type {BedSize} */ b) => frameAllowance(frame, type.id, b), thresholds: data.thresholds, legal: data.legal };
     const placement = /** @type {import('./calc.js').BedPlacement} */ (this.val('qm-bed-pos'));
     if ((rw && !rl) || (!rw && rl)) {
       this.flag(rw ? 'qm-bed-rl' : 'qm-bed-rw', 'Inserisci sia la larghezza sia la lunghezza totale del letto, oppure lascia vuoti entrambi i campi.');
@@ -486,14 +499,15 @@ class Tool {
       ? res.clearances.map((c) => ({ text: `${SIDE_TEXT[c.side]}: ${cm(c.cm)} (${LEVEL_TEXT[c.level]})`, level: c.level }))
       : [];
     const notes = [];
-    if (!real && type.id === 'imbottito' && bed.length === 190) {
+    const extra = cfg.frame(bed);
+    if (!real && !extra.beds && type.id === 'imbottito' && bed.length === 190) {
       // K-02: padded beds for 190 cm mattresses in the study are larger than the all-sizes median.
       const study = (data.frame.bySize?.rows || []).find((r) => r[0] === bed.width && r[1] === bed.length && r[2] === 'imbottito');
       notes.push(study
         ? `Attenzione: nel nostro studio i letti imbottiti ${dims(bed.width, bed.length)} sono più grandi della stima, in mediana ${dims(Number(study[4]), Number(study[5]))}. Se puoi, inserisci l'ingombro reale del tuo letto.`
         : `Attenzione: nel nostro studio i letti imbottiti con materasso da 190 cm sono spesso più grandi della stima. Se puoi, inserisci l'ingombro reale del tuo letto.`);
     }
-    if (!real) notes.push(`Ingombro stimato del letto: ${dims(res.footprint.width, res.footprint.length)}, cioè il materasso più ${cm(cfg.frame.extraWidth)} in larghezza e ${cm(cfg.frame.extraLength)} in lunghezza: è la mediana dei letti «${type.label.toLowerCase()}» del nostro studio. Ogni modello è diverso: se conosci l'ingombro reale, inseriscilo.`);
+    if (!real) notes.push(`Ingombro stimato del letto: ${dims(res.footprint.width, res.footprint.length)}, cioè il materasso più ${cm(extra.extraWidth)} in larghezza e ${cm(extra.extraLength)} in lunghezza: è la mediana ${extra.beds ? `di ${extra.beds}` : 'dei'} letti «${type.label.toLowerCase()}» ${extra.beds ? 'di questa misura ' : ''}del nostro studio. Ogni modello è diverso: se conosci l'ingombro reale, inseriscilo.`);
     if (res.fits) notes.push(`Se davanti ai piedi del letto c'è un armadio, togli la sua profondità (di solito circa 60 cm) dallo spazio ai piedi: tra letto e armadio è ideale un passaggio di circa ${cm(cfg.thresholds.foot.ok)}.`);
     const best = largestComfortableBed({ roomWidth: w, roomDepth: d, placement }, sizes, cfg);
     notes.push(best ? `Il letto standard più grande che ci sta comodo: ${best.label} (${dims(best.width, best.length)}).` : 'Nessun letto standard ci sta con spazio comodo in questa posizione.');
@@ -526,12 +540,19 @@ class Tool {
     const w = this.num('qm-mat-w', { max: 400, space: true });
     const l = this.num('qm-mat-l', { max: 400, space: true });
     if (!w || !l || !data.tolerance) return null;
-    const matches = matchMattress({ frameWidth: w, frameLength: l }, /** @type {BedSize[]} */ (data.sizes || []), data.tolerance.cm);
-    if (!matches.length) return resultBox('bad', 'Nessun materasso standard ci sta: serve un materasso su misura.', []);
+    const frame = { frameWidth: w, frameLength: l };
+    const sizes = /** @type {BedSize[]} */ (data.sizes || []);
+    const matches = matchMattress(frame, sizes, data.tolerance.cm);
     const best = matches[0];
+    // T-27: a standard size a few cm too big can be nearer than the largest one that goes in.
+    const big = best?.level === 'ok' ? null : nearestLarger(frame, sizes, data.tolerance.cm);
+    const near = big
+      ? `Il più vicino è ${dims(big.size.width, big.size.length)}, ma è più grande della rete di ${[big.overWidth && `${cm(big.overWidth)} in larghezza`, big.overLength && `${cm(big.overLength)} in lunghezza`].filter(Boolean).join(' e ')}. Misura di nuovo: se è giusto, serve un materasso su misura.`
+      : '';
+    if (!best) return resultBox('bad', near || 'Nessun materasso standard ci sta: serve un materasso su misura.', []);
     const head = best.level === 'ok'
       ? `Ci sta: materasso ${dims(best.size.width, best.size.length)} (${best.size.label}).`
-      : `Il più vicino è ${dims(best.size.width, best.size.length)}, ma resta gioco: valuta un materasso su misura.`;
+      : near || `Il più vicino è ${dims(best.size.width, best.size.length)}, ma resta gioco: valuta un materasso su misura.`;
     const rows = matches.slice(0, 3).map((m) => ({
       text: `${dims(m.size.width, m.size.length)}: avanzano ${cm(m.gapWidth)} in larghezza e ${cm(m.gapLength)} in lunghezza`,
       level: m.level,
@@ -597,7 +618,7 @@ class Tool {
     else if (leaf <= interior) notes.push(`${legal}: con un'anta da ${cm(leaf)} la luce netta resta sotto ${cm(interior)}.`);
     else notes.push(`${legal}: controlla la luce netta del modello.`);
     const level = big || leaf < entrance ? 'warn' : 'ok';
-    return resultBox(level, `Ci sta una porta ${dims(best.size.width, best.size.height)}.`, rows, notes);
+    return resultBox(level, big ? 'Il foro è troppo grande per una porta standard, se non lo adatti.' : `Ci sta una porta ${dims(best.size.width, best.size.height)}.`, rows, notes);
   }
 
   /** @param {ItemData} data */
@@ -633,7 +654,7 @@ class Tool {
     const seat = this.num('qm-cha-seat', { max: 200 });
     const under = this.num('qm-cha-under', { optional: true, max: 200 });
     const arms = this.num('qm-cha-arms', { optional: true, max: 200 });
-    if (!table || !seat || under === null || arms === null || !data.gap) return null;
+    if (!table || !seat || under === null || arms === null || !data.gap || !data.thigh) return null;
     /** @type {[string, string][]} */
     const wrong = [];
     if (seat >= table) wrong.push(['qm-cha-seat', 'La seduta deve essere più bassa del tavolo.']);
@@ -642,7 +663,7 @@ class Tool {
     for (const [id, message] of wrong) this.flag(id, message);
     if (wrong.length) return null;
     const g = data.gap;
-    const res = checkChairTable({ table, seat, under, arms }, { gap: g });
+    const res = checkChairTable({ table, seat, under, arms }, { gap: g, thigh: data.thigh });
     const span = (/** @type {number} */ a, /** @type {number} */ b) => `${formatCm(a, { unit: false })}–${cm(b)}`;
     const range = span(g.ok, g.high);
     const seatRange = span(table - g.high, table - g.ok);
@@ -665,7 +686,7 @@ class Tool {
     if (res.thigh !== null) {
       if (res.thigh <= 0) rows.push({ text: 'Le gambe non entrano sotto: la seduta è più alta della fascia del tavolo.', level: 'bad' });
       else {
-        rows.push({ text: `Spazio per le cosce sotto la fascia: ${cm(res.thigh)}` });
+        rows.push({ text: `Spazio per le cosce sotto la fascia: ${cm(res.thigh)} (consigliati almeno ${cm(data.thigh.ok)})`, level: res.thigh < data.thigh.ok ? 'warn' : 'ok' });
         notes.push(`Da seduto, misura dalla seduta alla parte più alta delle cosce: deve essere meno di ${cm(res.thigh)}.`);
       }
     } else if (res.arms === null) {
@@ -679,6 +700,7 @@ class Tool {
     }
     let head = heads[res.gapKind];
     if (res.thigh !== null && res.thigh <= 0 && res.gapKind !== 'low') head = 'Non ci sta: le gambe non entrano sotto il tavolo.';
+    else if (res.thigh !== null && res.thigh < data.thigh.ok && res.gapKind !== 'low') head = `Poco spazio per le gambe: tra la seduta e il bordo sotto il tavolo ${res.thigh === 1 ? 'resta' : 'restano'} solo ${cm(res.thigh)}.`;
     else if (res.gapKind === 'ok' && res.arms !== null && res.arms <= 0) head = `Le gambe ci stanno (${cm(res.gap)} tra seduta e piano), ma i braccioli non passano sotto il tavolo.`;
     return resultBox(res.level, head, rows, notes);
   }
@@ -702,21 +724,22 @@ class Tool {
     else if (res.level === 'ok') head = `Ci sta: tra letto e armadio restano ${cm(res.passage)}, un passaggio comodo.`;
     else if (hinged && !res.doorsOpen) head = `Le ante da ${cm(doorWidth)} urtano il letto: tra letto e armadio restano solo ${cm(res.passage)}.`;
     else if (res.doorTouches) head = `Le ante da ${cm(doorWidth)} si aprono, ma l'anta aperta tocca il letto: con l'anta aperta non si passa (restano ${cm(res.passage)}).`;
+    else if (hinged && res.level === 'warn' && res.openGap < cfg.hinged.open) head = `Le ante si aprono, ma il passaggio è di ${cm(res.passage)}: davanti all'anta aperta lo spazio è solo di ${cm(res.openGap)}.`;
     else if (res.level === 'warn') head = hinged ? `Le ante si aprono, ma restano solo ${cm(res.passage)}: il passaggio è stretto.` : `Ci sta, ma il passaggio di ${cm(res.passage)} è stretto.`;
     else head = `Restano solo ${cm(res.passage)}: il passaggio è troppo stretto.`;
 
     /** @type {{ text: string, level?: Level }[]} */
     const rows = res.fits
-      ? [{ text: `Passaggio tra letto e armadio: ${cm(res.passage)} (${LEVEL_TEXT[res.level]})`, level: res.level }]
+      ? [{ text: `Passaggio tra letto e armadio${hinged ? ' con le ante chiuse' : ''}: ${cm(res.passage)} (${LEVEL_TEXT[res.slidingLevel]})`, level: res.slidingLevel }]
       : [];
+    if (res.fits && hinged) rows.push({ text: res.doorsOpen ? `Davanti all'anta aperta (${cm(doorWidth)}): ${cm(res.openGap)}` : `L'anta da ${cm(doorWidth)} non si apre del tutto: mancano ${cm(-res.openGap)}`, level: res.level });
     if (res.fits) rows.push({ text: `Per stare comodi con ${hinged ? 'ante a battente' : 'ante scorrevoli'}: almeno ${cm(res.need)}` });
     if (res.fits && res.missing > 0) rows.push({ text: `Ti mancano ${cm(res.missing)} per un passaggio comodo.` });
-    if (res.fits && res.doorTouches && res.missing === 0) rows.push({ text: `Per passare con l'anta aperta il passaggio deve essere più largo dell'anta (${cm(doorWidth)}).` });
 
     const notes = [];
     if (depth === undefined) notes.push(`Profondità dell'armadio non inserita: usiamo ${cm(cfg.depth.cm)}, la misura standard.`);
     if (hinged && door === undefined) notes.push(`Larghezza dell'anta non inserita: usiamo ${cm(cfg.doorWidth.cm)}.`);
-    if (res.level !== 'ok' && !(res.doorTouches && res.missing === 0)) {
+    if (res.level !== 'ok') {
       const advice = wardrobeDepthAdvice(res.maxDepth, cfg);
       if (advice === 'none') notes.push(`Con questo letto non c'è posto per un armadio di fronte con passaggio comodo: valuta un'altra parete.`);
       else if (advice === 'shallow') notes.push(`Con questo letto, per un passaggio comodo l'armadio può essere profondo al massimo ${cm(res.maxDepth)}: solo armadi poco profondi (alcuni modelli scorrevoli sono profondi circa ${cm(cfg.minDepth?.cm ?? cfg.depth.cm)}).`);
@@ -727,10 +750,10 @@ class Tool {
     }
     if (!hinged) notes.push('Le ante scorrevoli si aprono una alla volta e alcuni modelli sono più profondi di 60 cm: controlla la scheda del prodotto.');
     const box = resultBox(res.level, head, rows, notes);
-    // The tool does not ask the room width nor the bed width: the planner's example values (350, 172).
+    // The tool does not ask the room width nor the bed width: the planner's example values (350, 176).
     return res.fits ? addPlanLink(box, 'Apri nella pianta (stanza larga 350 cm, da cambiare)', [
       [350, room],
-      ['b', 89, 0, 172, bedLength, 0, 'matrimoniale'],
+      ['b', 87, 0, 176, bedLength, 0, 'matrimoniale'],
       ['a', 75, r1(room - wardrobeDepth), 200, wardrobeDepth, 180, hinged ? 'b' : 's', doorWidth],
     ]) : box;
   }
@@ -742,9 +765,10 @@ class Tool {
     const h = this.num('qm-was-h', { optional: true, max: 300, space: true });
     if (!w || !d || h === null || !data.clearance || !data.categories || !data.models) return null;
     // "clearance" is shared with the table data (a Threshold there): washer.json has side/back/front.
-    const clearance = /** @type {import('./calc.js').WasherConfig['clearance']} */ (/** @type {unknown} */ (data.clearance));
+    const clearance = /** @type {import('./appliances.js').WasherConfig['clearance']} */ (/** @type {unknown} */ (data.clearance));
     const cfg = { clearance, categories: data.categories, models: data.models };
-    const res = fitWashers({ width: w, depth: d, height: h }, cfg);
+    if (!this.rules) return null;
+    const res = this.rules.fitWashers({ width: w, depth: d, height: h }, cfg);
     const side = cfg.clearance.side;
     const back = cfg.clearance.back;
     const best = res.best;
@@ -790,7 +814,8 @@ class Tool {
     if (!w || !h || !d || !data.margins || !data.categories || !data.models) return null;
     const group = this.val('qm-fri-type') === 'incasso' ? 'incasso' : 'libero';
     const cfg = { margins: data.margins, categories: data.categories.map((c) => ({ id: c.id, label: c.label, group: c.group })), models: data.models };
-    const res = fitAppliances({ width: w, depth: d, height: h, group }, cfg);
+    if (!this.rules) return null;
+    const res = this.rules.fitAppliances({ width: w, depth: d, height: h, group }, cfg);
     const m = cfg.margins[group];
     const best = res.best;
     const cat = (/** @type {string} */ id) => res.categories.find((c) => c.id === id);
@@ -818,7 +843,8 @@ class Tool {
     else head = `Ci sta ${WHAT[best.id]}${upTo}.`;
     // A bigger type that fits, but only without the recommended space: say so (e.g. a 60 cm fridge in 62 cm).
     const bestIndex = res.categories.findIndex((c) => c.id === best?.id);
-    const bigger = best?.comfy ? res.categories.slice(0, Math.max(0, bestIndex)).find((c) => c.tight > 0 && c.comfy + c.tight >= TYPICAL_SHARE * c.total) : undefined;
+    const typicalShare = this.rules.TYPICAL_SHARE;
+    const bigger = best?.comfy ? res.categories.slice(0, Math.max(0, bestIndex)).find((c) => c.tight > 0 && c.comfy + c.tight >= typicalShare * c.total) : undefined;
     if (bigger && !res.few) head = `${head.replace('Ci sta solo ', 'Ci sta comodo ')} Anche ${WHAT[bigger.id].replace('solo ', '')} ci entra, ma senza lo spazio consigliato.`;
 
     const rows = res.categories.filter((c) => c.total > 0).map((c) => {
@@ -850,7 +876,8 @@ class Tool {
     if (!w || !h || !d || !data.margins || !data.categories || !data.models) return null;
     const group = this.val('qm-dish-type') === 'libero' ? 'libero' : 'incasso';
     const cfg = { margins: data.margins, categories: data.categories.map((c) => ({ id: c.id, label: c.label, group: c.group })), models: data.models };
-    const res = fitAppliances({ width: w, depth: d, height: h, group }, cfg);
+    if (!this.rules) return null;
+    const res = this.rules.fitAppliances({ width: w, depth: d, height: h, group }, cfg);
     const best = res.best;
     const bestCat = best ? res.categories.find((c) => c.id === best.id) : undefined;
     const minDepth = cfg.margins.incasso?.minDepth ?? 55;
