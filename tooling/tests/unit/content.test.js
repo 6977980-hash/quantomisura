@@ -13,7 +13,7 @@ const dir = new URL('content/pages/', root);
 const sources = JSON.parse(readFileSync(new URL('content/sources.json', root), 'utf8')).sources;
 const sourceUrls = new Set(Object.values(sources).map((/** @type {{url:string}} */ s) => s.url).filter(Boolean));
 const TEMPLATES = ['templates/page-misura.php', 'templates/page-hub.php', 'templates/page-legal.php'];
-const ITEMS = ['bed', 'mattress', 'shower', 'door', 'table', 'wardrobe', 'washer', 'fridge', 'dishwasher'];
+const ITEMS = ['bed', 'mattress', 'shower', 'door', 'table', 'chair', 'wardrobe', 'washer', 'fridge', 'dishwasher'];
 
 /**
  * Same front matter rules as qm_parse_front_matter() in inc/content-sync.php.
@@ -78,7 +78,8 @@ for (const p of pages) {
   if (meta.template !== 'templates/page-misura.php') continue;
 
   test(`${p.file}: misura page has tool, chart, FAQ and sources`, () => {
-    assert.ok(ITEMS.includes(meta.item.split('-')[0]), `item ${meta.item}`);
+    // "chair_table" = two tools in one box (inc/tool.php qm_tool_item_types()).
+    for (const part of meta.item.split('_')) assert.ok(ITEMS.includes(part.split('-')[0]), `item ${meta.item}`);
     assert.match(meta.checked, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok(meta.parent, 'parent hub missing');
     assert.ok(meta.next, 'next question missing');

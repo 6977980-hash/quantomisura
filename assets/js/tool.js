@@ -17,6 +17,7 @@ import {
   fitShowerTrays,
   fitDoors,
   checkTable,
+  checkChairTable,
   checkWardrobe,
   wardrobeDepthAdvice,
   fitWashers,
@@ -46,6 +47,7 @@ import {
  * @property {TableConfig['people']} [people]
  * @property {TableConfig['shapes']} [shapes]
  * @property {TableConfig['clearance']} [clearance]
+ * @property {import('./calc.js').ChairConfig['gap']} [gap] Seat–table top gap thresholds (chair tool).
  * @property {import('./calc.js').WardrobeConfig['depth']} [depth]
  * @property {import('./calc.js').WardrobeConfig['doorWidth']} [doorWidth]
  * @property {import('./calc.js').WardrobeConfig['passage']} [passage]
@@ -383,6 +385,7 @@ class Tool {
     else if (type === 'shower') node = this.shower(data);
     else if (type === 'door') node = this.door(data);
     else if (type === 'table') node = this.table(data);
+    else if (type === 'chair') node = this.chair(data);
     else if (type === 'wardrobe') node = this.wardrobe(data);
     else if (type === 'washer') node = this.washer(data);
     else if (type === 'fridge') node = this.fridge(data);
@@ -588,6 +591,62 @@ class Tool {
     return resultBox(res.level, head, rows, [
       `Tra il bordo del tavolo e il muro conviene lasciare circa ${warn}–${cm(cfg.clearance.ok)}: ${cm(cfg.clearance.warn)} è il minimo, ${cm(cfg.clearance.ok)} è più comodo.`,
     ]);
+  }
+
+  /** @param {ItemData} data */
+  chair(data) {
+    const table = this.num('qm-cha-table', { max: 200 });
+    const seat = this.num('qm-cha-seat', { max: 200 });
+    const under = this.num('qm-cha-under', { optional: true, max: 200 });
+    const arms = this.num('qm-cha-arms', { optional: true, max: 200 });
+    if (!table || !seat || under === null || arms === null || !data.gap) return null;
+    /** @type {[string, string][]} */
+    const wrong = [];
+    if (seat >= table) wrong.push(['qm-cha-seat', 'La seduta deve essere più bassa del tavolo.']);
+    if (under !== undefined && under >= table) wrong.push(['qm-cha-under', 'Lo spazio sotto deve essere più basso del piano del tavolo.']);
+    if (arms !== undefined && arms <= seat) wrong.push(['qm-cha-arms', 'I braccioli devono essere più alti della seduta.']);
+    for (const [id, message] of wrong) this.flag(id, message);
+    if (wrong.length) return null;
+    const g = data.gap;
+    const res = checkChairTable({ table, seat, under, arms }, { gap: g });
+    const span = (/** @type {number} */ a, /** @type {number} */ b) => `${formatCm(a, { unit: false })}–${cm(b)}`;
+    const range = span(g.ok, g.high);
+    const seatRange = span(table - g.high, table - g.ok);
+    const heads = {
+      low: `Il tavolo è troppo basso per questa sedia: tra seduta e piano restano ${cm(res.gap)}.`,
+      tight: `Ci sta, ma al limite: tra seduta e piano restano ${cm(res.gap)}.`,
+      ok: `Ci sta: tra seduta e piano restano ${cm(res.gap)}, spazio comodo per le gambe.`,
+      high: `Il tavolo è alto per questa sedia: tra seduta e piano ci sono ${cm(res.gap)}.`,
+    };
+    /** @type {Level} */
+    const gapLevel = res.gapKind === 'low' ? 'bad' : res.gapKind === 'ok' ? 'ok' : 'warn';
+    /** @type {{ text: string, level?: Level }[]} */
+    const rows = [{ text: `Tra seduta e piano del tavolo: ${cm(res.gap)} (consigliati ${range})`, level: gapLevel }];
+    const notes = [];
+    if (res.gapKind === 'low' || res.gapKind === 'tight') {
+      notes.push(`Per una seduta di ${cm(seat)} il tavolo ideale è alto circa ${cm(seat + g.ok)}; per questo tavolo la seduta ideale è alta ${seatRange}.`);
+    } else if (res.gapKind === 'high') {
+      notes.push(`Con un tavolo da 75–80 cm e una sedia da 45 cm restano ${range}: qui il piano arriva più in alto. Se ti sembra alto, scegli una seduta di ${seatRange} o aggiungi un cuscino.`);
+    }
+    if (res.thigh !== null) {
+      if (res.thigh <= 0) rows.push({ text: 'Le gambe non entrano sotto: la seduta è più alta della fascia del tavolo.', level: 'bad' });
+      else {
+        rows.push({ text: `Spazio per le cosce sotto la fascia: ${cm(res.thigh)}` });
+        notes.push(`Da seduto, misura dalla seduta alla parte più alta delle cosce: deve essere meno di ${cm(res.thigh)}.`);
+      }
+    } else if (res.arms === null) {
+      notes.push('Se il tavolo ha una fascia sotto il piano, misura lo spazio sotto il tavolo: le gambe devono entrare sotto la fascia, non solo sotto il piano.');
+    }
+    if (res.arms !== null) {
+      const edge = res.armsKnownEdge ? 'la fascia' : 'il piano';
+      if (res.arms > 0) rows.push({ text: `I braccioli passano sotto ${edge} (margine ${cm(res.arms)})`, level: 'ok' });
+      else rows.push({ text: `I braccioli non passano sotto ${edge}: la sedia resta lontana dal tavolo`, level: 'warn' });
+      if (!res.armsKnownEdge && res.arms > 0) notes.push('Con i braccioli conta il bordo più basso sotto il tavolo: misura lo spazio sotto il tavolo per esserne sicuro.');
+    }
+    let head = heads[res.gapKind];
+    if (res.thigh !== null && res.thigh <= 0 && res.gapKind !== 'low') head = 'Non ci sta: le gambe non entrano sotto il tavolo.';
+    else if (res.gapKind === 'ok' && res.arms !== null && res.arms <= 0) head = `Le gambe ci stanno (${cm(res.gap)} tra seduta e piano), ma i braccioli non passano sotto il tavolo.`;
+    return resultBox(res.level, head, rows, notes);
   }
 
   /** @param {ItemData} data */
