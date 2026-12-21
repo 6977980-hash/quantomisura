@@ -1,0 +1,8 @@
+{
+  "type": "radiator",
+  "label": "Termosifone",
+  "note": "10 sections of 8 cm; depth 9.7 cm rounded up. Front: 50 cm recommended, 10 cm the least any piece of furniture should keep.",
+  "width": { "cm": 80, "source": "fondital-calidor" },
+  "depth": { "cm": 10, "source": "fondital-calidor" },
+  "front": { "ok": 50, "warn": 10, "source": "valtellina-termosifoni greenme-termosifoni" }
+}

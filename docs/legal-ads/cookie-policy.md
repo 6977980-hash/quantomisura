@@ -11,7 +11,7 @@ I cookie sono piccoli file che un sito salva nel tuo browser. Questa pagina spie
 
 ## Cookie tecnici
 
-Servono a far funzionare il sito e a ricordare le tue scelte sui cookie. Non richiedono il consenso. Lo strumento «Ci sta?» non usa cookie: i calcoli avvengono nel tuo browser.
+Servono a far funzionare il sito e a ricordare le tue scelte sui cookie. Non richiedono il consenso. Lo strumento «Ci sta?» non usa cookie: i calcoli avvengono nel tuo browser. La [pianta della stanza](/progettare-camera-da-letto/) salva l'ultima pianta che hai modificato nella memoria del tuo browser (localStorage), solo per fartela ritrovare: non è un cookie, non arriva al nostro server e la cancelli eliminando i dati del sito dal browser.
 
 ## Cookie che richiedono il tuo consenso
 

@@ -265,6 +265,22 @@ function qm_tool_data( $type ) {
 }
 
 /**
+ * Item data without the "source" and "note" keys: they document the numbers in the repo, no script reads them.
+ *
+ * @param array<int|string,mixed> $data Item data.
+ * @return array<int|string,mixed>
+ */
+function qm_tool_without_sources( $data ) {
+	unset( $data['source'], $data['note'] );
+	return array_map(
+		static function ( $value ) {
+			return is_array( $value ) ? qm_tool_without_sources( $value ) : $value;
+		},
+		$data
+	);
+}
+
+/**
  * Item data as the page inlines it: appliance model rows go out as columns
  * ({"cols": [[widths], [depths], …]}), about a third smaller gzipped, so the fridge page stays
  * under the 30 KB JS budget. assets/js/calc.js unpackRows() turns them back into rows.
@@ -273,6 +289,7 @@ function qm_tool_data( $type ) {
  * @return array
  */
 function qm_tool_client_data( $data ) {
+	$data = qm_tool_without_sources( $data );
 	if ( empty( $data['models']['rows'] ) || ! is_array( $data['models']['rows'] ) ) {
 		return $data;
 	}

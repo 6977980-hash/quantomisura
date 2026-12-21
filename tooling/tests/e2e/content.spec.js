@@ -286,3 +286,75 @@ test('bedroom planner: example plan, drag, rotate, overlap and door checks', asy
   await expect(plan.locator('.qm-plan__item')).toHaveCount(5);
   await expect(plan.locator('.qm-result')).toContainText('Scrivania');
 });
+
+test('room planner: new pieces, saved plan, share link, PNG and living room example', async ({ page }) => {
+  /** @type {string[]} */
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/progettare-camera-da-letto/');
+  const plan = page.locator('#pianta');
+  const items = plan.locator('.qm-plan__item');
+  const result = plan.locator('.qm-result');
+  for (const kind of ['chest', 'window', 'radiator']) {
+    await page.selectOption('#qm-plan-add', kind);
+    await plan.locator('.qm-plan__add').click();
+  }
+  await expect(items).toHaveCount(8);
+  await expect(result).toContainText('Comò, spazio per aprire i cassetti');
+  await expect(result).toContainText('Termosifone, spazio libero davanti');
+  await expect(result).toContainText('Finestra: nessun armadio davanti.');
+
+  // Saved in this browser.
+  const saved = await page.evaluate(() => localStorage.getItem('qm-plan'));
+  expect(saved).toMatch(/^350x400_b,89,0,172,199,0,matrimoniale_/);
+  await page.reload();
+  await expect(items).toHaveCount(8);
+
+  // PNG download: the module loads on click only.
+  const loaded = () => page.evaluate(() => performance.getEntriesByType('resource').some((r) => r.name.includes('planner-png')));
+  expect(await loaded()).toBe(false);
+  const [download] = await Promise.all([page.waitForEvent('download'), plan.locator('.qm-plan__png').click()]);
+  expect(download.suggestedFilename()).toBe('pianta-stanza.png');
+
+  // Living room example: other room size, no bedroom area note.
+  await plan.locator('.qm-plan__living').click();
+  await expect(page.locator('#qm-plan-d')).toHaveValue('500');
+  await expect(result).toHaveAttribute('data-qm-level', 'ok');
+  await expect(result).toContainText('Divano, passaggio davanti: 205 cm (comodo)');
+  await expect(result).not.toContainText('D.M. 5 luglio 1975');
+
+  // A shared link shows its plan and leaves the saved one alone; the page stays canonical.
+  const own = await page.evaluate(() => localStorage.getItem('qm-plan'));
+  await page.goto('about:blank');
+  await page.goto(`/progettare-camera-da-letto/#p=${saved}`);
+  await expect(items).toHaveCount(8);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /\/progettare-camera-da-letto\/$/);
+  await plan.locator('.qm-plan__item--bed').focus();
+  await page.keyboard.press('ArrowDown');
+  await expect(page).toHaveURL(/#p=350x400_b,89,1,/);
+  expect(await page.evaluate(() => localStorage.getItem('qm-plan'))).toBe(own);
+  await plan.locator('.qm-plan__mine').click();
+  await expect(page.locator('#qm-plan-d')).toHaveValue('500');
+  await expect(plan.locator('.qm-plan__mine')).toBeHidden();
+  expect(errors).toEqual([]);
+});
+
+test('bed and wardrobe results open in the planner with the same verdict', async ({ page }) => {
+  await page.goto('/misure-letto-matrimoniale/');
+  await page.fill('#qm-bed-w', '300');
+  await page.fill('#qm-bed-d', '350');
+  await page.click('#ci-sta button[type="submit"]');
+  await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
+  await page.locator('.qm-result a.qm-chip').click();
+  await expect(page.locator('#qm-plan-w')).toHaveValue('300');
+  await expect(page.locator('#pianta .qm-result')).toHaveAttribute('data-qm-level', 'ok');
+  await expect(page.locator('#pianta .qm-result')).toContainText('passaggio a sinistra: 64 cm (comodo)');
+
+  await page.goto('/distanza-letto-armadio/');
+  await page.fill('#qm-war-room', '330');
+  await page.fill('#qm-war-bed', '205');
+  await page.click('#ci-sta button[type="submit"]');
+  await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'warn');
+  await page.locator('.qm-result a.qm-chip').click();
+  await expect(page.locator('#pianta .qm-result')).toContainText('Armadio, passaggio davanti: 65 cm');
+});

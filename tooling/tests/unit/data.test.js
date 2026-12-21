@@ -23,8 +23,8 @@ function collect(node, out = []) {
   return out;
 }
 
-test('the ten tool items and the two planner-only items exist', () => {
-  assert.deepEqual(files.sort(), ['bed.json', 'chair.json', 'desk.json', 'dishwasher.json', 'door.json', 'fridge.json', 'mattress.json', 'nightstand.json', 'shower.json', 'table.json', 'wardrobe.json', 'washer.json']);
+test('the ten tool items and the six planner-only items exist', () => {
+  assert.deepEqual(files.sort(), ['bed.json', 'chair.json', 'chest.json', 'desk.json', 'dishwasher.json', 'door.json', 'fridge.json', 'mattress.json', 'nightstand.json', 'radiator.json', 'shower.json', 'sofa.json', 'table.json', 'wardrobe.json', 'washer.json', 'window.json']);
 });
 
 for (const file of files) {

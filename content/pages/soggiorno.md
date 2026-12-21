@@ -30,6 +30,8 @@ Prima di comprare un tavolo, misura la stanza e togli lo spazio per le sedie su 
 
 Nella pagina sull'[altezza del tavolo](/altezza-tavolo/) trovi le fonti, lo spazio per le gambe sotto il tavolo e lo strumento «Ci sta?» per controllare se il tavolo entra nella tua stanza, sedie comprese.
 
+Per provare insieme divano, tavolo, finestra e termosifone usa la [pianta della stanza](/progettare-camera-da-letto/): premi «Esempio soggiorno» e scrivi le tue misure.
+
 ## Il frigorifero in cucina
 
 Un frigorifero standard è largo **60 cm**, profondo circa **60 cm** e alto in mediana **180 cm**; un americano side by side è largo circa **90 cm**.
@@ -40,7 +42,7 @@ Un frigorifero standard è largo **60 cm**, profondo circa **60 cm** e alto in m
 | Americano | 90 × 69 × 179 cm |
 | Da incasso | 54 × 55 × 177 cm |
 
-Intorno a un frigorifero a libera installazione conviene lasciare circa 5 cm per lato, 5 cm dietro e 10 cm sopra. Le misure di 15.859 frigoriferi in vendita, con lo strumento «Ci sta?» per il tuo spazio o la tua nicchia, sono nella pagina sulle [misure del frigorifero](/misure-frigorifero/).
+Intorno a un frigorifero a libera installazione conviene lasciare circa 5 cm per lato, 10 cm dietro e 10 cm sopra. Le misure di 15.859 frigoriferi in vendita, con lo strumento «Ci sta?» per il tuo spazio o la tua nicchia, sono nella pagina sulle [misure del frigorifero](/misure-frigorifero/).
 
 ## La lavastoviglie in cucina
 
