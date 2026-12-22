@@ -3,7 +3,8 @@
  * Room planner (front matter "item: planner", page /progettare-camera-da-letto/): to-scale SVG plan
  * with drag and rotate, passages coloured with the "Ci sta?" rules. Server-rendered shell (fixed-size
  * stage, no layout shift), item data inlined as JSON, and three ES modules loaded only on this page:
- * calc.js (rules, shared with the tool), plan.js (geometry), planner.js (UI); planner-png.js only on click. CSS inlined in the head.
+ * calc.js (rules, shared with the tool), plan.js (geometry), planner.js (UI); planner-png.js and planner-layouts.js
+ * (ready layouts) only on click. CSS inlined in the head.
  *
  * @package QuantoMisura
  */
@@ -121,6 +122,7 @@ function qm_planner() {
 		wp_register_script_module( 'qm-calc', qm_asset_url( 'assets/js/calc.js' ), array(), null );
 		wp_register_script_module( 'qm-plan', qm_asset_url( 'assets/js/plan.js' ), array(), null );
 		wp_register_script_module( 'qm-plan-png', qm_asset_url( 'assets/js/planner-png.js' ), array(), null );
+		wp_register_script_module( 'qm-plan-layouts', qm_asset_url( 'assets/js/planner-layouts.js' ), array(), null );
 		wp_enqueue_script_module(
 			'qm-planner',
 			qm_asset_url( 'assets/js/planner.js' ),
@@ -129,6 +131,10 @@ function qm_planner() {
 				'qm-plan',
 				array(
 					'id'     => 'qm-plan-png',
+					'import' => 'dynamic',
+				),
+				array(
+					'id'     => 'qm-plan-layouts',
 					'import' => 'dynamic',
 				),
 			),
@@ -166,6 +172,8 @@ function qm_planner() {
 		. '<div class="qm-tool__row">%1$s%2$s</div>'
 		. '<div class="qm-plan__stage"><svg class="qm-plan__svg" viewBox="-24 -24 398 448" role="group" aria-label="Pianta in scala della stanza: seleziona un mobile con il tasto Tab, spostalo con le frecce"></svg></div>'
 		. '<p class="qm-plan__help">Trascina un mobile per spostarlo, toccalo per ruotarlo o cambiarne le misure. Le misure dei letti includono la struttura con contenitore.</p>'
+		. '<p class="qm-plan__autoline"><button class="qm-btn qm-plan__autobtn" type="button">Proponi disposizioni</button></p>'
+		. '<div class="qm-plan__auto" aria-live="polite" hidden></div>'
 		. '<div class="qm-plan__sel" hidden></div>'
 		. '<div class="qm-plan__addrow"><div class="qm-field"><label for="qm-plan-add">Aggiungi alla pianta</label><select class="qm-input" id="qm-plan-add">%3$s</select></div>'
 		. '<button class="qm-btn qm-plan__add" type="button">Aggiungi</button><button class="qm-btn qm-btn--ghost qm-plan__reset" type="button">Ricomincia</button>'

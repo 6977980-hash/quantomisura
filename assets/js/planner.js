@@ -1,12 +1,13 @@
 // @ts-check
 /**
  * Room planner UI (/progettare-camera-da-letto/): to-scale SVG plan, drag (mouse and touch) and keyboard
- * moves, rotate, add and remove furniture, save in the browser, share link (#p=…) and PNG (planner-png.js). Geometry in plan.js, passage rules from calc.js (same as "Ci sta?").
+ * moves, rotate, add and remove furniture, save in the browser, share link (#p=…), PNG (planner-png.js)
+ * and ready layouts (planner-layouts.js). Geometry in plan.js, passage rules from calc.js (same as "Ci sta?").
  * Reads the item data inlined by inc/planner.php. No innerHTML with user data.
  * Loaded as an ES module (WordPress import map: "qm-calc" -> calc.js, "qm-plan" -> plan.js).
  */
 import { parseCm, formatCm, levelFor, checkWardrobe, bedroomArea, frameAllowance, frameSmallerThanMattress, looksLikeMetres } from 'qm-calc';
-import { footprint, frontDir, evaluatePlan, overlapArea, snapRect, clampInto, resizeRoom, rotate, doorAt, doorSwing, onWall, wallLength, encodePlan, decodePlan } from 'qm-plan';
+import { footprint, frontDir, evaluatePlan, overlapArea, swingHits, snapRect, clampInto, resizeRoom, rotate, doorAt, doorSwing, onWall, wallLength, encodePlan, decodePlan } from 'qm-plan';
 
 /** @typedef {import('./calc.js').Level} Level */
 /** @typedef {import('./plan.js').Item} Item */
@@ -106,6 +107,8 @@ class Planner {
     this.labels = new Map();
     /** The user's own saved plan, when a link opened another one: do not overwrite it. */
     this.own = '';
+    /** Room and pieces the shown layouts are for (see sameSet()). @type {string[]} */
+    this.sets = [];
     /** Code of the example as laid out by example(). */
     this.sample = '';
   }
@@ -142,6 +145,7 @@ class Planner {
       if (!navigator.clipboard) return manual();
       navigator.clipboard.writeText(url).then(() => { b.textContent = 'Link copiato'; }, manual);
     });
+    button('autobtn', () => this.propose());
     button('png', (b) => {
       this.selected = null;
       this.update(false);
@@ -194,6 +198,56 @@ class Planner {
   showRoom() {
     this.roomW.value = String(this.room.w).replace('.', ',');
     this.roomD.value = String(this.room.d).replace('.', ',');
+  }
+
+  /**
+   * The room, the pieces with their sizes and the place of doors, windows and radiators: what a layout depends on.
+   * @param {Item[]} items
+   */
+  setCode(items) {
+    const rows = items.map((i) => encodePlan(this.room, [onWall(i) || i.kind === 'radiator' ? i : { ...i, x: 0, y: 0, rot: 0 }]));
+    return rows.sort().join();
+  }
+
+  /** "Proponi disposizioni": search and show the layouts (module loaded on click). */
+  propose() {
+    const box = this.root.querySelector('.qm-plan__auto');
+    if (!(box instanceof HTMLElement)) return;
+    const say = (/** @type {string} */ text, wait = '') => box.replaceChildren(el('p', `qm-plan__autohead${wait}`, text));
+    box.hidden = false;
+    const { room, items } = this;
+    if (items.every((i) => onWall(i) || i.kind === 'radiator')) {
+      this.sets = [];
+      return say('Aggiungi prima un letto o un altro mobile.');
+    }
+    // Keeps the height of the coming cards, so the page does not jump.
+    say('Cerco le disposizioni…', ' qm-plan__autohead--wait');
+    const before = encodePlan(room, items);
+    const sets = [this.setCode(items)];
+    this.sets = sets;
+    const geo = { footprint, frontDir, onWall, overlapArea, swingHits, doorSwing, evaluatePlan };
+    const show = (/** @type {string} */ code) => {
+      this.load(code);
+      this.svg.scrollIntoView({ block: 'nearest' });
+    };
+    import('qm-plan-layouts')
+      .then(async (m) => {
+        const found = await m.run(m.findLayouts(room, items.map((i) => ({ ...i })), this.cfg, this.rules, geo), () => this.sets !== sets);
+        if (!found || this.sets !== sets) return;
+        m.showLayouts(box, room, found, geo, (list) => {
+          sets.push(this.setCode(list));
+          show(encodePlan(room, list));
+        }, () => show(before));
+      })
+      .catch(() => say('Ricerca non riuscita: riprova.'));
+  }
+
+  /** The proposals are for another room or other pieces: hide them. */
+  dropLayouts() {
+    if (!this.sets.length || this.sets.includes(this.setCode(this.items))) return;
+    this.sets = [];
+    const box = this.root.querySelector('.qm-plan__auto');
+    if (box instanceof HTMLElement) box.hidden = true;
   }
 
   /** Button back to the user's own plan. */
@@ -533,6 +587,7 @@ class Planner {
     this.drawPanel();
     if (results) {
       this.writeResult(res);
+      this.dropLayouts();
       this.save();
     }
   }

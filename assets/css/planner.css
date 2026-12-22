@@ -34,6 +34,20 @@
 .qm-plan__mineline:has([hidden]){display:none}
 .qm-plan__out+.qm-plan__btns{margin:var(--s-4) 0 var(--s-3)}
 .qm-plan__help{margin:0 0 var(--s-4);font-size:var(--t-sm);color:var(--c-muted)}
+.qm-plan__autoline{margin:0 0 var(--s-4)}
+.qm-plan__auto{margin:0 0 var(--s-4)}
+.qm-plan__autohead{margin:0 0 var(--s-3);color:var(--c-ink)}
+.qm-plan__autohead--wait{min-height:29rem}
+.qm-plan__cards{display:grid;gap:var(--s-3);margin-bottom:var(--s-3)}
+.qm-plan__card{display:flex;gap:var(--s-3);align-items:center;width:100%;padding:var(--s-2);font:inherit;font-size:var(--t-sm);text-align:left;color:var(--c-ink);background:var(--c-bg);border:2px solid var(--c-line);border-radius:var(--r);cursor:pointer}
+.qm-plan__card:hover,.qm-plan__card[aria-pressed=true]{border-color:var(--c-brand)}
+.qm-plan__card[aria-pressed=true]{background:var(--c-brand-soft)}
+.qm-plan__card strong,.qm-plan__card .qm-dot{display:block}
+.qm-plan__thumb{display:block;flex:none;width:5.5rem;height:5.5rem}
+@media (min-width:40em){.qm-plan__autohead--wait{min-height:22rem}
+.qm-plan__cards{grid-template-columns:repeat(3,1fr)}
+.qm-plan__card{flex-direction:column;align-items:stretch}
+.qm-plan__thumb{width:100%;height:9rem}}
 .qm-plan__sel{margin:0 0 var(--s-4);padding:var(--s-4);background:var(--c-brand-soft);border-radius:var(--r)}
 .qm-plan__selname{margin:0 0 var(--s-3);font-weight:700;color:var(--c-ink)}
 .qm-plan__fields{display:grid;gap:0 var(--s-4)}
