@@ -419,6 +419,14 @@ test('planner: nightstand without a bed and door wider than the wall give one cl
   await open('400x400_n,0,0,45,40,0_a,100,0,200,60,0,b,50');
   await plan.getByRole('button', { name: 'Proponi disposizioni' }).click();
   await expect(auto).toContainText('Ecco 3 disposizioni possibili senza comodini: per posizionare i comodini, aggiungi prima un letto.');
+  await expect(auto).toContainText('Percorso dall\'ingresso non verificato');
+  await open('400x400_b,110,0,180,200,0,matrimoniale_p,s,180,35,s');
+  await plan.getByRole('button', { name: 'Proponi disposizioni' }).click();
+  await expect(auto).toContainText('La porta è larga solo 35 cm.');
+  await open('400x400_b,110,0,180,200,0,matrimoniale_p,s,180,80,s');
+  await plan.getByRole('button', { name: 'Proponi disposizioni' }).click();
+  await expect(plan.locator('.qm-plan__card').first()).toBeVisible();
+  await expect(auto.locator('.qm-plan__autohead')).toHaveCount(1);
   // E-01: the bed behind a wardrobe with 30 cm to pass, then with 60 cm.
   await open('400x500_b,110,0,180,200,0,matrimoniale_a,30,280,370,60,0,s_p,s,150,80,s');
   await expect(plan.locator('.qm-result')).toHaveAttribute('data-qm-level', 'warn');

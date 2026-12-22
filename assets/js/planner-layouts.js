@@ -341,15 +341,30 @@ function thumb(room, { items, res }, geo) {
 }
 
 /**
+ * What the route check of the proposals does not cover: it starts from the middle of the door, whatever its width,
+ * and without a door there is nowhere to start from.
+ * @param {Item[]} items
+ * @param {number} min Narrowest accepted passage (cm).
+ * @returns {string} Empty = nothing to say.
+ */
+export function entranceNote(items, min) {
+  const doors = items.filter((i) => i.kind === 'door').map((d) => d.w);
+  if (!doors.length) return 'Percorso dall\'ingresso non verificato: aggiungi una porta per controllarlo.';
+  const w = Math.min(...doors);
+  return w < min ? `${doors.length > 1 ? 'Una porta' : 'La porta'} è larga solo ${w.toLocaleString('it-IT')} cm. Il passaggio interno è sufficiente, ma l'ingresso è più stretto del minimo di ${min} cm usato dalla pianta.` : '';
+}
+
+/**
  * Show the proposals as buttons.
  * @param {HTMLElement} box
  * @param {Room} room
  * @param {Proposal} found
  * @param {Geo} geo
+ * @param {number} min Narrowest accepted passage (cm).
  * @param {(items: Item[]) => void} use A layout was chosen.
  * @param {() => void} back Back to the plan as it was.
  */
-export function showLayouts(box, room, found, geo, use, back) {
+export function showLayouts(box, room, found, geo, min, use, back) {
   /** @param {string} tag @param {string} cls @param {string} text */
   const el = (tag, cls, text) => {
     const node = document.createElement(tag);
@@ -393,5 +408,6 @@ export function showLayouts(box, room, found, geo, use, back) {
     mark(null);
   });
   mark(null);
-  box.replaceChildren(head, list, undo);
+  const note = entranceNote(layouts[0].items, min);
+  box.replaceChildren(head, ...(note ? [el('p', 'qm-plan__autohead', note)] : []), list, undo);
 }

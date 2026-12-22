@@ -237,7 +237,7 @@ class Planner {
         const geo = { ...base, cutOff };
         const found = await m.run(m.findLayouts(room, items.map((i) => ({ ...i })), this.cfg, this.rules, geo), () => this.sets !== sets);
         if (!found || this.sets !== sets) return;
-        m.showLayouts(box, room, found, geo, (list) => {
+        m.showLayouts(box, room, found, geo, this.cfg.bed.side.warn, (list) => {
           sets.push(this.setCode(list));
           show(encodePlan(room, list));
         }, () => show(before));
