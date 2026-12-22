@@ -63,6 +63,8 @@ import {
  */
 
 const NOTE = 'Misure indicative: controlla sempre le misure reali del prodotto e del tuo spazio prima di comprare.';
+/** Appliance tools: first note of every result where at least one model fits. */
+const ESTIMATE_NOTE = 'Compatibilità stimata sulle misure dichiarate dai produttori: prima di comprare, controlla la scheda e il manuale del modello.';
 /** Panels that need appliances.js. */
 const APPLIANCES = ['washer', 'fridge', 'dishwasher'];
 const LEVEL_TEXT = { ok: 'comodo', warn: 'stretto', bad: 'troppo stretto' };
@@ -777,7 +779,7 @@ class Tool {
 
     let head = '';
     if (!best && res.categories.some((c) => c.lidBlocked)) head = 'Sotto il piano entrerebbe solo una lavatrice a carica dall\'alto, ma il coperchio non si aprirebbe: non ci sta.';
-    else if (!best) head = 'Non ci sta nessuna lavatrice in vendita: lo spazio è troppo piccolo.';
+    else if (!best) head = 'Tra i modelli analizzati, nessuna lavatrice risulta compatibile: lo spazio è troppo piccolo.';
     else if (res.few) head = `Ci entrano solo pochi modelli particolari (${models(fewCount(res.categories.find((c) => c.id === best.id), best.comfy))}): controlla bene la scheda del modello prima di comprare.`;
     else if (!best.comfy && best.id !== 'alto') head = `Una lavatrice da 60 cm ci entra${tightKg ? ` (fino a ${num(tightKg)} kg)` : ''}, ma senza lo spazio consigliato: ${cm(side)} per lato e ${cm(back)} dietro.`;
     else if (!best.comfy) head = `Ci entra solo una lavatrice a carica dall'alto, ma senza lo spazio consigliato: ${cm(side)} per lato e ${cm(back)} dietro.`;
@@ -796,9 +798,9 @@ class Tool {
       return { text, level };
     });
 
-    const notes = [];
+    const notes = best ? [ESTIMATE_NOTE] : [];
     if (res.maxWidth > 0 && res.maxDepth > 0) notes.push(`Con ${cm(side)} liberi per lato e ${cm(back)} dietro per i tubi, la lavatrice può essere larga al massimo ${cm(res.maxWidth)} e profonda al massimo ${cm(res.maxDepth)}.`);
-    if (res.comfy > 0) notes.push(`In totale ci stanno ${num(res.comfy)} delle ${num(res.total)} lavatrici in vendita dei cinque tipi qui sopra (${pct(res.comfy, res.total)}).`);
+    if (res.comfy > 0) notes.push(`In totale ci stanno ${num(res.comfy)} delle ${num(res.total)} lavatrici analizzate dei cinque tipi qui sopra (${pct(res.comfy, res.total)}).`);
     // The door ("oblò") note only when a front loader fits; a top loader opens from above.
     if (res.categories.some((c) => c.id !== 'alto' && c.comfy + c.tight > 0)) notes.push(`Davanti lascia almeno ${cm(cfg.clearance.front)} liberi per aprire l'oblò e caricare il bucato.`);
     if (h === undefined) notes.push('Altezza non inserita: se sopra la lavatrice c\'è un piano o un mobile, inserisci l\'altezza fino al piano.');
@@ -835,7 +837,7 @@ class Tool {
     // T-18: without the recommended space the capacity is bigger than with it: give both.
     const comfyL = bestCat && !best?.comfy && bestCat.maxCapComfy > 0 && bestCat.maxCapComfy < maxL ? bestCat.maxCapComfy : 0;
     let head = '';
-    if (!best) head = group === 'incasso' ? 'Nessun frigorifero da incasso in vendita entra in questa nicchia.' : 'Non ci sta nessun frigorifero in vendita: lo spazio è troppo piccolo.';
+    if (!best) head = group === 'incasso' ? 'Tra i modelli analizzati, nessun frigorifero da incasso risulta compatibile con questa nicchia.' : 'Tra i modelli analizzati, nessun frigorifero risulta compatibile: lo spazio è troppo piccolo.';
     else if (res.few) head = `Ci entrano solo pochi modelli particolari (${models(fewCount(bestCat, best.comfy))}): controlla bene la scheda del modello prima di comprare.`;
     else if (!best.comfy && comfyL) head = `Ci entra ${WHAT[best.id].replace('solo ', '')}, ma senza lo spazio consigliato intorno: fino a ${num(maxL)} litri senza margine, fino a ${num(comfyL)} litri con lo spazio consigliato.`;
     else if (!best.comfy) head = `Ci entra ${WHAT[best.id].replace('solo ', '')}${maxL ? ` (fino a ${num(maxL)} litri)` : ''}, ma senza lo spazio consigliato intorno.`;
@@ -856,14 +858,14 @@ class Tool {
       return { text, level };
     });
 
-    const notes = [];
+    const notes = best ? [ESTIMATE_NOTE] : [];
     if (group === 'libero') {
       notes.push(`Spazio consigliato: ${cm(m.side)} per lato, ${cm(m.back)} dietro e ${cm(m.top)} sopra per l'aria. Il frigorifero può quindi essere largo al massimo ${cm(Math.max(0, res.maxWidth))}, profondo ${cm(Math.max(0, res.maxDepth))} e alto ${cm(Math.max(0, res.maxHeight))}.`);
       notes.push('La porta deve potersi aprire del tutto: se un lato tocca il muro, controlla nel manuale quanto spazio serve dal lato delle cerniere.');
     } else {
       notes.push(`Per l'incasso il frigorifero deve essere almeno ${cm(2 * m.side)} più stretto della nicchia; l'altezza e la profondità devono rientrare nella nicchia. Fanno fede le misure di nicchia del manuale del modello.`);
     }
-    if (res.comfy > 0) notes.push(`In totale ci stanno ${num(res.comfy)} dei ${num(res.total)} frigoriferi di questo tipo in vendita (${pct(res.comfy, res.total)}).`);
+    if (res.comfy > 0) notes.push(`In totale ci stanno ${num(res.comfy)} dei ${num(res.total)} frigoriferi di questo tipo analizzati (${pct(res.comfy, res.total)}).`);
     notes.push('Dati: i frigoriferi in vendita in Italia registrati nella banca dati europea delle etichette energetiche (EPREL), con le misure dichiarate dal produttore. Maniglie e cerniere possono sporgere di qualche centimetro.');
     return resultBox(res.level, head, rows, notes);
   }
@@ -892,7 +894,7 @@ class Tool {
 
     let head = '';
     if (!best && group === 'incasso' && d < minDepth) head = `Il vano è profondo ${cm(d)}: per una lavastoviglie da incasso servono almeno ${cm(minDepth)}.`;
-    else if (!best) head = group === 'incasso' ? 'Nessuna lavastoviglie da incasso in vendita entra in questo vano.' : 'Non ci sta nessuna lavastoviglie in vendita: lo spazio è troppo piccolo.';
+    else if (!best) head = group === 'incasso' ? 'Tra i modelli analizzati, nessuna lavastoviglie da incasso risulta compatibile con questo vano.' : 'Tra i modelli analizzati, nessuna lavastoviglie risulta compatibile: lo spazio è troppo piccolo.';
     // T-12: a handful of odd sheets (e.g. 55 cm models filed as 60 cm) does not make a 60 cm built-in fit.
     else if (res.few) head = `Ci entrano solo pochi modelli particolari (${models(fewCount(bestCat, best.comfy))}): controlla bene la scheda del modello prima di comprare.`;
     else head = `Ci sta ${WHAT[best.id]}${bestCat?.maxCapComfy ? `, fino a ${num(bestCat.maxCapComfy)} coperti` : ''}.`;
@@ -906,7 +908,7 @@ class Tool {
       level: c.comfy > 0 ? 'ok' : 'bad',
     }));
 
-    const notes = [];
+    const notes = best ? [ESTIMATE_NOTE] : [];
     if (group === 'incasso') notes.push(`Il vano standard è largo 60 cm (45 cm per le slim) e profondo almeno ${cm(minDepth)}; l'altezza si regola di qualche centimetro con i piedini. Fanno fede le misure del vano nella scheda del modello.`);
     if (data.door) notes.push(`Davanti servono circa ${cm(data.door.cm)} liberi per aprire la porta e tirare fuori i cestelli.`);
     notes.push('Dati: le lavastoviglie in vendita in Italia registrate nella banca dati europea delle etichette energetiche (EPREL), con le misure dichiarate dal produttore.');
