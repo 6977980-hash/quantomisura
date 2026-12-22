@@ -176,6 +176,15 @@ test('fridge page: EPREL Dataset schema and the fridge tool (free-standing and b
   await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
   await expect(page.locator('.qm-result')).toContainText('Ci sta un frigorifero da incasso alto fino a 178 cm');
   await expect(page.locator('.qm-result')).toContainText('Compatibilità stimata');
+  // Level from the number of models with the recommended space; a limited choice is said in the headline.
+  await page.fill('#qm-fri-h', '123');
+  await page.fill('#qm-fri-d', '56');
+  await page.locator('.qm-tool button[type="submit"]').first().click();
+  await expect(page.locator('.qm-result__head')).toContainText('Ci sta un frigorifero da incasso alto fino a 123 cm');
+  await page.fill('#qm-fri-w', '55');
+  await page.locator('.qm-tool button[type="submit"]').first().click();
+  await expect(page.locator('.qm-result__head')).toContainText('La scelta è limitata: 39 modelli con lo spazio consigliato');
+  await expect(page.locator('.qm-result')).toContainText('Solo senza margine: 737 modelli');
   await page.fill('#qm-fri-w', '30');
   await page.click('#ci-sta button[type="submit"]');
   await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'bad');
