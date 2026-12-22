@@ -39,6 +39,19 @@ Puoi aggiungere anche **comò, finestra e termosifone**. Un armadio davanti alla
 
 I numeri nella pianta sono i centimetri liberi tra un mobile e il muro o il mobile più vicino. Il colore segue le stesse regole dello strumento «Ci sta?» delle altre pagine: **verde** comodo, **giallo** stretto, **rosso** troppo stretto. La pianta segnala anche i mobili che si sovrappongono, quelli che escono dalla stanza e la porta che aprendosi urta un mobile.
 
+## Come trovo la disposizione giusta per i miei mobili?
+
+Premi **Proponi disposizioni**: la pianta prova i tuoi mobili lungo le pareti e ti mostra **fino a tre disposizioni diverse**, con i passaggi già controllati. Tocca quella che preferisci per vederla nella pianta grande, poi spostala come vuoi; con **Torna alla mia disposizione** ritrovi quella di prima.
+
+Per avere proposte adatte alla tua stanza, metti prima **porta, finestra e termosifone** dove sono davvero: quelli restano fermi, si spostano solo i mobili. Ogni proposta rispetta queste regole:
+
+- la porta si apre verso l'interno senza urtare i mobili (puoi invertire il verso di apertura);
+- nessun passaggio è «troppo stretto» secondo la tabella qui sopra;
+- dalla porta si arriva al letto e davanti a ogni mobile con almeno 50 cm di passaggio;
+- i comodini stanno accanto alla testata.
+
+Tra le disposizioni possibili vengono prima quelle senza punti stretti e, con un letto da 120 cm in su, quelle con tutti e due i lati liberi. Se con tutti i mobili non c'è una soluzione, la pianta prova con ante scorrevoli o con un mobile in meno e te lo dice. Sono proposte basate solo sulle misure: prese elettriche, luce e gusti restano una scelta tua.
+
 ## Come salvo o condivido la pianta?
 
 La pianta **si salva da sola nel tuo browser**: quando torni su questa pagina la ritrovi. Con **Copia link della pianta** ottieni un indirizzo che contiene le misure e la posizione dei mobili: chi lo apre vede la stessa pianta e può modificarla senza cambiare la tua. Con **Scarica immagine** salvi un file PNG in scala, comodo da stampare o da portare in negozio.
@@ -79,6 +92,10 @@ In linea generale, salvo deroghe e regole locali, per legge (D.M. 5 luglio 1975)
 
 Sì: la pianta in questa pagina è gratuita, funziona nel browser anche dal telefono e non chiede registrazione. Le misure restano nel tuo browser; escono solo se condividi tu il link della pianta.
 
+### Come disporre i mobili in camera da letto?
+
+Parti dal letto, il mobile più grande: cerca la parete che lascia almeno 60 cm sui lati da cui si sale. Poi metti l'armadio dove restano almeno 70 cm davanti (80 cm con ante a battente) e controlla che la porta si apra senza urti. Il pulsante «Proponi disposizioni» fa queste prove al posto tuo.
+
 ### Quanto spazio lasciare ai lati del letto?
 
 Almeno 60 cm sui lati da cui si sale. Con 50–59 cm si passa, ma stretti.
@@ -94,10 +111,6 @@ Tra la scrivania e il muro o un altro mobile lascia circa 80–90 cm, per sposta
 ### Quanto spazio lasciare davanti al termosifone?
 
 È consigliato lasciare almeno 50 cm liberi, così l'aria calda circola. Tra il termosifone e qualunque mobile servono comunque almeno 10–15 cm.
-
-### La pianta tiene conto della porta?
-
-Sì: la porta si apre verso l'interno e la pianta controlla che l'anta non urti i mobili. Puoi spostarla lungo i muri e invertire il verso di apertura.
 
 ## Fonti
 

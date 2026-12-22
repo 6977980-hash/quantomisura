@@ -339,6 +339,53 @@ test('room planner: new pieces, saved plan, share link, PNG and living room exam
   expect(errors).toEqual([]);
 });
 
+test('planner proposes ready layouts, applies one and goes back', async ({ page }) => {
+  /** @type {string[]} */
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.goto('/progettare-camera-da-letto/');
+  const plan = page.locator('#pianta');
+  const cards = plan.locator('.qm-plan__card');
+  const saved = () => page.evaluate(() => localStorage.getItem('qm-plan'));
+  const loaded = () => page.evaluate(() => performance.getEntriesByType('resource').some((r) => r.name.includes('planner-layouts')));
+  // A piece more than the example; the door stays where it is.
+  await page.selectOption('#qm-plan-add', 'chest');
+  await plan.locator('.qm-plan__add').click();
+  const before = await saved();
+  const door = before?.split('_').find((r) => r.startsWith('p,'));
+  expect(await loaded()).toBe(false);
+
+  await plan.getByRole('button', { name: 'Proponi disposizioni' }).click();
+  await expect(cards.first()).toBeVisible();
+  expect(await loaded()).toBe(true);
+  await cards.first().click();
+  await expect(cards.first()).toHaveAttribute('aria-pressed', 'true');
+  await expect(plan.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
+  await expect(plan.locator('.qm-plan__item')).toHaveCount(6);
+  expect(await saved()).not.toBe(before);
+  expect(await saved()).toContain(String(door));
+
+  await plan.getByRole('button', { name: 'Torna alla mia disposizione' }).click();
+  expect(await saved()).toBe(before);
+  await expect(cards.first()).toHaveAttribute('aria-pressed', 'false');
+
+  // Another room: the proposals no longer apply.
+  await page.fill('#qm-plan-w', '300');
+  await page.locator('#qm-plan-w').dispatchEvent('change');
+  await expect(plan.locator('.qm-plan__auto')).toBeHidden();
+
+  // Small room: tells what had to change.
+  await plan.locator('.qm-plan__reset').click();
+  await page.fill('#qm-plan-d', '300');
+  await page.locator('#qm-plan-d').dispatchEvent('change');
+  await plan.getByRole('button', { name: 'Proponi disposizioni' }).click();
+  await expect(plan.locator('.qm-plan__auto')).toContainText('non ci stanno tutti');
+  await cards.first().click();
+  await expect(plan.locator('.qm-result')).not.toHaveAttribute('data-qm-level', 'bad');
+  await expect(cards.first()).toHaveAttribute('aria-pressed', 'true');
+  expect(errors).toEqual([]);
+});
+
 test('bed and wardrobe results open in the planner with the same verdict', async ({ page }) => {
   await page.goto('/misure-letto-matrimoniale/');
   await page.fill('#qm-bed-w', '300');

@@ -29,6 +29,9 @@
       ],
       "qm-plan-png": [
         "../assets/js/planner-png.js"
+      ],
+      "qm-plan-layouts": [
+        "../assets/js/planner-layouts.js"
       ]
     }
   },
