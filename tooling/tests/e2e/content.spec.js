@@ -123,6 +123,12 @@ test('washing machine page: EPREL Dataset schema and the washer tool', async ({ 
   await page.click('#ci-sta button[type="submit"]');
   await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
   await expect(page.locator('.qm-result')).toContainText('Ci sta una lavatrice slim, profonda al massimo 50 cm');
+  await expect(page.locator('.qm-result')).toContainText('Compatibilità stimata');
+  await page.fill('#qm-was-w', '30');
+  await page.click('#ci-sta button[type="submit"]');
+  await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'bad');
+  await expect(page.locator('.qm-result__head')).toHaveText('Tra i modelli analizzati, nessuna lavatrice risulta compatibile: lo spazio è troppo piccolo.');
+  await expect(page.locator('.qm-result')).not.toContainText('Compatibilità stimata');
 });
 
 test('table height page: chair + table tools in one box (I-02)', async ({ page }) => {
@@ -169,6 +175,12 @@ test('fridge page: EPREL Dataset schema and the fridge tool (free-standing and b
   await page.click('#ci-sta button[type="submit"]');
   await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
   await expect(page.locator('.qm-result')).toContainText('Ci sta un frigorifero da incasso alto fino a 178 cm');
+  await expect(page.locator('.qm-result')).toContainText('Compatibilità stimata');
+  await page.fill('#qm-fri-w', '30');
+  await page.click('#ci-sta button[type="submit"]');
+  await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'bad');
+  await expect(page.locator('.qm-result__head')).toHaveText('Tra i modelli analizzati, nessun frigorifero da incasso risulta compatibile con questa nicchia.');
+  await expect(page.locator('.qm-result')).not.toContainText('Compatibilità stimata');
   // T-18: without the margin the capacity is bigger: the headline gives both.
   await page.selectOption('#qm-fri-type', 'libero');
   await page.fill('#qm-fri-w', '50');
@@ -197,6 +209,13 @@ test('dishwasher page: EPREL Dataset schema and the dishwasher tool (built-in ni
   await page.click('#ci-sta button[type="submit"]');
   await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
   await expect(page.locator('.qm-result')).toContainText('Ci sta una lavastoviglie da incasso da 60 cm');
+  await expect(page.locator('.qm-result')).toContainText('Compatibilità stimata');
+  await page.fill('#qm-dish-w', '30');
+  await page.click('#ci-sta button[type="submit"]');
+  await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'bad');
+  await expect(page.locator('.qm-result__head')).toHaveText('Tra i modelli analizzati, nessuna lavastoviglie da incasso risulta compatibile con questo vano.');
+  await expect(page.locator('.qm-result')).not.toContainText('Compatibilità stimata');
+  await page.fill('#qm-dish-w', '60');
   await page.fill('#qm-dish-d', '50');
   await page.click('#ci-sta button[type="submit"]');
   await expect(page.locator('.qm-result')).toHaveAttribute('data-qm-level', 'bad');
