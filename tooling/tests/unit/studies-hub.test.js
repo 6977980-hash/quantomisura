@@ -64,6 +64,7 @@ for (const { file, data } of studies) {
     assert.ok(commit && v.url.endsWith(`/${file}`), 'url must name a full commit');
     const page = pages.find((p) => new RegExp(`^dataset:\\s*${name}\\s*$`, 'm').test(p.raw));
     assert.ok(page?.raw.includes(`${commit}/data/studies/${file}`), 'page does not link the fixed version');
+    assert.ok(hub.includes(`[versione fissa](${v.url})`), 'hub does not link the fixed version');
     assert.ok(page?.raw.includes(`versione del ${dateIt(v.date)}`), 'page does not name the version date');
   });
 }

@@ -68,13 +68,13 @@ Gli altri mobili partono da misure comuni, che puoi cambiare:
 - **Comò**: 100 × 45 cm. I comò sono larghi in genere 80–120 cm. Per la profondità le fonti non sono uguali: 35–45 cm è la misura più comune secondo una guida, un'altra dice di contare almeno 50–55 cm.
 - **Finestra**: 120 cm, una larghezza molto diffusa nelle case italiane.
 - **Termosifone**: 80 × 10 cm, cioè dieci elementi in alluminio da 8 cm.
-- **Porta**: 80 cm, la larghezza che lascia passare anche una sedia a rotelle ([misure della porta standard](/misure-porta-standard/)).
+- **Porta**: 80 cm, la larghezza più comune. È la misura dell'anta: lo spazio libero per passare (luce netta) è un po' meno. Se deve passare una sedia a rotelle, controlla la luce netta reale e lo spazio di manovra ([misure della porta standard](/misure-porta-standard/)).
 
 ## Quanto spazio serve intorno al letto?
 
 Sui lati da cui si sale servono **almeno 60 cm**; in una camera piccola si scende a **50 cm**, ma è stretto. Ai piedi del letto e tra letto e armadio calcola circa **70 cm**. Con ante a battente il passaggio davanti all'armadio deve essere almeno largo quanto un'anta, se no l'anta aperta tocca il letto: per aprire e passare comodi servono **80–100 cm**, per esempio almeno 85 cm con ante da 60 cm ([distanza tra letto e armadio](/distanza-letto-armadio/)).
 
-I comodini stanno accanto alla testata: per questo la pianta misura il passaggio lungo il letto senza contarli. Se un lato del letto è contro il muro, la pianta lo indica e controlla solo l'altro lato.
+Un comodino accanto alla testata non riduce il passaggio lungo il letto, quindi lì la pianta non lo conta. Se lo sposti più avanti lungo il letto, conta come gli altri mobili. Se un lato del letto è contro il muro, la pianta lo indica e controlla solo l'altro lato; se un mobile chiude un lato di un letto per due persone, lo segnala in giallo.
 
 ## Posso usare la pianta anche per il soggiorno?
 

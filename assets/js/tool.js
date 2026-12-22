@@ -723,7 +723,7 @@ class Tool {
     if (!res.fits) head = `Non ci sta: letto e armadio insieme occupano ${cm(bedLength + wardrobeDepth)}, la stanza ne misura ${cm(room)}.`;
     else if (res.level === 'ok') head = `Ci sta: tra letto e armadio restano ${cm(res.passage)}, un passaggio comodo.`;
     else if (hinged && !res.doorsOpen) head = `Le ante da ${cm(doorWidth)} urtano il letto: tra letto e armadio restano solo ${cm(res.passage)}.`;
-    else if (res.doorTouches) head = `Le ante da ${cm(doorWidth)} si aprono, ma l'anta aperta tocca il letto: con l'anta aperta non si passa (restano ${cm(res.passage)}).`;
+    else if (res.doorTouches) head = `Con le ante chiuse restano ${cm(res.passage)}, ma l'anta aperta tocca il letto: davanti restano ${cm(res.openGap)} e non si passa.`;
     else if (hinged && res.level === 'warn' && res.openGap < cfg.hinged.open) head = `Le ante si aprono, ma il passaggio è di ${cm(res.passage)}: davanti all'anta aperta lo spazio è solo di ${cm(res.openGap)}.`;
     else if (res.level === 'warn') head = hinged ? `Le ante si aprono, ma restano solo ${cm(res.passage)}: il passaggio è stretto.` : `Ci sta, ma il passaggio di ${cm(res.passage)} è stretto.`;
     else head = `Restano solo ${cm(res.passage)}: il passaggio è troppo stretto.`;

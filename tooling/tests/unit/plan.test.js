@@ -216,3 +216,32 @@ test('U-02: pieces against a wall stay on it when the room changes', () => {
 test('T-33: tenths of a centimetre survive the plan code', () => {
   assert.equal(encodePlan(room, decodePlan('350x400_b,89.5,0,176.5,209.3,0,matrimoniale', 12)?.items ?? []), '350x400_b,89.5,0,176.5,209.3,0,matrimoniale');
 });
+
+test('T-34: a nightstand counts as an obstacle unless it stands beside the bed head', () => {
+  const big = { w: 400, d: 400 };
+  const b = bed({ x: 110, w: 180, d: 200 });
+  const stand = (/** @type {any} */ o) => piece('nightstand', { w: 45, d: 40, ...o });
+  /** @param {any[]} items */
+  const right = (items, r = big) => evaluatePlan(r, items, cfg, rules).checks.find((c) => (c.kind === 'side' || c.kind === 'wall') && c.dir === 'e');
+  assert.equal(right([b, stand({ x: 290 })])?.cm, 110); // at the head
+  assert.equal(right([b, stand({ x: 290, y: 30 })])?.cm, 110); // ends 70 cm from the head
+  assert.deepEqual([right([b, stand({ x: 310, y: 100 })])?.cm, right([b, stand({ x: 310, y: 100 })])?.level], [20, 'bad']);
+  assert.equal(right([b, stand({ x: 290, y: 100 })])?.level, 'warn'); // touches the bed halfway
+  // The only free side closed halfway: no way in or out.
+  assert.ok(evaluatePlan({ w: 245, d: 400 }, [{ ...b, x: 0 }, stand({ x: 180, y: 100 })], cfg, rules).checks.some((c) => c.kind === 'blocked'));
+  // The head is found for every rotation.
+  for (const [rot, head, middle] of /** @type {[number, number[], number[]][]} */ ([[90, [250, 65], [150, 65]], [180, [55, 260], [55, 160]], [270, [100, 65], [180, 65]]])) {
+    const turned = bed({ x: rot === 180 ? 110 : 100, y: rot === 180 ? 100 : 110, w: 180, d: 200, rot });
+    const narrow = (/** @type {number[]} */ at) => evaluatePlan(big, [turned, stand({ x: at[0], y: at[1] - 5 })], cfg, rules).checks.some((c) => c.kind === 'side' && c.level === 'bad');
+    assert.deepEqual([narrow(head), narrow(middle)], [false, true], `rot ${rot}`);
+  }
+  // Around a table it always counts.
+  assert.ok(levels([piece('table', { x: 100, y: 150, w: 120, d: 80 }), stand({ x: 240, y: 160 })], 'side').includes('bad'));
+});
+
+test('T-35: a side closed by furniture is a warning for a bed for two, a wall is only noted', () => {
+  const at = (/** @type {any} */ b, /** @type {any[]} */ more) => evaluatePlan({ w: 400, d: 400 }, [bed(b), ...more], cfg, rules).checks.filter((c) => c.kind === 'wall').map((c) => [c.wall, c.level]);
+  assert.deepEqual(at({ x: 0 }, []), [[true, null]]);
+  assert.deepEqual(at({ x: 100 }, [piece('chest', { x: 275, y: 60, w: 45, d: 100 })]), [[false, 'warn']]);
+  assert.deepEqual(at({ x: 100, w: 92, mattress: 80 }, [piece('chest', { x: 195, y: 60, w: 45, d: 100 })]), [[false, null]]);
+});

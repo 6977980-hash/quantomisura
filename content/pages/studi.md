@@ -12,10 +12,12 @@ Quando nessuna fonte dà un numero affidabile, raccogliamo noi i dati. Questa pa
 
 | Studio | Campione | Dati raccolti il | File | Licenza |
 |---|---|---|---|---|
-| [Ingombro dei letti](/ingombro-letto/) | 154 letti | 20 dicembre 2026 | [JSON, 48 KB](https://raw.githubusercontent.com/6977980-hash/quantomisura/main/data/studies/bed-frames.json) | CC BY 4.0 |
-| [Misure delle lavatrici](/misure-lavatrice/) | 7.514 modelli | 20 dicembre 2026 | [JSON, 442 KB](https://raw.githubusercontent.com/6977980-hash/quantomisura/main/data/studies/lavatrici.json) | Condizioni EPREL |
-| [Misure dei frigoriferi](/misure-frigorifero/) | 15.859 modelli | 20 dicembre 2026 | [JSON, 1,0 MB](https://raw.githubusercontent.com/6977980-hash/quantomisura/main/data/studies/frigoriferi.json) | Condizioni EPREL |
-| [Misure delle lavastoviglie](/misure-lavastoviglie/) | 3.009 modelli | 20 dicembre 2026 | [JSON, 189 KB](https://raw.githubusercontent.com/6977980-hash/quantomisura/main/data/studies/lavastoviglie.json) | Condizioni EPREL |
+| [Ingombro dei letti](/ingombro-letto/) | 154 letti | 20 dicembre 2026 | [JSON, 48 KB](https://raw.githubusercontent.com/6977980-hash/quantomisura/main/data/studies/bed-frames.json) · [versione fissa](https://raw.githubusercontent.com/6977980-hash/quantomisura/6a630a75c8846fef699bd018b420396f78c2e16f/data/studies/bed-frames.json) | CC BY 4.0 |
+| [Misure delle lavatrici](/misure-lavatrice/) | 7.514 modelli | 20 dicembre 2026 | [JSON, 442 KB](https://raw.githubusercontent.com/6977980-hash/quantomisura/main/data/studies/lavatrici.json) · [versione fissa](https://raw.githubusercontent.com/6977980-hash/quantomisura/6a630a75c8846fef699bd018b420396f78c2e16f/data/studies/lavatrici.json) | Condizioni EPREL |
+| [Misure dei frigoriferi](/misure-frigorifero/) | 15.859 modelli | 20 dicembre 2026 | [JSON, 1,0 MB](https://raw.githubusercontent.com/6977980-hash/quantomisura/main/data/studies/frigoriferi.json) · [versione fissa](https://raw.githubusercontent.com/6977980-hash/quantomisura/6a630a75c8846fef699bd018b420396f78c2e16f/data/studies/frigoriferi.json) | Condizioni EPREL |
+| [Misure delle lavastoviglie](/misure-lavastoviglie/) | 3.009 modelli | 20 dicembre 2026 | [JSON, 189 KB](https://raw.githubusercontent.com/6977980-hash/quantomisura/main/data/studies/lavastoviglie.json) · [versione fissa](https://raw.githubusercontent.com/6977980-hash/quantomisura/6a630a75c8846fef699bd018b420396f78c2e16f/data/studies/lavastoviglie.json) | Condizioni EPREL |
+
+Il link «JSON» scarica sempre l'ultima versione del file. La **versione fissa** invece non cambia più: usala se citi i dati e vuoi che altri ritrovino gli stessi numeri.
 
 I file sono in formato JSON, leggibile con qualsiasi editor di testo o foglio di calcolo che importa JSON. Ogni file contiene, oltre ai dati, il titolo dello studio, la data, il metodo e la descrizione delle colonne.
 
