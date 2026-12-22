@@ -3,13 +3,17 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { levelFor, checkWardrobe, bedroomArea } from '../../../assets/js/calc.js';
-import * as geo from '../../../assets/js/plan.js';
-import { findLayouts, reachable } from '../../../assets/js/planner-layouts.js';
+import * as planGeo from '../../../assets/js/plan.js';
+import { cutOff } from '../../../assets/js/planner-route.js';
+import { findLayouts } from '../../../assets/js/planner-layouts.js';
 
 /** @param {string} f */
 const load = (f) => JSON.parse(readFileSync(new URL(`../../../data/items/${f}.json`, import.meta.url), 'utf8'));
 const bed = load('bed');
 const cfg = { bed: bed.thresholds, wardrobe: load('wardrobe'), front: { desk: load('desk').chair, chest: load('chest').front, sofa: load('sofa').front, radiator: load('radiator').front }, table: load('table').clearance, legal: bed.legal };
+const geo = { ...planGeo, cutOff };
+/** @param {any} room @param {any[]} items @param {any} res @param {number} body */
+const reachable = (room, items, res, body) => !cutOff(room, items, res, body, geo).length;
 const rules = { levelFor, checkWardrobe, bedroomArea };
 
 /** @param {string} code */
@@ -51,7 +55,7 @@ for (const [name, code] of Object.entries(ROOMS)) {
       const res = geo.evaluatePlan(room, l.items, cfg, rules);
       assert.notEqual(res.level, 'bad', l.title);
       assert.equal(res.level, l.res.level);
-      assert.ok(reachable(room, l.items, res, cfg.bed.side.warn, geo), l.title);
+      assert.ok(reachable(room, l.items, res, cfg.bed.side.warn), l.title);
       assert.deepEqual(l.items.filter(isFixed), items.filter(isFixed));
       const sizes = (/** @type {any[]} */ list) => list.map((i) => `${i.kind} ${i.w} ${i.d}`).sort();
       if (!change) assert.deepEqual(sizes(l.items), sizes(items));
@@ -122,9 +126,9 @@ test('reachable: 50 cm is enough, 49 is not', () => {
   // The wardrobe stands behind a row of furniture with one gap.
   const check = (/** @type {number} */ gap) => {
     const { room, items } = plan(`400x400_a,0,0,400,60,0,s,50_k,0,200,${400 - gap},45,0_p,s,10,80,s`);
-    return reachable(room, items, geo.evaluatePlan(room, items, cfg, rules), 50, geo);
+    return reachable(room, items, geo.evaluatePlan(room, items, cfg, rules), 50);
   };
-  assert.deepEqual([check(60), check(50), check(48), check(0)], [true, true, false, false]);
+  assert.deepEqual([check(60), check(50), check(49), check(0)], [true, true, false, false]);
   const { room, items } = plan('400x400_a,0,0,400,60,0,s,50');
-  assert.equal(reachable(room, items, geo.evaluatePlan(room, items, cfg, rules), 50, geo), true);
+  assert.equal(reachable(room, items, geo.evaluatePlan(room, items, cfg, rules), 50), true);
 });

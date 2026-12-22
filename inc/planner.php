@@ -123,6 +123,7 @@ function qm_planner() {
 		wp_register_script_module( 'qm-plan', qm_asset_url( 'assets/js/plan.js' ), array(), null );
 		wp_register_script_module( 'qm-plan-png', qm_asset_url( 'assets/js/planner-png.js' ), array(), null );
 		wp_register_script_module( 'qm-plan-layouts', qm_asset_url( 'assets/js/planner-layouts.js' ), array(), null );
+		wp_register_script_module( 'qm-plan-route', qm_asset_url( 'assets/js/planner-route.js' ), array(), null );
 		wp_enqueue_script_module(
 			'qm-planner',
 			qm_asset_url( 'assets/js/planner.js' ),
@@ -135,6 +136,10 @@ function qm_planner() {
 				),
 				array(
 					'id'     => 'qm-plan-layouts',
+					'import' => 'dynamic',
+				),
+				array(
+					'id'     => 'qm-plan-route',
 					'import' => 'dynamic',
 				),
 			),

@@ -2,7 +2,7 @@
 /**
  * Room planner UI (/progettare-camera-da-letto/): to-scale SVG plan, drag (mouse and touch) and keyboard
  * moves, rotate, add and remove furniture, save in the browser, share link (#p=…), PNG (planner-png.js)
- * and ready layouts (planner-layouts.js). Geometry in plan.js, passage rules from calc.js (same as "Ci sta?").
+ * route from the door (planner-route.js) and ready layouts (planner-layouts.js). Geometry in plan.js, passage rules from calc.js (same as "Ci sta?").
  * Reads the item data inlined by inc/planner.php. No innerHTML with user data.
  * Loaded as an ES module (WordPress import map: "qm-calc" -> calc.js, "qm-plan" -> plan.js).
  */
@@ -109,6 +109,8 @@ class Planner {
     this.own = '';
     /** Room and pieces the shown layouts are for (see sameSet()). @type {string[]} */
     this.sets = [];
+    /** Route check, once loaded. @type {typeof import('./planner-route.js').cutOff | null} */
+    this.cutOff = null;
     /** Code of the example as laid out by example(). */
     this.sample = '';
   }
@@ -225,13 +227,14 @@ class Planner {
     const before = encodePlan(room, items);
     const sets = [this.setCode(items)];
     this.sets = sets;
-    const geo = { footprint, frontDir, onWall, overlapArea, swingHits, doorSwing, evaluatePlan };
+    const base = { footprint, frontDir, onWall, overlapArea, swingHits, doorSwing, evaluatePlan };
     const show = (/** @type {string} */ code) => {
       this.load(code);
       this.svg.scrollIntoView({ block: 'nearest' });
     };
-    import('qm-plan-layouts')
-      .then(async (m) => {
+    Promise.all([import('qm-plan-layouts'), import('qm-plan-route')])
+      .then(async ([m, { cutOff }]) => {
+        const geo = { ...base, cutOff };
         const found = await m.run(m.findLayouts(room, items.map((i) => ({ ...i })), this.cfg, this.rules, geo), () => this.sets !== sets);
         if (!found || this.sets !== sets) return;
         m.showLayouts(box, room, found, geo, (list) => {
@@ -586,9 +589,36 @@ class Planner {
     const res = this.draw();
     this.drawPanel();
     if (results) {
+      this.addRoute(res);
       this.writeResult(res);
       this.dropLayouts();
       this.save();
+    }
+  }
+
+  /**
+   * Add a warning for each piece that cannot be reached from a door (planner-route.js, loaded when the plan is no
+   * longer the first example, whose route a unit test checks). Only when nothing is red: that comes first.
+   * @param {ReturnType<Planner['draw']>} res
+   */
+  addRoute(res) {
+    const { room, items, cutOff } = this;
+    const code = encodePlan(room, items);
+    if (res.level === 'bad' || !items.some((i) => i.kind === 'door') || (code === this.sample && code.startsWith('350x400_'))) return;
+    if (!cutOff) {
+      import('qm-plan-route').then((m) => {
+        this.cutOff = m.cutOff;
+        this.update(true);
+      }, () => {});
+      return;
+    }
+    const body = this.cfg.bed.side.warn;
+    const geo = { footprint, onWall };
+    // The slower check with a round person only when the strict one finds something.
+    if (!cutOff(room, items, res, body, geo).length) return;
+    for (const item of cutOff(room, items, res, body, geo, true)) {
+      res.checks.push({ kind: 'route', level: 'warn', item });
+      res.level = 'warn';
     }
   }
 
@@ -836,6 +866,8 @@ class Planner {
         return c.level === 'bad' && c.other ? `${name}: aprendosi urta ${THE[c.other.kind]}.` : `${name}: si apre senza urtare i mobili.`;
       case 'window':
         return c.other ? `${name}: ${THE[c.other.kind]} davanti la copre e ne ostacola l'apertura.` : `${name}: nessun armadio davanti.`;
+      case 'route':
+        return `${name}: ${onWall(c.item) ? 'da qui non si arriva al resto della stanza' : 'dalla porta non ci si arriva'} con almeno ${cm(this.cfg.bed.side.warn)} di passaggio.`;
       case 'blocked':
         return `${name}: nessun lato libero${c.item.kind === 'bed' ? ' per salire e scendere' : ' per sedersi'}.`;
       case 'wall':

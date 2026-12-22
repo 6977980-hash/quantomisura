@@ -13,7 +13,7 @@
 /** @typedef {import('./plan.js').Rect} Rect */
 /** @typedef {import('./plan.js').Dir} Dir */
 /** @typedef {ReturnType<import('./plan.js').evaluatePlan>} Evaluation */
-/** @typedef {Pick<typeof import('./plan.js'), 'footprint' | 'frontDir' | 'onWall' | 'overlapArea' | 'swingHits' | 'doorSwing' | 'evaluatePlan'>} Geo */
+/** @typedef {Pick<typeof import('./plan.js'), 'footprint' | 'frontDir' | 'onWall' | 'overlapArea' | 'swingHits' | 'doorSwing' | 'evaluatePlan'> & { cutOff: typeof import('./planner-route.js').cutOff }} Geo */
 /** @typedef {{ x: number, y: number, rot: Furniture['rot'] }} Spot */
 /** @typedef {{ placed: Furniture[], score: number, key: string }} State */
 
@@ -52,68 +52,6 @@ const NAME = { bed: 'letto', wardrobe: 'armadio', sofa: 'divano', table: 'tavolo
 
 /** @param {number} n */
 const r1 = (n) => Math.round(n * 10) / 10;
-
-/**
- * Can a person (a square as wide as the narrowest accepted passage) walk from the door to every piece: one side of
- * each bed and table, and the front of the others? Exact: the centre of the person moves on the lines where the
- * furniture grown by half a person begins and ends, and halfway between them. Without a door: always true.
- *
- * @param {Room} room
- * @param {Item[]} items
- * @param {Evaluation} res Evaluation of the same items (its zones are the places to reach).
- * @param {number} body Width of the person (cm).
- * @param {Geo} geo
- */
-export function reachable(room, items, res, body, geo) {
-  const half = body / 2;
-  const doors = /** @type {Door[]} */ (items.filter((i) => i.kind === 'door'));
-  if (!doors.length) return true;
-  const walls = items.filter((i) => !geo.onWall(i)).map((i) => {
-    const r = geo.footprint(i, room);
-    return { x1: r.x - half, x2: r.x + r.w + half, y1: r.y - half, y2: r.y + r.h + half };
-  });
-  /** Places to reach: any one zone of each group. @type {Map<string, Rect[]>} */
-  const goals = new Map();
-  for (const c of res.checks) {
-    if (!c.zone || c.item.kind === 'radiator' || c.kind === 'foot') continue;
-    goals.set(c.item.id, [...(goals.get(c.item.id) || []), c.zone]);
-  }
-  const zones = [...goals.values()].flat();
-  /** @param {number} v @param {number} len */
-  const inside = (v, len) => Math.min(Math.max(half, v), Math.max(half, len - half));
-  const starts = doors.map((d) => {
-    const m = d.pos + d.w / 2;
-    const p = { n: [m, 0], s: [m, room.d], w: [0, m], e: [room.w, m] }[d.wall];
-    return [inside(p[0], room.w), inside(p[1], room.d)];
-  });
-  /** @param {number[]} list @param {number} len */
-  const axis = (list, len) => {
-    const on = [...new Set([half, len - half, ...list].map((v) => r1(inside(v, len))))].sort((a, b) => a - b);
-    return on.flatMap((v, i) => (i ? [(on[i - 1] + v) / 2, v] : [v]));
-  };
-  const xs = axis([...walls.flatMap((o) => [o.x1, o.x2]), ...zones.flatMap((z) => [z.x, z.x + z.w]), ...starts.map((s) => s[0])], room.w);
-  const ys = axis([...walls.flatMap((o) => [o.y1, o.y2]), ...zones.flatMap((z) => [z.y, z.y + z.h]), ...starts.map((s) => s[1])], room.d);
-  /** @param {number} i @param {number} j */
-  const free = (i, j) => walls.every((o) => xs[i] <= o.x1 + EPS || xs[i] >= o.x2 - EPS || ys[j] <= o.y1 + EPS || ys[j] >= o.y2 - EPS);
-  const seen = new Uint8Array(xs.length * ys.length);
-  /** @param {number[]} list @param {number} v */
-  const near = (list, v) => list.reduce((best, x, i) => (Math.abs(x - v) < Math.abs(list[best] - v) ? i : best), 0);
-  const nodes = starts.map((s) => [near(xs, s[0]), near(ys, s[1])]);
-  if (!nodes.every(([i, j]) => free(i, j))) return false;
-  const queue = [nodes[0]];
-  seen[nodes[0][1] * xs.length + nodes[0][0]] = 1;
-  for (const [i, j] of queue) {
-    for (const [a, b] of [[i + 1, j], [i - 1, j], [i, j + 1], [i, j - 1]]) {
-      if (a < 0 || b < 0 || a >= xs.length || b >= ys.length || seen[b * xs.length + a] || !free(a, b)) continue;
-      seen[b * xs.length + a] = 1;
-      queue.push([a, b]);
-    }
-  }
-  if (!nodes.every(([i, j]) => seen[j * xs.length + i])) return false;
-  /** @param {Rect} z */
-  const inZone = (z) => queue.some(([i, j]) => xs[i] >= z.x - EPS && xs[i] <= z.x + z.w + EPS && ys[j] >= z.y - EPS && ys[j] <= z.y + z.h + EPS);
-  return [...goals.values()].every((list) => list.some(inZone));
-}
 
 /**
  * Places to try for a piece: its back on each wall, in the corners, in the middle, a comfortable passage away from
@@ -273,7 +211,7 @@ function* arrange(room, items, cfg, rules, geo) {
     for (const s of next) {
       const n = count.get(s.key) || 0;
       const all = [...fixed, ...s.placed];
-      if (n >= KEEP || !reachable(room, all, geo.evaluatePlan(room, all, cfg, rules), cfg.bed.side.warn, geo)) continue;
+      if (n >= KEEP || geo.cutOff(room, all, geo.evaluatePlan(room, all, cfg, rules), cfg.bed.side.warn, geo).length) continue;
       count.set(s.key, n + 1);
       states.push(s);
       yield;
@@ -283,7 +221,8 @@ function* arrange(room, items, cfg, rules, geo) {
   /** @type {Set<string>} */
   const seen = new Set();
   // The user's own arrangement, when it already works, is not a proposal (unless it is the only one).
-  const now = geo.evaluatePlan(room, items, cfg, rules).level === 'bad' ? null : keyOf(move, room, geo);
+  const own = geo.evaluatePlan(room, items, cfg, rules);
+  const now = own.level === 'bad' || geo.cutOff(room, items, own, cfg.bed.side.warn, geo, true).length ? null : keyOf(move, room, geo);
   if (states.some((s) => s.key !== now)) states = states.filter((s) => s.key !== now);
   return states.filter((s) => !seen.has(s.key) && seen.add(s.key)).map(({ placed }) => {
     const main = placed.filter((f) => f.kind !== 'nightstand').slice(0, 2);
