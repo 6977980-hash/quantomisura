@@ -163,7 +163,8 @@ export function fitWashers(input, cfg) {
  * @property {Level} level ok = the best category fits with the recommended space; warn = only without it; bad = nothing.
  * @property {{ id: string, comfy: boolean } | null} best Category to suggest, in config order: the first
  *   where at least TYPICAL_SHARE of the models fit with the recommended space; else the first where that
- *   share fits at all (without the space); else the first with any model that fits.
+ *   share fits at all (without the space); else the first with any model that fits. A group with a single
+ *   category (built-in fridges) has no type to choose: comfy = any model fits with the recommended space.
  * @property {ApplianceCategoryFit[]} categories Categories of the chosen group, config order.
  * @property {number} maxWidth Widest appliance with the recommended space (cm).
  * @property {number} maxDepth
@@ -173,6 +174,8 @@ export function fitWashers(input, cfg) {
  * @property {number} tight
  * @property {boolean} few The suggested category fits with fewer than CAP_MIN_MODELS models (unusual sheets): level
  *   is at most warn and the UI does not name the category.
+ * @property {boolean} limited Single-category group, level ok: less than TYPICAL_SHARE of the models that go in have
+ *   the recommended space. Only the wording changes: a share can fall when the space grows, the level must not.
  */
 
 /**
@@ -235,7 +238,17 @@ export function fitAppliances(input, cfg) {
   /** @type {{ id: string, comfy: boolean } | null} */
   let best = null;
   let few = false;
-  for (const [test, comfy] of steps) {
+  let limited = false;
+  const sole = categories.length === 1 ? categories[0] : undefined;
+  if (sole && sole.comfy + sole.tight > 0) {
+    // The level follows the number of models with the recommended space (none/few = warn): that number never
+    // falls when the space grows, so a larger niche never gets a worse level.
+    // CAP_MIN_MODELS is our own criterion, not an installation standard.
+    best = { id: sole.id, comfy: sole.comfy > 0 };
+    few = (sole.comfy || sole.tight) < CAP_MIN_MODELS;
+    limited = sole.comfy >= CAP_MIN_MODELS && !typical(sole.comfy, sole.comfy + sole.tight);
+  }
+  for (const [test, comfy] of sole ? [] : steps) {
     const c = categories.find(test);
     if (c) {
       best = { id: c.id, comfy };
@@ -246,5 +259,24 @@ export function fitAppliances(input, cfg) {
   /** @type {Level} */
   const level = !best ? 'bad' : best.comfy && !few ? 'ok' : 'warn';
   const sum = (/** @type {'total'|'comfy'|'tight'} */ k) => categories.reduce((a, c) => a + c[k], 0);
-  return { level, best, categories, maxWidth, maxDepth, maxHeight, total: sum('total'), comfy: sum('comfy'), tight: sum('tight'), few };
+  return { level, best, categories, maxWidth, maxDepth, maxHeight, total: sum('total'), comfy: sum('comfy'), tight: sum('tight'), few, limited };
+}
+
+/**
+ * Headline for a built-in fridge niche where at least one model goes in. It says "senza lo spazio
+ * consigliato" only when no model has that space.
+ *
+ * @param {ApplianceResult} res
+ * @param {(n: number) => string} num Italian number.
+ * @param {(n: number) => string} cm Number with unit.
+ * @returns {string}
+ */
+export function builtInFridgeHead(res, num, cm) {
+  const { comfy, tight, maxCapComfy, maxCapTight, maxHeightComfy } = res.categories[0];
+  const others = tight ? ` ${tight === 1 ? 'Un altro entra' : `Altri ${num(tight)} entrano`} solo senza margine.` : '';
+  if (!comfy) return `${tight === 1 ? 'Ci entra un solo modello' : `Ci entra un frigorifero da incasso${maxCapTight ? ` (fino a ${num(maxCapTight)} litri)` : ''}`}, ma senza lo spazio consigliato intorno.`;
+  if (res.few) return `Con lo spazio consigliato ${comfy === 1 ? 'ci sta un solo modello' : `ci stanno solo pochi modelli (${num(comfy)})`}: controlla bene la scheda prima di comprare.${others}`;
+  const litres = maxCapComfy ? `, fino a ${num(maxCapComfy)} litri` : '';
+  if (res.limited) return `Ci sta un frigorifero da incasso. La scelta è limitata: ${num(comfy)} modelli con lo spazio consigliato${litres}.${others}`;
+  return `Ci sta un frigorifero da incasso alto fino a ${cm(maxHeightComfy)}${litres}.`;
 }

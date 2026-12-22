@@ -830,7 +830,6 @@ class Tool {
       standard: 'un frigorifero standard da 60 cm',
       stretto: 'solo un frigorifero stretto, largo circa 50 cm',
       sottotavolo: 'solo un frigorifero sottotavolo, alto fino a 90 cm',
-      incasso: 'un frigorifero da incasso',
     };
 
     const upTo = maxL ? `, fino a ${num(maxL)} litri` : '';
@@ -838,10 +837,10 @@ class Tool {
     const comfyL = bestCat && !best?.comfy && bestCat.maxCapComfy > 0 && bestCat.maxCapComfy < maxL ? bestCat.maxCapComfy : 0;
     let head = '';
     if (!best) head = group === 'incasso' ? 'Tra i modelli analizzati, nessun frigorifero da incasso risulta compatibile con questa nicchia.' : 'Tra i modelli analizzati, nessun frigorifero risulta compatibile: lo spazio è troppo piccolo.';
+    else if (group === 'incasso') head = this.rules.builtInFridgeHead(res, num, cm);
     else if (res.few) head = `Ci entrano solo pochi modelli particolari (${models(fewCount(bestCat, best.comfy))}): controlla bene la scheda del modello prima di comprare.`;
     else if (!best.comfy && comfyL) head = `Ci entra ${WHAT[best.id].replace('solo ', '')}, ma senza lo spazio consigliato intorno: fino a ${num(maxL)} litri senza margine, fino a ${num(comfyL)} litri con lo spazio consigliato.`;
     else if (!best.comfy) head = `Ci entra ${WHAT[best.id].replace('solo ', '')}${maxL ? ` (fino a ${num(maxL)} litri)` : ''}, ma senza lo spazio consigliato intorno.`;
-    else if (best.id === 'incasso') head = `Ci sta un frigorifero da incasso alto fino a ${cm(bestCat?.maxHeightComfy ?? 0)}${upTo}.`;
     else head = `Ci sta ${WHAT[best.id]}${upTo}.`;
     // A bigger type that fits, but only without the recommended space: say so (e.g. a 60 cm fridge in 62 cm).
     const bestIndex = res.categories.findIndex((c) => c.id === best?.id);
@@ -849,13 +848,17 @@ class Tool {
     const bigger = best?.comfy ? res.categories.slice(0, Math.max(0, bestIndex)).find((c) => c.tight > 0 && c.comfy + c.tight >= typicalShare * c.total) : undefined;
     if (bigger && !res.few) head = `${head.replace('Ci sta solo ', 'Ci sta comodo ')} Anche ${WHAT[bigger.id].replace('solo ', '')} ci entra, ma senza lo spazio consigliato.`;
 
-    const rows = res.categories.filter((c) => c.total > 0).map((c) => {
+    const rows = res.categories.filter((c) => c.total > 0).flatMap((c) => {
+      const sole = group === 'incasso';
       /** @type {Level} */
-      const level = c.comfy > 0 ? 'ok' : c.tight > 0 ? 'warn' : 'bad';
-      let text = `${c.label}: ${models(c.comfy)} su ${num(c.total)} (${pct(c.comfy, c.total)})`;
+      const level = sole ? res.level : c.comfy > 0 ? 'ok' : c.tight > 0 ? 'warn' : 'bad';
+      let text = `${sole ? 'Con lo spazio consigliato' : c.label}: ${models(c.comfy)} su ${num(c.total)} (${pct(c.comfy, c.total)})`;
       if (c.comfy > 0 && c.maxCapComfy > 0) text += `, fino a ${num(c.maxCapComfy)} litri`;
-      if (c.tight > 0) text += `; altri ${num(c.tight)} solo senza margine`;
-      return { text, level };
+      if (c.tight > 0 && !sole) text += `; altri ${num(c.tight)} solo senza margine`;
+      /** @type {{ text: string, level: Level }[]} */
+      const list = [{ text, level }];
+      if (c.tight > 0 && sole) list.push({ text: `Solo senza margine: ${models(c.tight)}`, level: 'warn' });
+      return list;
     });
 
     const notes = best ? [ESTIMATE_NOTE] : [];
@@ -865,7 +868,7 @@ class Tool {
     } else {
       notes.push(`Per l'incasso il frigorifero deve essere almeno ${cm(2 * m.side)} più stretto della nicchia; l'altezza e la profondità devono rientrare nella nicchia. Fanno fede le misure di nicchia del manuale del modello.`);
     }
-    if (res.comfy > 0) notes.push(`In totale ci stanno ${num(res.comfy)} dei ${num(res.total)} frigoriferi di questo tipo analizzati (${pct(res.comfy, res.total)}).`);
+    if (res.comfy > 0 && group === 'libero') notes.push(`In totale ci stanno ${num(res.comfy)} dei ${num(res.total)} frigoriferi di questo tipo analizzati (${pct(res.comfy, res.total)}).`);
     notes.push('Dati: i frigoriferi in vendita in Italia registrati nella banca dati europea delle etichette energetiche (EPREL), con le misure dichiarate dal produttore. Maniglie e cerniere possono sporgere di qualche centimetro.');
     return resultBox(res.level, head, rows, notes);
   }
