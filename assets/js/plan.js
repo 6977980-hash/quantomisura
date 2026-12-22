@@ -66,9 +66,10 @@
 
 /**
  * One result row. kind: what was checked; dir: where the passage is (drawing directions); cm: free space.
+ * 'route' (no way from the door) is added by planner.js, see planner-route.js.
  *
  * @typedef {object} Check
- * @property {'outside' | 'overlap' | 'openings' | 'door' | 'side' | 'foot' | 'wall' | 'front' | 'blocked' | 'window'} kind
+ * @property {'outside' | 'overlap' | 'openings' | 'door' | 'side' | 'foot' | 'wall' | 'front' | 'blocked' | 'window' | 'route'} kind
  * @property {Level | null} level null = information only (side against the wall).
  * @property {Item} item
  * @property {Item} [other] Overlap / door: the other item.

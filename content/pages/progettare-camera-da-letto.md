@@ -37,7 +37,7 @@ Scrivi **larghezza e lunghezza della stanza** in centimetri, misurate da muro a 
 
 Puoi aggiungere anche **comò, finestra e termosifone**. Un armadio davanti alla finestra viene segnalato, perché la copre e ne ostacola l'apertura.
 
-I numeri nella pianta sono i centimetri liberi tra un mobile e il muro o il mobile più vicino. Il colore segue le stesse regole dello strumento «Ci sta?» delle altre pagine: **verde** comodo, **giallo** stretto, **rosso** troppo stretto. La pianta segnala anche i mobili che si sovrappongono, quelli che escono dalla stanza e la porta che aprendosi urta un mobile.
+I numeri nella pianta sono i centimetri liberi tra un mobile e il muro o il mobile più vicino. Il colore segue le stesse regole dello strumento «Ci sta?» delle altre pagine: **verde** comodo, **giallo** stretto, **rosso** troppo stretto. La pianta segnala anche i mobili che si sovrappongono, quelli che escono dalla stanza e la porta che aprendosi urta un mobile. Se c'è una porta, controlla anche il percorso: un mobile che dalla porta si raggiunge solo con meno di **50 cm** di passaggio viene segnalato in giallo.
 
 ## Come trovo la disposizione giusta per i miei mobili?
 

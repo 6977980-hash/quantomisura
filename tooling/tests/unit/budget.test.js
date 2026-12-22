@@ -12,8 +12,8 @@ const items = new URL('../../../data/items/', import.meta.url);
 const gz = (f) => gzipSync(readFileSync(new URL(f, dir))).length;
 
 // Each page loads its own set: tool pages calc + tool, the planner page calc + plan + planner; ads.js everywhere.
-// planner-png.js and planner-layouts.js are imported only when the user asks for the image or the layouts, appliances.js only when an appliance is chosen.
-const ON_CLICK = ['planner-png.js', 'planner-layouts.js', 'appliances.js'];
+// planner-png.js and planner-layouts.js are imported only when the user asks for the image or the layouts, planner-route.js when the plan is changed or opened from a link, appliances.js only when an appliance is chosen.
+const ON_CLICK = ['planner-png.js', 'planner-layouts.js', 'planner-route.js', 'appliances.js'];
 const APPLIANCES = ['washer', 'fridge', 'dishwasher'];
 const PAGES = { 'tool page': ['ads.js', 'calc.js', 'tool.js'], 'planner page': ['ads.js', 'calc.js', 'plan.js', 'planner.js'] };
 
