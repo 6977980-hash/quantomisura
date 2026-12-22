@@ -328,7 +328,7 @@ test.describe('universal tool on the home page', () => {
     await page.fill('#qm-war-door', '90');
     await page.click('#ci-sta button[type="submit"]');
     await expect(result(page)).toHaveAttribute('data-qm-level', 'warn');
-    await expect(result(page)).toContainText('l\'anta aperta tocca il letto');
+    await expect(result(page)).toContainText('Con le ante chiuse restano 90 cm, ma l\'anta aperta tocca il letto: davanti restano 0 cm e non si passa.');
     await expect(page.locator('#qm-war-bed-hint')).toContainText('circa 209 cm');
     // T-28: a door 1 cm narrower than the passage opens, but nobody can pass in front of it.
     await page.fill('#qm-war-door', '89');

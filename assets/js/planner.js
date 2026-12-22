@@ -839,7 +839,7 @@ class Planner {
       case 'blocked':
         return `${name}: nessun lato libero${c.item.kind === 'bed' ? ' per salire e scendere' : ' per sedersi'}.`;
       case 'wall':
-        return `${name}: lato ${WALL_TEXT[/** @type {Dir} */ (c.dir)]} contro il muro o un mobile.`;
+        return `${name}: lato ${WALL_TEXT[/** @type {Dir} */ (c.dir)]} contro ${c.wall ? 'il muro' : 'un mobile'}${c.level ? ': si scende solo dall\'altro lato' : ''}.`;
       case 'side':
         if (c.item.kind === 'table') return `${name}, spazio per le sedie ${WALL_TEXT[/** @type {Dir} */ (c.dir)]}: ${cm(c.cm ?? 0)} (${lv}).`;
         return `${name}, passaggio ${DIR_TEXT[/** @type {Dir} */ (c.dir)]}: ${cm(c.cm ?? 0)} (${lv}).`;

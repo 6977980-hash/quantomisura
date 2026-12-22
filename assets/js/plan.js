@@ -75,11 +75,14 @@
  * @property {Dir} [dir]
  * @property {number} [cm]
  * @property {Rect} [zone] Passage area to colour in the drawing.
+ * @property {boolean} [wall] kind 'wall': true = the room wall, false = another piece of furniture.
  * @property {boolean} [doorTouches] Wardrobe: an open hinged door reaches the furniture in front.
  */
 
 /** Gaps up to this size count as "against the wall / furniture", not as a passage (cm). */
 export const AGAINST = 5;
+/** A nightstand that ends within this distance from the head of the bed stands beside the head (cm). */
+const HEAD = 70;
 /** Tolerance for rounding (cm). */
 const EPS = 0.5;
 
@@ -151,6 +154,16 @@ export function frontDir(item) {
 export function sideDirs(item) {
   const f = frontDir(item);
   return f === 'n' || f === 's' ? ['w', 'e'] : ['n', 's'];
+}
+
+/**
+ * Does this rectangle stand beside the head of the bed (its normal place for a nightstand)?
+ * @param {Rect} o
+ * @param {Rect} r Footprint of the bed.
+ * @param {Dir} foot Direction the foot of the bed faces.
+ */
+function besideHead(o, r, foot) {
+  return { s: o.y + o.h - r.y, n: r.y + r.h - o.y, e: o.x + o.w - r.x, w: r.x + r.w - o.x }[foot] <= HEAD;
 }
 
 /**
@@ -398,16 +411,19 @@ export function evaluatePlan(room, items, cfg, rules) {
     const r = rectOf(f);
     const others = furniture.filter((o) => o !== f).map(rectOf);
     if (f.kind === 'bed' || f.kind === 'table') {
-      // Nightstands stand beside the head: they are not in the way of the passage along the bed.
-      const notStands = furniture.filter((o) => o !== f && o.kind !== 'nightstand').map(rectOf);
-      const sides = (f.kind === 'bed' ? sideDirs(f) : FRONT).map((dir) => ({ dir, ...gapFrom(r, dir, room, notStands) }));
+      const isBed = f.kind === 'bed';
+      // A nightstand beside the head is not in the way of the passage along the bed; anywhere else it is.
+      const inWay = isBed ? furniture.filter((o) => o !== f && !(o.kind === 'nightstand' && besideHead(rectOf(o), r, frontDir(f)))).map(rectOf) : others;
+      const sides = (isBed ? sideDirs(f) : FRONT).map((dir) => ({ dir, ...gapFrom(r, dir, room, inWay) }));
+      const forTwo = isBed && (f.mattress || f.w) >= cfg.legal.twoPeopleMinWidth;
       const free = sides.filter((s) => s.cm > AGAINST);
       if (!free.length) checks.push({ kind: 'blocked', level: 'bad', item: f });
       for (const s of sides) {
-        if (s.cm <= AGAINST) checks.push({ kind: 'wall', level: null, item: f, dir: s.dir, cm: s.cm });
-        else checks.push({ kind: 'side', level: rules.levelFor(s.cm, f.kind === 'bed' ? cfg.bed.side : cfg.table), item: f, dir: s.dir, cm: s.cm, zone: s.zone });
+        // A bed for two against the wall is a choice; furniture that closes one of its sides is worth a warning.
+        if (s.cm <= AGAINST) checks.push({ kind: 'wall', level: forTwo && !s.wall && free.length ? 'warn' : null, item: f, dir: s.dir, cm: s.cm, wall: s.wall });
+        else checks.push({ kind: 'side', level: rules.levelFor(s.cm, isBed ? cfg.bed.side : cfg.table), item: f, dir: s.dir, cm: s.cm, zone: s.zone });
       }
-      if (f.kind === 'table') continue;
+      if (!isBed) continue;
       const dir = frontDir(f);
       const foot = gapFrom(r, dir, room, others);
       checks.push({ kind: 'foot', level: rules.levelFor(foot.cm, cfg.bed.foot), item: f, dir, cm: foot.cm, zone: foot.zone });
