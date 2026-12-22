@@ -405,6 +405,25 @@ test('planner proposes ready layouts, applies one and goes back', async ({ page 
   expect(errors).toEqual([]);
 });
 
+test('planner: nightstand without a bed and door wider than the wall give one clear message', async ({ page }) => {
+  const plan = page.locator('.qm-plan');
+  const open = async (/** @type {string} */ code) => {
+    await page.goto('about:blank');
+    await page.goto(`/progettare-camera-da-letto/#p=${code}`);
+    await expect(plan).toHaveClass(/qm-plan--ready/);
+  };
+  const auto = plan.locator('.qm-plan__auto');
+  await open('400x400_n,0,0,45,40,0');
+  await plan.getByRole('button', { name: 'Proponi disposizioni' }).click();
+  await expect(auto).toHaveText('Per posizionare automaticamente il comodino, aggiungi prima un letto.');
+  await open('400x400_n,0,0,45,40,0_a,100,0,200,60,0,b,50');
+  await plan.getByRole('button', { name: 'Proponi disposizioni' }).click();
+  await expect(auto).toContainText('Ecco 3 disposizioni possibili senza comodini: per posizionare i comodini, aggiungi prima un letto.');
+  await open('400x400_p,s,0,450,s');
+  await expect(plan.locator('.qm-result')).toHaveAttribute('data-qm-level', 'bad');
+  await expect(plan.locator('.qm-result__list li')).toHaveText(['Porta: è più larga della parete.']);
+});
+
 test('bed and wardrobe results open in the planner with the same verdict', async ({ page }) => {
   await page.goto('/misure-letto-matrimoniale/');
   await page.fill('#qm-bed-w', '300');

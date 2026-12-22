@@ -203,6 +203,24 @@ test('T-31: a door or window wider than its wall is an error, also from a link a
   assert.deepEqual([list[0].pos, ...levels(list, 'outside', { w: 300, d: 400 })], [0, 'bad']);
 });
 
+test('T-37: no opening verdict for a door or window wider than its wall, back once it fits', () => {
+  const kinds = (/** @type {any[]} */ list, r = { w: 400, d: 400 }) => evaluatePlan(r, list, cfg, rules).checks.map((c) => `${c.kind} ${c.level}`);
+  const wide = door({ wall: 's', pos: 0, w: 450 });
+  assert.deepEqual(kinds([wide]), ['outside bad']);
+  assert.deepEqual(kinds([{ ...wide, kind: 'window' }]), ['outside bad']);
+  assert.deepEqual(kinds([{ ...wide, w: 400 }]), ['door ok']); // as wide as the wall
+  // The room shrinks under the door, then grows back.
+  const list = [door({ wall: 's', pos: 100, w: 150 })];
+  assert.deepEqual(kinds(list), ['door ok']);
+  resizeRoom(list, { w: 400, d: 400 }, { w: 120, d: 400 });
+  assert.deepEqual(kinds(list, { w: 120, d: 400 }), ['outside bad']);
+  resizeRoom(list, { w: 120, d: 400 }, { w: 400, d: 400 });
+  assert.deepEqual(kinds(list), ['door ok']);
+  // A valid door still reports what it hits, also next to a wrong one.
+  const hit = [wide, door({ id: 'q', wall: 'n', pos: 100, w: 80 }), bed()];
+  assert.deepEqual(evaluatePlan({ w: 400, d: 400 }, hit, cfg, rules).checks.filter((c) => c.kind === 'door').map((c) => [c.item.id, c.level]), [['q', 'bad']]);
+});
+
 test('U-02: pieces against a wall stay on it when the room changes', () => {
   const w = wardrobe();
   const b = bed();
