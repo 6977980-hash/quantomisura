@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { levelFor, checkWardrobe, bedroomArea } from '../../../assets/js/calc.js';
 import * as planGeo from '../../../assets/js/plan.js';
 import { cutOff } from '../../../assets/js/planner-route.js';
-import { findLayouts } from '../../../assets/js/planner-layouts.js';
+import { findLayouts, entranceNote } from '../../../assets/js/planner-layouts.js';
 
 /** @param {string} f */
 const load = (f) => JSON.parse(readFileSync(new URL(`../../../data/items/${f}.json`, import.meta.url), 'utf8'));
@@ -115,6 +115,15 @@ test('T-38: nightstands without a bed are left out for that reason, not for lack
   assert.deepEqual([one.layouts.length, one.change, !!one.noBed], [3, '', false]);
   assert.deepEqual([find(`180x210_${DOUBLE}_n,0,0,45,40,0`)].map((x) => [x.layouts.length, !!x.noBed]), [[0, false]]);
   assert.deepEqual([find('150x100_a,0,0,200,60,0,b,50_n,0,0,45,40,0')].map((x) => [x.layouts.length, !!x.noBed]), [[0, false]]);
+});
+
+test('note about the entrance: no door, or a door narrower than the passage', () => {
+  const note = (/** @type {string} */ doors) => entranceNote(plan(`400x400_${DOUBLE}${doors}`).items, cfg.bed.side.warn);
+  assert.match(note(''), /non verificato/);
+  assert.match(note('_p,s,0,35,s'), /^La porta è larga solo 35 cm\..*minimo di 50 cm/);
+  assert.match(note('_p,s,0,49.5,s'), /solo 49,5 cm/);
+  for (const w of [50, 51, 80]) assert.equal(note(`_p,s,0,${w},s`), '');
+  assert.match(note('_p,s,0,80,s_p,n,300,35,s'), /^Una porta è larga solo 35 cm/);
 });
 
 test('doors or radiators that already clash are reported first', () => {

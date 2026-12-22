@@ -36,6 +36,8 @@ Se troviamo una fonte migliore per uno di questi valori, aggiorniamo lo strument
 
 Quando nessuna fonte dà un numero affidabile, raccogliamo noi i dati. L'ingombro della struttura del letto oltre il materasso, per esempio, viene dal nostro [studio su 154 letti in vendita in Italia](/ingombro-letto/): per ogni tipo di letto (struttura semplice, con contenitore, imbottito) lo strumento usa la mediana dei letti raccolti (quelli della stessa misura di materasso, se sono almeno 8; altrimenti tutti quelli dello stesso tipo), e se conosci l'ingombro vero del tuo letto puoi inserirlo. Nella pagina dello studio trovi il metodo, i limiti del campione e il file con tutti i dati. Tutti i nostri studi (letti, lavatrici, frigoriferi e lavastoviglie), con i file da scaricare, la licenza e come citarli, sono nella pagina [Studi e dati](/studi/).
 
+Per prudenza, gli strumenti su frigoriferi, lavatrici e lavastoviglie arrotondano le misure dei modelli **per eccesso**: al centimetro per frigoriferi e lavatrici, al mezzo centimetro per le lavastoviglie. La capienza dei frigoriferi è arrotondata per difetto alla decina di litri. Se inserisci misure con i decimali, un modello al limite può risultare escluso: controlla la sua scheda tecnica.
+
 Il calcolo avviene nel tuo browser: le misure che inserisci non vengono inviate né salvate.
 
 ## Controllo dei numeri

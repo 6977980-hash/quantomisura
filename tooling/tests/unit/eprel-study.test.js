@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   CATEGORIES, washerCategory, toCm, washerModels, median, percentile, loadStudy, studyModels,
-  categoryStats, depthByCapacity, share, toolRows,
+  categoryStats, depthByCapacity, share, toolRows, GROUPS,
   FRIDGE_CATEGORIES, fridgeCategory, fridgeModels, fridgeStats, volumeByHeight, builtInHeights,
   DISHWASHER_CATEGORIES, dishwasherCategory, dishwasherModels, dishwasherStats, dishwasherHeights,
 } from '../../scripts/eprel-study.js';
@@ -138,6 +138,13 @@ test('fridges: study rows, tool table and categories', () => {
   assert.deepEqual(fridgeItem.models.rows, toolRows(fridges, 10));
   assert.deepEqual(new Set(fridgeItem.categories.map((/** @type {{id:string}} */ c) => c.id)), new Set(FRIDGE_CATEGORIES.map((c) => c.id)));
   for (const c of fridgeItem.categories) assert.equal(c.group, FRIDGE_CATEGORIES.find((x) => x.id === c.id)?.group);
+});
+
+test('the methodology page states the rounding the tools use', () => {
+  const text = readFileSync(new URL('content/pages/metodologia-e-fonti.md', root), 'utf8');
+  assert.deepEqual([GROUPS.refrigeratingappliances2019, GROUPS.washingmachines2019, GROUPS.dishwashers2019].map((g) => [g.unit, g.capStep]), [[1, 10], [1, 0], [0.5, 0]]);
+  assert.ok(text.includes('**per eccesso**: al centimetro per frigoriferi e lavatrici, al mezzo centimetro per le lavastoviglie'));
+  assert.ok(text.includes('per difetto alla decina di litri'));
 });
 
 test('fridges: the page and the source show the computed numbers', () => {
