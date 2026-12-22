@@ -98,6 +98,21 @@ test('too many pieces: says what changed; impossible room: nothing', () => {
   assert.deepEqual(find(`200x250_${DOUBLE}_${WARDROBE}_p,s,0,80,s`).layouts, []);
 });
 
+test('T-38: nightstands without a bed are left out for that reason, not for lack of space', () => {
+  for (const code of ['400x400_n,0,0,45,40,0', `400x400_${STANDS}_p,s,10,80,s`]) {
+    const r = find(code);
+    assert.deepEqual([r.layouts.length, r.noBed, r.fixed], [0, true, false]);
+  }
+  const r = find(`400x400_n,0,0,45,40,0_${WARDROBE}`);
+  assert.deepEqual([r.layouts.length, r.change, r.noBed], [3, '', true]);
+  assert.ok(r.layouts.every((l) => l.items.length === 1 && l.items[0].kind === 'wardrobe'));
+  // With a bed nothing changes, and a room that is really too small still says so.
+  const one = find(`400x400_${DOUBLE}_n,0,0,45,40,0`);
+  assert.deepEqual([one.layouts.length, one.change, !!one.noBed], [3, '', false]);
+  assert.deepEqual([find(`180x210_${DOUBLE}_n,0,0,45,40,0`)].map((x) => [x.layouts.length, !!x.noBed]), [[0, false]]);
+  assert.deepEqual([find('150x100_a,0,0,200,60,0,b,50_n,0,0,45,40,0')].map((x) => [x.layouts.length, !!x.noBed]), [[0, false]]);
+});
+
 test('doors or radiators that already clash are reported first', () => {
   const r = find(`350x400_${DOUBLE}_p,s,100,80,s_r,100,390,80,10,180`);
   assert.deepEqual([r.fixed, r.layouts.length], [true, 0]);

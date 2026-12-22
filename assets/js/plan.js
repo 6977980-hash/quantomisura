@@ -390,19 +390,21 @@ export function evaluatePlan(room, items, cfg, rules) {
     }
   }
   const openings = items.filter(onWall);
+  // An opening wider than its wall is an error: what it would hit or what stands in front means nothing yet.
+  const fits = (/** @type {Door} */ o) => o.w <= wallLength(o.wall, room);
   openings.forEach((a, i) => {
-    if (a.w > wallLength(a.wall, room)) checks.push({ kind: 'outside', level: 'bad', item: a });
+    if (!fits(a)) checks.push({ kind: 'outside', level: 'bad', item: a });
     for (const b of openings.slice(i + 1)) {
       if (a.wall === b.wall && Math.min(a.pos + a.w, b.pos + b.w) - Math.max(a.pos, b.pos) > EPS) checks.push({ kind: 'openings', level: 'warn', item: a, other: b });
     }
   });
-  for (const w of openings.filter((i) => i.kind === 'window')) {
+  for (const w of openings.filter((i) => i.kind === 'window' && fits(i))) {
     // Only a wardrobe is tall enough to cover a window; each of the two leaves is half the window wide.
     const area = wallStrip(w, room, w.w / 2);
     const other = furniture.find((f) => f.kind === 'wardrobe' && overlapArea(area, rectOf(f)) > 0);
     checks.push({ kind: 'window', level: other ? 'warn' : 'ok', item: w, other });
   }
-  for (const d of doors) {
+  for (const d of doors.filter(fits)) {
     const hit = furniture.find((f) => swingHits(d, room, rectOf(f)));
     checks.push(hit ? { kind: 'door', level: 'bad', item: d, other: hit } : { kind: 'door', level: 'ok', item: d });
   }

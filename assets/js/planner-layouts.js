@@ -29,6 +29,7 @@
  * @property {Layout[]} layouts Best first; empty = nothing works.
  * @property {string} change What had to change to make it work ("con ante scorrevoli"), empty = same pieces.
  * @property {boolean} fixed true = the doors, windows or radiators already clash: fix them first.
+ * @property {boolean} [noBed] true = the nightstands were left out because the plan has no bed to stand beside.
  */
 
 /** Layouts shown. */
@@ -298,7 +299,8 @@ function* arrange(room, items, cfg, rules, geo) {
 
 /**
  * Layouts for the pieces of the plan. When nothing works with all of them, the smallest change that works:
- * sliding wardrobe doors, then one kind of small piece less.
+ * sliding wardrobe doors, then one kind of small piece less. Nightstands stand beside a bed: without one they
+ * are left out, and that is not a lack of space.
  *
  * @param {Room} room
  * @param {Item[]} items At least one movable piece.
@@ -310,6 +312,12 @@ function* arrange(room, items, cfg, rules, geo) {
 export function* findLayouts(room, items, cfg, rules, geo) {
   const fixed = items.filter((i) => geo.onWall(i) || i.kind === 'radiator');
   if (geo.evaluatePlan(room, fixed, cfg, rules).level === 'bad') return { layouts: [], change: '', fixed: true };
+  if (items.some((i) => i.kind === 'nightstand') && !items.some((i) => i.kind === 'bed')) {
+    const rest = items.filter((i) => i.kind !== 'nightstand');
+    if (rest.length === fixed.length) return { layouts: [], change: '', fixed: false, noBed: true };
+    const found = yield* findLayouts(room, rest, cfg, rules, geo);
+    return { ...found, noBed: found.layouts.length > 0 };
+  }
   const hinged = items.some((i) => i.kind === 'wardrobe' && i.doors !== 'scorrevole');
   const sliding = items.map((i) => (i.kind === 'wardrobe' ? { ...i, doors: /** @type {const} */ ('scorrevole') } : i));
   /** @type {[string, Item[]][]} */
@@ -411,16 +419,17 @@ export function showLayouts(box, room, found, geo, use, back) {
     if (node instanceof HTMLButtonElement) node.type = 'button';
     return node;
   };
-  const { layouts, change } = found;
+  const { layouts, change, noBed } = found;
   if (!layouts.length) {
     box.replaceChildren(el('p', 'qm-plan__autohead', found.fixed
       ? 'Prima sistema porta, finestra o termosifone: guarda i punti in rosso nel risultato.'
+      : noBed ? 'Per posizionare automaticamente il comodino, aggiungi prima un letto.'
       : 'Con questi mobili non ho trovato una disposizione con passaggi sufficienti. Prova a togliere un mobile o a scegliere misure più piccole.'));
     return;
   }
   const n = layouts.length;
   const count = n === 1 ? 'una disposizione possibile' : `${n} disposizioni possibili`;
-  const head = el('p', 'qm-plan__autohead', change ? `I mobili, così come sono, non ci stanno tutti. Ecco ${count} ${change}.` : `Ecco ${count}. Toccane una per usarla.`);
+  const head = el('p', 'qm-plan__autohead', noBed ? `Ecco ${count} senza comodini${change ? ` e ${change}` : ''}: per posizionare i comodini, aggiungi prima un letto.` : change ? `I mobili, così come sono, non ci stanno tutti. Ecco ${count} ${change}.` : `Ecco ${count}. Toccane una per usarla.`);
   const undo = el('button', 'qm-btn qm-btn--ghost', 'Torna alla mia disposizione');
   const list = el('div', 'qm-plan__cards', '');
   /** @param {HTMLElement | null} on */
