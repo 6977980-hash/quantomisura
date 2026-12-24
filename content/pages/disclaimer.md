@@ -21,7 +21,7 @@ Le informazioni su norme e requisiti (per esempio superfici minime o larghezze d
 
 ## Pubblicità
 
-Il sito mostra annunci pubblicitari, sempre segnalati con la scritta «Pubblicità». Gli annunci sono gestiti da terzi (Google AdSense): la loro presenza non significa che consigliamo i prodotti pubblicizzati.
+Oggi il sito non mostra pubblicità. In futuro potrà mostrare annunci di terzi, sempre segnalati con la scritta «Pubblicità»: la loro presenza non significherà che consigliamo i prodotti pubblicizzati.
 
 ## Errori
 

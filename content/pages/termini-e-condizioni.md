@@ -27,7 +27,7 @@ Facciamo il possibile perché le informazioni siano corrette e aggiornate, ma no
 
 ## Link ad altri siti
 
-Il sito contiene link a fonti esterne e annunci pubblicitari di terzi. Non controlliamo questi siti e non siamo responsabili dei loro contenuti, prodotti o servizi.
+Il sito contiene link a fonti esterne. Oggi non mostra pubblicità; in futuro potrà mostrare annunci di terzi. Non controlliamo i siti e gli annunci di terzi e non siamo responsabili dei loro contenuti, prodotti o servizi.
 
 ## Modifiche
 
