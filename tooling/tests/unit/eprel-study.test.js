@@ -186,17 +186,22 @@ test('dishwashers: category and record filter', () => {
   assert.equal(dishwasherCategory({ w: 60, h: 85, builtIn: false }), 'libera-60');
   assert.equal(dishwasherCategory({ w: 45, h: 85, builtIn: false }), 'libera-45');
   assert.equal(dishwasherCategory({ w: 55, h: 44.8, builtIn: false }), 'compatta');
-  const base = { supplierOrTrademark: 'B', modelIdentifier: 'X1', eprelRegistrationNumber: '1', ratedCapacity: 14, dimensionWidth: 60, dimensionDepth: 55, dimensionHeight: 82, energyConsPer100Cycle: 70, type: 'BUILT_IN', status: 'PUBLISHED', onMarketStartDate: [2022, 1, 1], placementCountries: [{ country: 'IT' }] };
+  const base = { supplierOrTrademark: 'B', modelIdentifier: 'X1', eprelRegistrationNumber: '1', ratedCapacity: 14, dimensionWidth: 60, dimensionDepth: 55, dimensionHeight: 82, energyCons100: 70, type: 'BUILT_IN', status: 'PUBLISHED', onMarketStartDate: [2022, 1, 1], placementCountries: [{ country: 'IT' }] };
   const r = dishwasherModels([
     base,
     { ...base, modelIdentifier: 'X1-white', eprelRegistrationNumber: '2' },
     { ...base, eprelRegistrationNumber: '3', dimensionHeight: 820 },
-    { ...base, eprelRegistrationNumber: '4', dimensionHeight: 820, energyConsPer100Cycle: 75 },
+    { ...base, eprelRegistrationNumber: '4', dimensionHeight: 820, energyCons100: 75 },
+    { ...base, eprelRegistrationNumber: '6', type: 'FREE_STANDING' },
     { ...base, eprelRegistrationNumber: '5', ratedCapacity: 40 },
   ], '2026-12-20');
-  assert.equal(r.registrations, 5);
+  assert.equal(r.registrations, 6);
   assert.equal(r.dropped, 1, '40 place settings is not plausible');
-  assert.equal(r.models.length, 2, 'variants and mm typed as cm count once');
+  assert.equal(r.models.length, 2, 'variants, mm typed as cm and other energy use count once; another type does not');
+  // The page, the hub and the data file must describe this rule (D-2).
+  assert.ok(dishPage.includes('stessa marca, coperti, misure e tipo') && !dishPage.includes('misure e consumi'));
+  assert.ok(readFileSync(new URL('content/pages/studi.md', root), 'utf8').includes('per le lavastoviglie no'));
+  assert.ok(dishStudy.method.includes('same brand, place settings, size and type count once'));
 });
 
 test('dishwashers: study rows, tool table and categories', () => {
