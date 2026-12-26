@@ -488,6 +488,10 @@ test('planner refuses impossible sizes and reports openings that collide (T-29 t
   await page.press('#qm-plan-f0', 'Tab');
   await expect(page.locator('#qm-plan-f0-err')).toBeEmpty();
   await expect(bed).toHaveAttribute('aria-label', /170,5 × 190 cm/);
+  // The spoken name starts with the words drawn on the piece (WCAG 2.5.3, A-1).
+  const drawn = (await bed.locator('.qm-plan__label').allTextContents()).join(' ');
+  expect(drawn).toBe('Letto 170,5 × 190');
+  await expect(bed).toHaveAttribute('aria-label', new RegExp(`^${drawn} cm, matrimoniale\\.`));
 
   // Room change: a wardrobe on the bottom wall stays on it (U-02).
   await open('350x400_a,75,340,200,60,180,b,50');

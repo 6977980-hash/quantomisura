@@ -31,7 +31,7 @@ Il letto king size venduto in Italia misura di solito **180 × 200 cm** (materas
 
 La differenza principale è la larghezza: il matrimoniale italiano è largo **160 cm**, il king size **180 cm**, cioè 20 cm in più. Di solito il king size è anche più lungo, **200 cm** invece di 190. Con il king size ognuno ha 90 cm, come un singolo largo, invece di 80 cm.
 
-| | Matrimoniale standard | King size |
+| Confronto | Matrimoniale standard | King size |
 |---|---|---|
 | Materasso | 160 × 190 cm | 180 × 200 cm |
 | Spazio a testa | 80 cm | 90 cm |

@@ -38,7 +38,7 @@ Quando nessuna fonte dà un numero affidabile, raccogliamo noi i dati. L'ingombr
 
 Per prudenza, gli strumenti su frigoriferi, lavatrici e lavastoviglie arrotondano le misure dei modelli **per eccesso**: al centimetro per frigoriferi e lavatrici, al mezzo centimetro per le lavastoviglie. La capienza dei frigoriferi è arrotondata per difetto alla decina di litri. Se inserisci misure con i decimali, un modello al limite può risultare escluso: controlla la sua scheda tecnica.
 
-Il calcolo avviene nel tuo browser: le misure che inserisci non vengono inviate né salvate.
+Il calcolo avviene nel tuo browser: le misure che inserisci negli strumenti non vengono inviate né salvate. Fa eccezione la [pianta della stanza](/progettare-camera-da-letto/): l'ultima che hai modificato resta nella memoria del tuo browser, per fartela ritrovare, e non viene inviata al nostro server.
 
 ## Controllo dei numeri
 

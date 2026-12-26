@@ -85,7 +85,9 @@ I frigoriferi da incasso sono larghi in mediana **54 cm** e profondi **55 cm**, 
 | 87 cm | 136 | 126 litri |
 | 82 cm | 317 | 124 litri |
 
-Il frigorifero da incasso deve essere un po' più piccolo della nicchia: Siemens indica almeno 2–3 cm. Prima di comprare, confronta le misure della tua nicchia con le «misure di incasso» della scheda tecnica, che contano più delle misure dell'apparecchio. Nello strumento «Ci sta?» scegli «Nicchia in un mobile colonna».
+Come margine generale Siemens indica un frigorifero più piccolo della nicchia di almeno 2–3 cm, e lo strumento usa 2 cm in larghezza per prudenza. Non è una regola per tutti i modelli: un [Bosch da incasso](https://media3.bosch-home.com/Documents/specsheet/it-CH/KIF82PFF0.pdf), per esempio, è largo 55,8 cm ed è fatto per una nicchia da 56 cm. Prima di comprare, confronta le misure della tua nicchia con le «misure di incasso» della scheda tecnica, che contano più delle misure dell'apparecchio. Nello strumento «Ci sta?» scegli «Nicchia in un mobile colonna».
+
+Anche un frigorifero da incasso ha bisogno d'aria: Bosch consiglia almeno **200 cm²** di spazio per la ventilazione dietro il frigorifero e alla base. Il manuale del modello indica dove lasciare le aperture nel mobile.
 
 ## Frigorifero americano: quanto spazio serve?
 
@@ -137,4 +139,6 @@ Un frigorifero standard è profondo in mediana 60 cm; i modelli larghi e gli ame
 - [How much free space should I allow around my refrigerator?](https://www.samsung.com/ae/support/home-appliances/how-much-free-space-should-i-allow-around-my-refrigerator/) (Samsung Emirati Arabi Uniti): almeno 50 mm per lato e dietro, 100 mm sopra; spazio per aprire del tutto la porta.
 - [Consigli pratici per la cura e la manutenzione del tuo frigorifero Samsung](https://www.samsung.com/it/support/home-appliances/consigli-pratici-per-la-cura-e-la-manutenzione-del-tuo-frigorifero-samsung/) (Samsung Italia): almeno 10 cm dietro, 5 cm ai lati e sopra. Le due pagine non coincidono: per ogni lato usiamo la distanza più grande.
 - [Cos'è un frigorifero da incasso?](https://www.siemens-home.bsh-group.com/it/inspiration/blog/misure-frigo-incasso) (Siemens): combinati da incasso alti 177,2 cm e larghi 54,1–55,8 cm; l'apparecchio deve essere più piccolo della nicchia di almeno 2–3 cm.
+- [Installazione frigoriferi: le domande più frequenti](https://www.bosch-home.com/it/prodotti/frigoriferi-congelatori/frigoriferi/faq-installazione) (Bosch): almeno 200 cm² dietro il frigorifero e alla base per la ventilazione; nicchie larghe 56 cm.
+- [Scheda tecnica KIF82PFF0](https://media3.bosch-home.com/Documents/specsheet/it-CH/KIF82PFF0.pdf) (Bosch): frigorifero da incasso largo 55,8 cm per una nicchia di 177,5 × 56 × 55 cm.
 - [Come si installano i frigo-congelatori side-by-side?](https://www.bosch-home.com/ch/it/shop/frigoriferi-congelatori/side-by-side/faq-installazione) (Bosch): side by side americani alti 175,6 e 180 cm e larghi 90 e 91 cm.

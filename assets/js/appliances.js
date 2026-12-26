@@ -280,3 +280,24 @@ export function builtInFridgeHead(res, num, cm) {
   if (res.limited) return `Ci sta un frigorifero da incasso. La scelta è limitata: ${num(comfy)} modelli con lo spazio consigliato${litres}.${others}`;
   return `Ci sta un frigorifero da incasso alto fino a ${cm(maxHeightComfy)}${litres}.`;
 }
+
+/** Width (cm) that 9 built-in fridges out of 10 of our study do not exceed (checked by a unit test). */
+export const BUILT_IN_USUAL_WIDTH = 60;
+
+/**
+ * Notes for a built-in fridge niche: what our width margin means, air, and a niche much wider than
+ * most built-in fridges.
+ *
+ * @param {number} width Niche width (cm).
+ * @param {number} side Margin per side (cm).
+ * @param {(n: number) => string} cm Number with unit.
+ * @returns {string[]}
+ */
+export function builtInFridgeNotes(width, side, cm) {
+  const notes = [
+    `Per prudenza calcoliamo ${cm(2 * side)} di margine in larghezza, ma alcuni modelli sono fatti per una nicchia con meno margine. Fanno fede le misure di nicchia del manuale del modello.`,
+    'Per la ventilazione Bosch consiglia almeno 200 cm² liberi dietro il frigorifero e alla base: controlla il manuale.',
+  ];
+  if (width > BUILT_IN_USUAL_WIDTH + 10) notes.push(`La nicchia è larga ${cm(width)}, ma 9 frigoriferi da incasso su 10 sono larghi al massimo ${cm(BUILT_IN_USUAL_WIDTH)}: controlla nel manuale per quale larghezza di nicchia è fatto il modello.`);
+  return notes;
+}

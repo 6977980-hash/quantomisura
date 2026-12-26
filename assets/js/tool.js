@@ -866,7 +866,7 @@ class Tool {
       notes.push(`Spazio consigliato: ${cm(m.side)} per lato, ${cm(m.back)} dietro e ${cm(m.top)} sopra per l'aria. Il frigorifero può quindi essere largo al massimo ${cm(Math.max(0, res.maxWidth))}, profondo ${cm(Math.max(0, res.maxDepth))} e alto ${cm(Math.max(0, res.maxHeight))}.`);
       notes.push('La porta deve potersi aprire del tutto: se un lato tocca il muro, controlla nel manuale quanto spazio serve dal lato delle cerniere.');
     } else {
-      notes.push(`Per l'incasso il frigorifero deve essere almeno ${cm(2 * m.side)} più stretto della nicchia; l'altezza e la profondità devono rientrare nella nicchia. Fanno fede le misure di nicchia del manuale del modello.`);
+      notes.push(...this.rules.builtInFridgeNotes(w, m.side, cm));
     }
     if (res.comfy > 0 && group === 'libero') notes.push(`In totale ci stanno ${num(res.comfy)} dei ${num(res.total)} frigoriferi di questo tipo analizzati (${pct(res.comfy, res.total)}).`);
     notes.push('Dati: i frigoriferi in vendita in Italia registrati nella banca dati europea delle etichette energetiche (EPREL), con le misure dichiarate dal produttore. Maniglie e cerniere possono sporgere di qualche centimetro.');

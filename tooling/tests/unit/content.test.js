@@ -73,6 +73,8 @@ for (const p of pages) {
       assert.ok(slug === '' || bySlug.has(slug), `internal link ${href} points to a missing page`);
     }
     assert.ok(!/\bTODO\b|TODO-VERIFY|lorem ipsum/.test(body), 'placeholder text left in the page');
+    // A table header row is the line above |---|: no empty cell (A-1).
+    for (const [, head] of body.matchAll(/^\|(.*)\|\n\|[-:| ]+\|$/gm)) assert.ok(head.split('|').every((c) => c.trim()), `empty table heading: ${head}`);
   });
 
   if (meta.template !== 'templates/page-misura.php') continue;
@@ -104,3 +106,8 @@ for (const p of pages) {
     for (const url of links) assert.ok(sourceUrls.has(url), `source ${url} is not recorded in content/sources.json`);
   });
 }
+
+test('the methodology page names the planner exception to "not saved" (P-1)', () => {
+  const body = bySlug.get('metodologia-e-fonti')?.body ?? '';
+  assert.match(body, /non vengono inviate né salvate\. Fa eccezione la \[pianta della stanza\]\(\/progettare-camera-da-letto\/\)/);
+});

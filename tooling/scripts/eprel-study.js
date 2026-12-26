@@ -289,8 +289,8 @@ export function dishwasherCategory(m) {
 }
 
 /**
- * Dishwashers on sale in Italy on the given day, one row per family: same brand, place settings, size,
- * energy use and type.
+ * Dishwashers on sale in Italy on the given day, one row per family: same brand, place settings, size
+ * and type. Energy use is not compared (unlike washers and fridges): the pages say so.
  *
  * @param {any[]} hits Raw EPREL records (dishwashers2019).
  * @param {string} day YYYY-MM-DD
@@ -314,7 +314,7 @@ export function dishwasherModels(hits, day) {
       continue;
     }
     const brand = String(r.supplierOrTrademark || '').trim();
-    const key = [brand.toLowerCase(), c, w, d, h, r.energyConsPer100Cycle, r.type].join('|');
+    const key = [brand.toLowerCase(), c, w, d, h, r.type].join('|');
     if (fam.has(key)) continue;
     fam.set(key, { brand, model: String(r.modelIdentifier).trim(), eprel: String(r.eprelRegistrationNumber), c, w, d, h, cat: dishwasherCategory({ w, h, builtIn: r.type === 'BUILT_IN' }) });
   }
@@ -493,7 +493,7 @@ function studyFor(group, day) {
       columns: ['brand', 'model', 'eprel', 'c', 'w', 'd', 'h', 'cat'],
       title: 'Misure delle lavastoviglie in vendita in Italia (banca dati europea EPREL)',
       source,
-      method: `Every household dishwasher registered in EPREL (product group ${group}), published, sold in Italy (all EU/EEA countries or Italy listed) and not withdrawn on ${day}: ${registrations} registrations. Sizes are the height, width and depth in cm of the product information sheet (Regulation (EU) 2019/2017, Annex V), as declared by the supplier (values of 300 or more read as mm). ${dropped} sheets with implausible values (width outside 35–90, depth 35–75, height 35–95 cm, place settings outside 2–17) were left out. Variants with the same brand, place settings, size, energy use and type count once. Categories: compatta = under 70 cm high; otherwise built-in (incasso) or free-standing (libera), 60 cm (52 cm or wider) or 45 cm. ${tail}`,
+      method: `Every household dishwasher registered in EPREL (product group ${group}), published, sold in Italy (all EU/EEA countries or Italy listed) and not withdrawn on ${day}: ${registrations} registrations. Sizes are the height, width and depth in cm of the product information sheet (Regulation (EU) 2019/2017, Annex V), as declared by the supplier (values of 300 or more read as mm). ${dropped} sheets with implausible values (width outside 35–90, depth 35–75, height 35–95 cm, place settings outside 2–17) were left out. Variants with the same brand, place settings, size and type count once. Categories: compatta = under 70 cm high; otherwise built-in (incasso) or free-standing (libera), 60 cm (52 cm or wider) or 45 cm. ${tail}`,
       variables: ['larghezza (cm)', 'profondità (cm)', 'altezza (cm)', 'coperti', 'tipo'],
     };
   }

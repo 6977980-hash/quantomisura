@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fitAppliances, builtInFridgeHead, CAP_MIN_MODELS } from '../../../assets/js/appliances.js';
+import { fitAppliances, builtInFridgeHead, builtInFridgeNotes, BUILT_IN_USUAL_WIDTH, CAP_MIN_MODELS } from '../../../assets/js/appliances.js';
 import { loadStudy, studyModels } from '../../scripts/eprel-study.js';
 
 const fridge = JSON.parse(readFileSync(new URL('../../../data/items/fridge.json', import.meta.url), 'utf8'));
@@ -99,4 +99,16 @@ test('built-in fridge: a larger niche never gets a worse colour (every whole cm,
     }
   }
   assert.ok(checked > 700000, `${checked} niches`);
+});
+
+test('built-in fridge notes: 2 cm is our caution, not a rule; air; a very wide niche (F-1, F-3)', () => {
+  const side = fridge.margins.incasso.side;
+  const usual = builtInFridgeNotes(56, side, cm);
+  assert.equal(usual.length, 2);
+  assert.ok(usual[0].includes('Per prudenza calcoliamo 2 cm') && !/\bdeve\b/.test(usual.join(' ')));
+  assert.ok(usual[1].includes('200 cm²'));
+  for (const w of [90, 120]) assert.ok(builtInFridgeNotes(w, side, cm)[2].includes(`larga ${w} cm`));
+  assert.equal(builtInFridgeNotes(60, side, cm).length, 2);
+  const widths = /** @type {any[]} */ (studyModels(loadStudy('frigoriferi'))).filter((m) => m.cat === 'incasso').map((m) => m.w);
+  assert.ok(widths.filter((w) => w <= BUILT_IN_USUAL_WIDTH).length / widths.length >= 0.9, '9 out of 10');
 });
