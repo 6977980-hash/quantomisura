@@ -683,7 +683,7 @@ class Planner {
       g.setAttribute('aria-label', `${name} ${size} cm${variant ? `, ${variant}` : ''}. Trascina o usa le frecce per spostarlo; R per ruotarlo, Canc per toglierlo.`);
       for (const [k, v] of Object.entries({ class: 'qm-plan__body', x: r.x, y: r.y, width: r.w, height: r.h, rx: Math.min(4, r.w / 8) })) hit.setAttribute(k, String(v));
       this.drawMark(g, item, r);
-      const lines = [r.w > fs * (name.length * 0.65 + 1) && r.h > fs * 2.6 ? name : '', r.w > fs * size.length * 0.6 && r.h > fs * 1.5 ? size : ''].filter(Boolean);
+      const lines = [r.w > fs * (name.length * 0.65 + 1) && r.h > fs * 2.6 ? name : '', r.w > fs * size.length * 0.56 && r.h > fs * 1.5 ? size : ''].filter(Boolean);
       lines.forEach((text, i) => {
         svg('text', { class: 'qm-plan__label', x: r.x + r.w / 2, y: r.y + r.h / 2 + (i - (lines.length - 1) / 2) * fs * 1.15, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, g).textContent = text;
         g.append(' '); // The two lines are two words, not one, for assistive tools.
