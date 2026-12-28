@@ -39,6 +39,17 @@ Le fonti non sono del tutto uguali: un'altra guida accetta già **25–30 cm** t
 
 Sotto il piano, però, lo spazio libero per le gambe è un po' meno di questi 30 cm, perché conta anche lo spessore del piano e di un'eventuale **fascia** (la cornice sotto il bordo del tavolo). Se il tavolo ha una fascia alta o un piano molto spesso, prima di comprare misura lo **spazio libero sotto il piano** e confrontalo con l'altezza delle tue gambe da sedute, soprattutto se usi sedie con i braccioli: anche i **braccioli** devono poter entrare sotto il tavolo, altrimenti la sedia resta lontana dal piano. Se inserisci lo spazio sotto il tavolo, lo strumento dà «comodo» solo se tra la seduta e il punto più basso sotto il piano restano almeno **25 cm**.
 
+## Quanto deve essere alta la sedia per un tavolo da 80 cm?
+
+Per un tavolo alto **80 cm** serve una sedia con la seduta a **45–50 cm** da terra. Con una seduta a 50 cm restano 30 cm fino alla superficie del tavolo, come vuole la regola «seduta + 30 cm»; con una seduta a 45 cm ne restano 35 e il piano arriva un po' più in alto.
+
+| Altezza del tavolo | Altezza della seduta | Spazio tra seduta e piano |
+|---|---|---|
+| 75 cm | circa 45 cm | 30 cm |
+| 80 cm | 45–50 cm | 30–35 cm |
+
+Se il tavolo ha una fascia, con una seduta a 50 cm controlla che sotto restino almeno 25 cm liberi per le gambe: il bordo più basso deve essere ad almeno 75 cm da terra.
+
 ## Qual è l'altezza giusta di una scrivania?
 
 Per le postazioni di lavoro al computer, la normativa sulla sicurezza (allegato XXXIV del D.Lgs. 81/2008) indica un piano di lavoro alto **indicativamente tra 70 e 80 cm**, fisso o regolabile. Lo spazio sotto il piano deve lasciare muovere le gambe e far entrare la sedia con i braccioli.
@@ -90,7 +101,7 @@ Un tavolo rettangolare da 6 misura circa 160 × 90 cm. Aggiungendo 80–90 cm pe
 ## Fonti
 
 - [Dimensioni tavolo cucina](https://www.arredamento.it/dimensioni-tavolo-cucina.asp) (arredamento.it): altezza 75–80 cm, seduta a circa 45 cm, almeno 30 cm per le gambe, 60 cm per commensale, distanze di 1 m e 120 cm, misure dei tavoli per 4, 6 e 8 persone.
-- [Tavoli e sedie da cucina](https://www.arredamento.it/tavoli-e-sedie-da-cucina.asp) (arredamento.it): 25–30 cm circa tra seduta e piano del tavolo, considerando anche il bordo inferiore; i braccioli devono poter entrare sotto il piano.
+- [Tavoli e sedie da cucina](https://www.arredamento.it/tavoli-e-sedie-da-cucina.asp) (arredamento.it): seduta a 45–50 cm da terra; 25–30 cm circa tra seduta e piano del tavolo, considerando anche il bordo inferiore; i braccioli devono poter entrare sotto il piano.
 - [Tavoli da pranzo: guida](https://www.pfister.ch/it/kompetenz/online-ratgeber/esszimmer/esstische) (Pfister): 80–90 cm tra il tavolo e la parete o altri mobili; altezza della seduta + 30 cm = altezza del tavolo.
 - [Conformità al D.Lgs. 81/2008, allegato XXXIV](https://catas.com/uploads/media/catas-conformita-dl-81.pdf) (CATAS): piano di lavoro alto indicativamente tra 70 e 80 cm.
 - [Altezza piano cucina standard](https://planner5d.com/blog/it/altezza-piano-cucina-standard/) (Planner 5D): piano cucina 85–95 cm, profondità 62–65 cm, bancone tipo bar circa 110 cm con sgabelli da 75–80 cm.
