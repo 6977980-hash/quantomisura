@@ -17,6 +17,8 @@ test.describe('site header and footer', () => {
     const footer = page.getByRole('navigation', { name: 'Informazioni' });
     await expect(footer.getByRole('link', { name: 'Privacy di prova' })).toBeVisible();
     await expect(page.locator('.qm-footer')).toContainText('Le misure sono indicative');
+    const year = new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'Europe/Rome' }).format(new Date());
+    await expect(page.locator('.qm-footer__copy')).toHaveText(`© ${year} QuantoMisura`);
   });
 
   test('skip link is the first focusable element and targets main', async ({ page, browserName }) => {

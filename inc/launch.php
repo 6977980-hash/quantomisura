@@ -5,6 +5,7 @@
  * - Purge the LiteSpeed page cache after a content sync and when "Discourage search engines"
  *   changes, so cached HTML never keeps old text or the old noindex tag. The action is a no-op
  *   when LiteSpeed Cache is not active.
+ * - Purge it again just after New Year (Italian time), so the footer year is never last year's.
  * - A "QuantoMisura: launch status" dashboard widget for admins: search engine visibility, a stray
  *   static robots.txt / ads.txt in the WordPress root, AdSense / GA4 ids, IndexNow, content sync.
  *
@@ -21,6 +22,27 @@ function qm_purge_page_cache() {
 }
 add_action( 'qm_content_synced', 'qm_purge_page_cache', 5 );
 add_action( 'update_option_blog_public', 'qm_purge_page_cache', 5 );
+add_action( 'qm_new_year_purge', 'qm_purge_page_cache' );
+
+/**
+ * Current year in Italy (the site's WordPress timezone is UTC).
+ *
+ * @return string
+ */
+function qm_current_year() {
+	return ( new DateTimeImmutable( 'now', new DateTimeZone( 'Europe/Rome' ) ) )->format( 'Y' );
+}
+
+/**
+ * Keep one WP-Cron purge scheduled for the next 1 January, 00:05 Italian time.
+ */
+function qm_schedule_new_year_purge() {
+	if ( ! wp_next_scheduled( 'qm_new_year_purge' ) ) {
+		$next = new DateTimeImmutable( ( (int) qm_current_year() + 1 ) . '-01-01 00:05:00', new DateTimeZone( 'Europe/Rome' ) );
+		wp_schedule_single_event( $next->getTimestamp(), 'qm_new_year_purge' );
+	}
+}
+add_action( 'init', 'qm_schedule_new_year_purge' );
 
 /**
  * Lines of the launch status widget: label => [ok, text].
