@@ -29,7 +29,7 @@ $qm_footer_pages = qm_footer_pages();
 		</nav>
 		<?php endif; ?>
 		<?php echo qm_privacy_choices_button(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- static markup. ?>
-		<p class="qm-footer__copy">© <?php echo esc_html( gmdate( 'Y' ) ); ?> QuantoMisura</p>
+		<p class="qm-footer__copy">© <?php echo esc_html( qm_current_year() ); ?> QuantoMisura</p>
 	</div>
 </footer>
 <?php wp_footer(); ?>
