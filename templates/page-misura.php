@@ -4,7 +4,7 @@
  *
  * Keyword page (SPEC §3): breadcrumbs, H1, answer + table (Markdown), "Ci sta?" tool (or the bedroom planner),
  * ad slot 1, guide, ad slot 2, FAQ, next question, related sizes, sources.
- * Desktop (≥ 1100 px) adds a sticky sidebar ad slot.
+ * Desktop (≥ 1100 px) adds a sticky sidebar ad slot (not on the planner page).
  *
  * @package QuantoMisura
  */
@@ -42,7 +42,8 @@ get_template_part( 'parts/header' );
 		</article>
 		<?php endwhile; ?>
 		<?php
-		$qm_sidebar_ad = qm_ad_slot( 'sidebar' );
+		// No sidebar ad beside the planner: it would stay next to its buttons while they are used.
+		$qm_sidebar_ad = QM_PLANNER_ITEM === get_post_meta( get_queried_object_id(), '_qm_item', true ) ? '' : qm_ad_slot( 'sidebar' );
 		if ( '' !== $qm_sidebar_ad ) :
 			?>
 		<div class="qm-aside">

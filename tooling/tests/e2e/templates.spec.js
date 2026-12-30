@@ -10,7 +10,7 @@ test.describe('site header and footer', () => {
   test('header shows the logo and the hubs in menu order, footer the legal pages', async ({ page }) => {
     await page.goto(MISURA);
     await expect(page.locator('.qm-header .qm-brand')).toHaveAttribute('href', /\/$/);
-    const nav = page.getByRole('navigation', { name: 'Categorie' });
+    const nav = page.getByRole('navigation', { name: 'Menu principale' });
     await expect(nav.getByRole('link')).toHaveText(['Camera da letto', 'Bagno']);
     // The current page belongs to "Camera da letto": that hub is marked.
     await expect(nav.getByRole('link', { name: 'Camera da letto' })).toHaveAttribute('aria-current', 'true');
@@ -153,7 +153,7 @@ test.describe('hub, legal, default page, 404', () => {
       'Misura di prova con marcatori',
       'Misura di prova senza marcatori',
     ]);
-    await expect(page.getByRole('navigation', { name: 'Categorie' }).getByRole('link', { name: 'Camera da letto' })).toHaveAttribute('aria-current', 'page');
+    await expect(page.getByRole('navigation', { name: 'Menu principale' }).getByRole('link', { name: 'Camera da letto' })).toHaveAttribute('aria-current', 'page');
   });
 
   test('legal page has no ads and no tool', async ({ page }) => {

@@ -13,7 +13,7 @@ const pages = readdirSync(dir)
     const head = readFileSync(new URL(f, dir), 'utf8').split('\n---')[0];
     /** @param {string} key */
     const get = (key) => head.match(new RegExp(`^${key}:\\s*(.*)$`, 'm'))?.[1].trim() ?? '';
-    return { slug: get('slug'), title: get('title'), template: get('template'), status: get('status') || 'publish', home: get('front_page') === 'true' };
+    return { slug: get('slug'), title: get('title'), item: get('item'), template: get('template'), status: get('status') || 'publish', home: get('front_page') === 'true' };
   })
   .filter((p) => p.status === 'publish');
 
@@ -47,8 +47,10 @@ for (const p of pages) {
       const chart = page.locator('.qm-chart img');
       await expect(chart).toHaveCount(1);
       await chart.scrollIntoViewIfNeeded();
-      // Loads eagerly (desktop LCP) and offers 600/900/1200 px files (P-01, P-02).
-      await expect(chart).not.toHaveAttribute('loading', 'lazy');
+      // Loads eagerly (desktop LCP; lazily on the planner page, where it is below the planner) and offers 600/900/1200 px files (P-01, P-02).
+      const planner = p.item === 'planner';
+      if (planner) await expect(chart).toHaveAttribute('loading', 'lazy');
+      else await expect(chart).not.toHaveAttribute('loading', 'lazy');
       await expect(chart).toHaveAttribute('srcset', /-600\.webp\?v=\w+ 600w, .*-900\.webp\?v=\w+ 900w, .*\.webp\?v=\w+ 1200w$/);
       // With srcset, naturalWidth is density-corrected (= slot width), so check that a file loaded.
       await expect.poll(() => chart.evaluate((img) => /** @type {HTMLImageElement} */ (img).naturalWidth)).toBeGreaterThan(0);
@@ -62,7 +64,7 @@ for (const p of pages) {
       const graph = await page.locator('script[type="application/ld+json"]').first().textContent();
       expect(graph ?? '', 'FAQPage schema').toContain('"FAQPage"');
       expect(graph ?? '').toContain('"Article"');
-      // The chart sits after the table and before the tool (SPEC §3 order).
+      // The chart sits after the table and before the tool (SPEC §3 order); the planner comes before both.
       const order = await page.evaluate(() => {
         const at = (/** @type {string} */ sel) => {
           const el = document.querySelector(sel);
@@ -72,7 +74,10 @@ for (const p of pages) {
       });
       expect(order[0]).toBeGreaterThan(0);
       expect(order[1]).toBeGreaterThan(order[0]);
-      expect(order[2]).toBeGreaterThan(order[1]);
+      if (planner) expect(order[2]).toBeLessThan(order[0]);
+      else expect(order[2]).toBeGreaterThan(order[1]);
+      // Never an ad beside the planner's buttons.
+      if (planner) await expect(page.locator('.qm-aside')).toHaveCount(0);
     }
 
     if (p.template === 'templates/page-legal.php') {
@@ -92,9 +97,9 @@ test('footer lists the legal and trust pages', async ({ page }) => {
   }
 });
 
-test('hubs list their pages and the header shows the four categories', async ({ page }) => {
+test('hubs list their pages and the header shows the four categories and the planner', async ({ page }) => {
   await page.goto('/camera-da-letto/');
-  await expect(page.locator('.qm-nav__link')).toHaveText(['Camera da letto', 'Bagno', 'Porte', 'Cucina e soggiorno']);
+  await expect(page.locator('.qm-nav__link')).toHaveText(['Camera da letto', 'Bagno', 'Porte', 'Cucina e soggiorno', 'Pianta 2D']);
   await expect(page.locator('#tutte-le-misure ~ .qm-cards .qm-card')).toHaveCount(10); // 5 beds, mattresses, sheets, bed-wardrobe distance, bed-frame study, planner
 });
 
@@ -679,4 +684,40 @@ test('planner: narrow door, separate area note, numbered pieces and visible mess
   await plan.locator('.qm-plan__add').click();
   await expect(plan.locator('.qm-plan__status')).toBeVisible();
   await expect(plan.locator('.qm-plan__status')).toContainText('al massimo 12 elementi');
+});
+
+test('the planner is one tap away: menu, home link, first phone screens (U-1, U-2)', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 667 });
+  await page.goto('/');
+  await expect(page.locator('.qm-home__guide a[href$="/progettare-camera-da-letto/"]')).toHaveCount(1);
+  expect((await page.locator('.qm-nav').boundingBox())?.height).toBeLessThan(110); // Two rows.
+  await page.getByRole('navigation', { name: 'Menu principale' }).getByRole('link', { name: 'Pianta 2D' }).click();
+  await expect(page.locator('.qm-nav__link[aria-current]')).toHaveText('Pianta 2D');
+  await page.setViewportSize({ width: 375, height: 812 });
+  expect((await page.locator('#pianta').boundingBox())?.y).toBeLessThan(812);
+});
+
+test('planner on a phone: verdict above the plan, sizes in view after a tap, larger touch area (U-4, U-5)', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 667 });
+  await page.goto('/progettare-camera-da-letto/');
+  const plan = page.locator('#pianta');
+  const verdict = plan.locator('.qm-plan__verdict');
+  await expect(verdict).toHaveText('Ci sta: i passaggi sono comodi.');
+  const stage = plan.locator('.qm-plan__stage');
+  await stage.scrollIntoViewIfNeeded();
+  const stand = plan.locator('.qm-plan__item--nightstand').first();
+  const body = await stand.locator('.qm-plan__body').boundingBox();
+  if (!body) throw new Error('no nightstand');
+  // 7 px below the piece still selects it; the plan itself does not move while the finger is down.
+  await page.mouse.click(body.x + body.width / 2, body.y + body.height + 7);
+  await expect(stand).toHaveAttribute('aria-pressed', 'true');
+  await expect(plan.locator('.qm-plan__sel')).toBeInViewport({ ratio: 0.95 });
+  // The touch area never covers another piece: the edge of the bed is still the bed.
+  const now = await stand.locator('.qm-plan__body').boundingBox();
+  if (!now) throw new Error('no nightstand');
+  await page.mouse.click(now.x + now.width + 4, now.y + now.height / 2);
+  await expect(plan.locator('.qm-plan__item--bed')).toHaveAttribute('aria-pressed', 'true');
+  await page.fill('#qm-plan-w', '225');
+  await page.press('#qm-plan-w', 'Tab');
+  await expect(verdict).toHaveText((await plan.locator('.qm-result__head').textContent()) ?? '');
 });

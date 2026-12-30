@@ -17,6 +17,10 @@ review: pending
 ---
 Per arredare una camera da letto servono **almeno 60 cm** liberi sui lati del letto da cui si sale, circa **70 cm** ai piedi del letto e davanti all'armadio, e **80 cm o più** se l'armadio ha ante a battente. Con la pianta qui sotto disegni la tua camera in scala e vedi subito se i passaggi bastano.
 
+<!-- qm:tool -->
+
+Queste sono le soglie che la pianta usa per i colori:
+
 | Spazio da controllare | Comodo | Stretto |
 |---|---|---|
 | Lati del letto | da 60 cm | 50–59 cm |
@@ -28,8 +32,6 @@ Per arredare una camera da letto servono **almeno 60 cm** liberi sui lati del le
 | Davanti al termosifone | da 50 cm | 10–49 cm |
 
 <!-- qm:chart -->
-
-<!-- qm:tool -->
 
 ## Come si usa la pianta della camera?
 

@@ -11,6 +11,8 @@ In Italia un letto matrimoniale standard misura **160 × 190 cm**, un letto sing
 
 <!-- qm:tool -->
 
+Vuoi vedere più mobili insieme? [Disegna la pianta della stanza](/progettare-camera-da-letto/) in scala: sposti letto, armadio e porta e controlli i passaggi.
+
 ## Misure standard in breve
 
 Le misure più comuni in vendita in Italia. Ogni voce porta alla pagina con la tabella completa, il disegno in scala e le fonti.
