@@ -34,7 +34,13 @@
 .qm-plan__mineline:has([hidden]){display:none}
 .qm-plan__out+.qm-plan__btns{margin:var(--s-4) 0 var(--s-3)}
 .qm-plan__help{margin:0 0 var(--s-4);font-size:var(--t-sm);color:var(--c-muted)}
-.qm-plan__autoline{margin:0 0 var(--s-4)}
+.qm-plan__autoline{display:flex;flex-wrap:wrap;gap:var(--s-3);margin:0 0 var(--s-3)}
+.qm-plan .qm-btn[aria-disabled=true]{opacity:.45;cursor:default}
+.qm-plan__status{min-height:1.6em;margin:0 0 var(--s-3);font-size:var(--t-sm);font-weight:600;color:var(--c-ink)}
+.qm-plan__group{margin:var(--s-3) 0 0;font-weight:700;color:var(--c-ink)}
+.qm-plan__area{margin-top:var(--s-3);padding:var(--s-3) var(--s-4);font-size:var(--t-sm);border:1px solid var(--c-line);border-radius:var(--r);background:var(--c-bg)}
+.qm-plan__area p{margin:0}
+.qm-plan__area p+p{margin-top:var(--s-2)}
 .qm-plan__auto{margin:0 0 var(--s-4)}
 .qm-plan__autohead{margin:0 0 var(--s-3);color:var(--c-ink)}
 .qm-plan__autohead--wait{min-height:29rem}

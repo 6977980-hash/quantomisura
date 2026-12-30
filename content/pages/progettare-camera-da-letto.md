@@ -33,11 +33,13 @@ Per arredare una camera da letto servono **almeno 60 cm** liberi sui lati del le
 
 ## Come si usa la pianta della camera?
 
-Scrivi **larghezza e lunghezza della stanza** in centimetri, misurate da muro a muro. La pianta parte da un esempio: letto matrimoniale con contenitore, due comodini, armadio di fronte al letto e porta. Trascina i mobili con il dito o con il mouse; toccane uno per **ruotarlo**, cambiarne le misure o toglierlo. Con la tastiera: tasto Tab per scegliere un mobile, frecce per spostarlo (con Maiusc 10 cm alla volta), R per ruotarlo.
+Scrivi **larghezza e lunghezza della stanza** in centimetri, misurate da muro a muro. La pianta parte da un esempio: letto matrimoniale con contenitore, due comodini, armadio di fronte al letto e porta. Trascina i mobili con il dito o con il mouse; toccane uno per **ruotarlo**, cambiarne le misure o toglierlo. Con la tastiera: tasto Tab per scegliere un mobile, frecce per spostarlo (con Maiusc 10 cm alla volta), R per ruotarlo, Invio per aprire le misure ed Esc per tornare al mobile. Con **Annulla** e **Ripeti** torni indietro o avanti di un passo, anche dopo «Ricomincia».
 
 Puoi aggiungere anche **comò, finestra e termosifone**. Un armadio davanti alla finestra viene segnalato, perché la copre e ne ostacola l'apertura.
 
-I numeri nella pianta sono i centimetri liberi tra un mobile e il muro o il mobile più vicino. Il colore segue le stesse regole dello strumento «Ci sta?» delle altre pagine: **verde** comodo, **giallo** stretto, **rosso** troppo stretto. La pianta segnala anche i mobili che si sovrappongono, quelli che escono dalla stanza e la porta che aprendosi urta un mobile. Se c'è una porta, controlla anche il percorso: un mobile che dalla porta si raggiunge solo con meno di **50 cm** di passaggio viene segnalato in giallo.
+I numeri nella pianta sono i centimetri liberi tra un mobile e il muro o il mobile più vicino. Il colore segue le stesse regole dello strumento «Ci sta?» delle altre pagine: **verde** comodo, **giallo** stretto, **rosso** troppo stretto. La pianta segnala anche i mobili che si sovrappongono, quelli che escono dalla stanza e la porta che aprendosi urta un mobile. Se c'è una porta, controlla anche il percorso: un mobile che dalla porta si raggiunge solo con meno di **50 cm** di passaggio viene segnalato in giallo, e così una porta che lascia passare meno di 50 cm.
+
+Il risultato tiene separate tre cose: l'**ingombro** (i mobili entrano e la porta si apre), i **passaggi** (lo spazio per muoversi) e, in un riquadro a parte, la **superficie** della stanza con la regola generale. La superficie non cambia il colore del risultato.
 
 ## Come trovo la disposizione giusta per i miei mobili?
 
@@ -68,7 +70,7 @@ Gli altri mobili partono da misure comuni, che puoi cambiare:
 - **Comò**: 100 × 45 cm. I comò sono larghi in genere 80–120 cm. Per la profondità le fonti non sono uguali: 35–45 cm è la misura più comune secondo una guida, un'altra dice di contare almeno 50–55 cm.
 - **Finestra**: 120 cm, una larghezza molto diffusa nelle case italiane.
 - **Termosifone**: 80 × 10 cm, cioè dieci elementi in alluminio da 8 cm.
-- **Porta**: 80 cm, la larghezza più comune. È la misura dell'anta: lo spazio libero per passare (luce netta) è un po' meno. Se deve passare una sedia a rotelle, controlla la luce netta reale e lo spazio di manovra ([misure della porta standard](/misure-porta-standard/)).
+- **Porta**: 80 cm, la larghezza più comune. È la misura dell'anta: lo spazio libero per passare (luce netta) è un po' meno. Se la conosci, scrivila nelle misure della porta: la pianta usa l'anta per l'apertura e la luce netta per il passaggio. Se deve passare una sedia a rotelle, controlla la luce netta reale e lo spazio di manovra ([misure della porta standard](/misure-porta-standard/)).
 
 ## Quanto spazio serve intorno al letto?
 

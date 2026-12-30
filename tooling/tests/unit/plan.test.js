@@ -263,3 +263,29 @@ test('T-35: a side closed by furniture is a warning for a bed for two, a wall is
   assert.deepEqual(at({ x: 100 }, [piece('chest', { x: 275, y: 60, w: 45, d: 100 })]), [[false, 'warn']]);
   assert.deepEqual(at({ x: 100, w: 92, mattress: 80 }, [piece('chest', { x: 195, y: 60, w: 45, d: 100 })]), [[false, null]]);
 });
+
+test('PL-10: a piece that overlaps and sticks out leaves no free space on that side', () => {
+  const r = { x: 0, y: 0, w: 80, h: 10 };
+  const room = { w: 350, d: 400 };
+  assert.equal(gapFrom(r, 's', room, [{ x: 0, y: 5, w: 120, h: 60 }]).cm, 0);
+  // Overlap that does not pass the edge: the space in front is real.
+  assert.equal(gapFrom(r, 's', room, [{ x: 0, y: 0, w: 20, h: 8 }]).cm, 390);
+  assert.equal(gapFrom(r, 's', room, [{ x: 0, y: 20, w: 120, h: 60 }]).cm, 10);
+});
+
+test('PL-5: the clear opening of a door counts for passing, the leaf for the swing; old codes stay as they are', () => {
+  const narrow = (/** @type {string} */ door) => {
+    const p = decodePlan(`400x400_p,s,100,${door}`, 12);
+    if (!p) throw new Error(door);
+    const c = evaluatePlan(p.room, p.items, { ...cfg, door: { small: 60 } }, rules).checks.find((x) => x.kind === 'narrow');
+    return [c ? c.level : 'none', encodePlan(p.room, p.items).split(`100,`)[1]];
+  };
+  assert.deepEqual(narrow('40,s'), ['warn', '40,s']);
+  assert.deepEqual(narrow('49,s'), ['warn', '49,s']);
+  assert.deepEqual(narrow('50,s'), [null, '50,s']);
+  assert.deepEqual(narrow('59,s'), [null, '59,s']);
+  assert.deepEqual(narrow('60,s'), ['none', '60,s']);
+  assert.deepEqual(narrow('55,s,50'), ['none', '55,s,50']);
+  assert.deepEqual(narrow('80,s,49.5'), ['warn', '80,s,49.5']);
+  assert.deepEqual(narrow('80,s,90'), ['none', '80,s']); // Wider than the leaf: ignored.
+});

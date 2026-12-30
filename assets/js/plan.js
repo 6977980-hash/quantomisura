@@ -44,6 +44,7 @@
  * @property {number} pos
  * @property {number} w
  * @property {'start' | 'end'} hinge Door only.
+ * @property {number} [clear] Door: clear opening (luce netta) typed by the user, never more than the leaf w.
  */
 
 /** @typedef {Furniture | Door} Item */
@@ -62,6 +63,7 @@
  * @property {Record<string, Threshold>} front Free space in front of a desk (chair), chest (drawers), sofa and radiator.
  * @property {Threshold} table Free space around a dining table (chairs).
  * @property {any} legal bed.json "legal"
+ * @property {{ small: number }} [door] Smallest standard door leaf (door.json).
  */
 
 /**
@@ -69,7 +71,7 @@
  * 'route' (no way from the door) is added by planner.js, see planner-route.js.
  *
  * @typedef {object} Check
- * @property {'outside' | 'overlap' | 'openings' | 'door' | 'side' | 'foot' | 'wall' | 'front' | 'blocked' | 'window' | 'route'} kind
+ * @property {'outside' | 'overlap' | 'openings' | 'door' | 'side' | 'foot' | 'wall' | 'front' | 'blocked' | 'window' | 'route' | 'narrow'} kind
  * @property {Level | null} level null = information only (side against the wall).
  * @property {Item} item
  * @property {Item} [other] Overlap / door: the other item.
@@ -244,7 +246,10 @@ export function gapFrom(r, dir, room, obstacles) {
     /** @type {Record<Dir, number>} */
     const near = { n: o.y + o.h, s: o.y, w: o.x + o.w, e: o.x };
     const d = (near[dir] - edge[dir]) * sign;
-    if (d >= -EPS && d < cm) {
+    /** @type {Record<Dir, number>} */
+    const far = { n: o.y, s: o.y + o.h, w: o.x, e: o.x + o.w };
+    // Also a piece that overlaps this one and sticks out on this side: no free space there.
+    if (d < cm && (d >= -EPS || (far[dir] - edge[dir]) * sign > EPS)) {
       cm = Math.max(0, d);
       isWall = false;
     }
@@ -408,6 +413,10 @@ export function evaluatePlan(room, items, cfg, rules) {
   for (const d of doors.filter(fits)) {
     const hit = furniture.find((f) => swingHits(d, room, rectOf(f)));
     checks.push(hit ? { kind: 'door', level: 'bad', item: d, other: hit } : { kind: 'door', level: 'ok', item: d });
+    // The leaf swings, but people pass through the clear opening: use it when it is known.
+    const way = d.clear || d.w;
+    if (way < cfg.bed.side.warn) checks.push({ kind: 'narrow', level: 'warn', item: d, cm: way });
+    else if (!d.clear && cfg.door && d.w < cfg.door.small) checks.push({ kind: 'narrow', level: null, item: d });
   }
 
   for (const f of furniture) {
@@ -458,7 +467,7 @@ const CODES = { b: 'bed', n: 'nightstand', a: 'wardrobe', s: 'desk', k: 'chest',
 
 /**
  * Plan as a short text, for the browser storage and the share link: "350x400_b,89,0,172,199,0,matrimoniale_…".
- * Furniture: letter, x, y, w, d, rot (+ bed size id; + wardrobe doors b/s and leaf). Door, window: letter, wall, pos, w, hinge s/e.
+ * Furniture: letter, x, y, w, d, rot (+ bed size id; + wardrobe doors b/s and leaf). Door, window: letter, wall, pos, w, hinge s/e (+ clear opening of a door).
  *
  * @param {Room} room
  * @param {Item[]} items
@@ -466,7 +475,7 @@ const CODES = { b: 'bed', n: 'nightstand', a: 'wardrobe', s: 'desk', k: 'chest',
 export function encodePlan(room, items) {
   const rows = items.map((i) => {
     const code = Object.keys(CODES).find((k) => CODES[k] === i.kind);
-    if (onWall(i)) return [code, i.wall, r1(i.pos), i.w, i.hinge[0]].join();
+    if (onWall(i)) return [code, i.wall, r1(i.pos), i.w, i.hinge[0], ...(i.clear ? [i.clear] : [])].join();
     const row = [code, r1(i.x), r1(i.y), i.w, i.d, i.rot];
     if (i.kind === 'bed') row.push(i.size || '');
     if (i.kind === 'wardrobe') row.push(i.doors === 'scorrevole' ? 's' : 'b', i.leaf || '');
@@ -500,7 +509,7 @@ export function decodePlan(text, max) {
     if (kind === 'door' || kind === 'window') {
       const wall = /** @type {Dir} */ (f[1]);
       if (!FRONT.includes(wall) || !within(n[3], 10, 600) || !within(n[2], 0, 2000)) continue;
-      items.push({ id, kind, label: '', wall, pos: Math.min(n[2], Math.max(0, wallLength(wall, room) - n[3])), w: n[3], hinge: f[4] === 'e' ? 'end' : 'start' });
+      items.push({ id, kind, label: '', wall, pos: Math.min(n[2], Math.max(0, wallLength(wall, room) - n[3])), w: n[3], hinge: f[4] === 'e' ? 'end' : 'start', ...(kind === 'door' && within(n[5], 10, n[3]) ? { clear: n[5] } : {}) });
     } else if (kind && n.slice(1, 3).every((v) => within(v, 0, 2000)) && n.slice(3, 5).every((v) => within(v, 10, 600)) && [0, 90, 180, 270].includes(n[5])) {
       /** @type {Furniture} */
       const item = { id, kind, label: '', x: n[1], y: n[2], w: n[3], d: n[4], rot: /** @type {Furniture['rot']} */ (n[5]) };
