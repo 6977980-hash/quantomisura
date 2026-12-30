@@ -250,7 +250,9 @@ function* arrange(room, items, cfg, rules, geo) {
  */
 export function* findLayouts(room, items, cfg, rules, geo) {
   const fixed = items.filter((i) => geo.onWall(i) || i.kind === 'radiator');
-  if (geo.evaluatePlan(room, fixed, cfg, rules).level === 'bad') return { layouts: [], change: '', fixed: true };
+  const start = geo.evaluatePlan(room, fixed, cfg, rules);
+  const warns = (/** @type {Evaluation} */ res) => res.checks.filter((c) => c.level === 'warn').length;
+  if (start.level === 'bad') return { layouts: [], change: '', fixed: true };
   if (items.some((i) => i.kind === 'nightstand') && !items.some((i) => i.kind === 'bed')) {
     const rest = items.filter((i) => i.kind !== 'nightstand');
     if (rest.length === fixed.length) return { layouts: [], change: '', fixed: false, noBed: true };
@@ -271,8 +273,8 @@ export function* findLayouts(room, items, cfg, rules, geo) {
   for (const [change, list] of tries) {
     const found = yield* arrange(room, list, cfg, rules, geo);
     if (found.length) {
-      // Do not offer a layout that needs care when a comfortable one exists.
-      const ok = found.filter((l) => l.res.level === 'ok');
+      // Do not offer a layout that needs care when a comfortable one exists (a narrow door is there in all of them).
+      const ok = found.filter((l) => warns(l.res) <= warns(start));
       return { layouts: (ok.length ? ok : found).slice(0, SHOW), change, fixed: false };
     }
   }
@@ -348,7 +350,7 @@ function thumb(room, { items, res }, geo) {
  * @returns {string} Empty = nothing to say.
  */
 export function entranceNote(items, min) {
-  const doors = items.filter((i) => i.kind === 'door').map((d) => d.w);
+  const doors = items.filter((i) => i.kind === 'door').map((d) => /** @type {Door} */ (d).clear || d.w);
   if (!doors.length) return 'Percorso dall\'ingresso non verificato: aggiungi una porta per controllarlo.';
   const w = Math.min(...doors);
   return w < min ? `${doors.length > 1 ? 'Una porta' : 'La porta'} è larga solo ${w.toLocaleString('it-IT')} cm. Il passaggio interno è sufficiente, ma l'ingresso è più stretto del minimo di ${min} cm usato dalla pianta.` : '';
@@ -410,4 +412,57 @@ export function showLayouts(box, room, found, geo, min, use, back) {
   mark(null);
   const note = entranceNote(layouts[0].items, min);
   box.replaceChildren(head, ...(note ? [el('p', 'qm-plan__autohead', note)] : []), list, undo);
+}
+
+/**
+ * The parts of the planner the search uses.
+ * @typedef {object} Host
+ * @property {HTMLElement} root
+ * @property {SVGElement} svg
+ * @property {Room} room
+ * @property {Item[]} items
+ * @property {any} cfg
+ * @property {import('./plan.js').PlanRules} rules
+ * @property {string[]} sets
+ * @property {(items: Item[]) => string} setCode
+ * @property {(code: string) => boolean} load
+ */
+
+/**
+ * "Proponi disposizioni": search and show the layouts for the plan as it is now.
+ * @param {Host} host
+ * @param {Geo} geo
+ * @param {typeof import('./plan.js').encodePlan} encodePlan
+ */
+export async function propose(host, geo, encodePlan) {
+  const box = host.root.querySelector('.qm-plan__auto');
+  if (!(box instanceof HTMLElement)) return;
+  const say = (/** @type {string} */ text, wait = '') => {
+    const p = document.createElement('p');
+    p.className = `qm-plan__autohead${wait}`;
+    p.textContent = text;
+    box.replaceChildren(p);
+  };
+  box.hidden = false;
+  const { room, items } = host;
+  if (items.every((i) => geo.onWall(i) || i.kind === 'radiator')) {
+    host.sets = [];
+    say('Aggiungi prima un letto o un altro mobile.');
+    return;
+  }
+  // Keeps the height of the coming cards, so the page does not jump.
+  say('Cerco le disposizioni…', ' qm-plan__autohead--wait');
+  const before = encodePlan(room, items);
+  const sets = [host.setCode(items)];
+  host.sets = sets;
+  const show = (/** @type {string} */ code) => {
+    host.load(code);
+    host.svg.scrollIntoView({ block: 'nearest' });
+  };
+  const found = await run(findLayouts(room, items.map((i) => ({ ...i })), host.cfg, host.rules, geo), () => host.sets !== sets);
+  if (!found || host.sets !== sets) return;
+  showLayouts(box, room, found, geo, host.cfg.bed.side.warn, (list) => {
+    sets.push(host.setCode(list));
+    show(encodePlan(room, list));
+  }, () => show(before));
 }

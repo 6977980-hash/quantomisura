@@ -262,7 +262,7 @@ test('bedroom planner: example plan, drag, rotate, overlap and door checks', asy
   await expect(plan.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
   await expect(plan.locator('.qm-result')).toContainText('Letto matrimoniale, passaggio a sinistra: 87 cm (comodo)');
   await expect(plan.locator('.qm-result')).toContainText('Armadio, passaggio davanti: 131 cm (comodo)');
-  await expect(plan.locator('.qm-result')).toContainText('14 m²');
+  await expect(plan.locator('.qm-plan__area')).toContainText('14 m²');
   // No ad right below the planner (many buttons): the first ad comes after the next heading.
   expect(await page.locator('#pianta + .qm-ad').count()).toBe(0);
 
@@ -276,7 +276,7 @@ test('bedroom planner: example plan, drag, rotate, overlap and door checks', asy
   await page.fill('#qm-plan-d', '320');
   await page.locator('#qm-plan-d').dispatchEvent('change');
   await expect(plan.locator('.qm-result')).toHaveAttribute('data-qm-level', 'bad');
-  await expect(plan.locator('.qm-result')).toContainText('14 m²');
+  await expect(plan.locator('.qm-plan__area')).toContainText('14 m²');
 
   // Start again, then move the wardrobe onto the bed (keyboard): overlap is reported.
   await page.fill('#qm-plan-d', '400');
@@ -326,6 +326,7 @@ test('room planner: new pieces, saved plan, share link, PNG and living room exam
   for (const kind of ['chest', 'window', 'radiator']) {
     await page.selectOption('#qm-plan-add', kind);
     await plan.locator('.qm-plan__add').click();
+    await expect(plan.locator(`.qm-plan__item--${kind}`)).toHaveCount(1);
   }
   await expect(items).toHaveCount(8);
   await expect(result).toContainText('Comò, spazio per aprire i cassetti');
@@ -349,7 +350,7 @@ test('room planner: new pieces, saved plan, share link, PNG and living room exam
   await expect(page.locator('#qm-plan-d')).toHaveValue('500');
   await expect(result).toHaveAttribute('data-qm-level', 'ok');
   await expect(result).toContainText('Divano, passaggio davanti: 205 cm (comodo)');
-  await expect(result).not.toContainText('D.M. 5 luglio 1975');
+  await expect(plan.locator('.qm-plan__area')).not.toContainText('D.M. 5 luglio 1975');
 
   // A shared link shows its plan and leaves the saved one alone; the page stays canonical.
   const own = await page.evaluate(() => localStorage.getItem('qm-plan'));
@@ -379,6 +380,7 @@ test('planner proposes ready layouts, applies one and goes back', async ({ page 
   // A piece more than the example; the door stays where it is.
   await page.selectOption('#qm-plan-add', 'chest');
   await plan.locator('.qm-plan__add').click();
+  await expect(plan.locator('.qm-plan__item')).toHaveCount(6);
   const before = await saved();
   const door = before?.split('_').find((r) => r.startsWith('p,'));
   expect(await loaded()).toBe(false);
@@ -439,7 +441,7 @@ test('planner: nightstand without a bed and door wider than the wall give one cl
   // E-01: the bed behind a wardrobe with 30 cm to pass, then with 60 cm.
   await open('400x500_b,110,0,180,200,0,matrimoniale_a,30,280,370,60,0,s_p,s,150,80,s');
   await expect(plan.locator('.qm-result')).toHaveAttribute('data-qm-level', 'warn');
-  await expect(plan.locator('.qm-result__list')).toContainText('Letto matrimoniale: dalla porta non ci si arriva con almeno 50 cm di passaggio.');
+  await expect(plan.locator('.qm-result')).toContainText('Letto matrimoniale: dalla porta non ci si arriva con almeno 50 cm di passaggio.');
   await open('400x500_b,110,0,180,200,0,matrimoniale_a,60,280,340,60,0,s_p,s,150,80,s');
   await expect(plan.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
   await open('400x400_p,s,0,450,s');
@@ -510,4 +512,171 @@ test('planner refuses impossible sizes and reports openings that collide (T-29 t
   await page.fill('#qm-plan-f0', '420');
   await page.press('#qm-plan-f0', 'Tab');
   await expect(page.locator('#qm-plan-f0-err')).toContainText('la parete misura 400 cm');
+});
+
+test('planner: the example and an edited plan survive a smaller room and back, also after a reload (PL-2, PL-3, PL-4)', async ({ page }) => {
+  await page.goto('/progettare-camera-da-letto/');
+  const plan = page.locator('#pianta');
+  const code = () => page.evaluate(() => localStorage.getItem('qm-plan'));
+  const size = async (/** @type {string} */ w, /** @type {string} */ d) => {
+    for (const [id, v] of [['w', w], ['d', d]]) {
+      await page.fill(`#qm-plan-${id}`, v);
+      await page.press(`#qm-plan-${id}`, 'Tab');
+    }
+  };
+  const stands = plan.locator('.qm-plan__item--nightstand');
+  await size('250', '300');
+  await expect(stands).toHaveCount(0);
+  await expect(plan.locator('.qm-plan__status')).toContainText('servono almeno 266 cm');
+  await page.reload();
+  await size('350', '400');
+  await expect(stands).toHaveCount(2);
+  await expect(plan.locator('.qm-result')).toHaveAttribute('data-qm-level', 'ok');
+  // One centimetre less than the bed with both nightstands: left out, never outside the room.
+  for (const [w, n] of /** @type {[string, number][]} */ ([['265', 0], ['265,9', 0], ['266', 2], ['266,5', 2], ['267', 2]])) {
+    await size(w, '400');
+    await expect(stands).toHaveCount(n);
+    await expect(plan.locator('.qm-result')).not.toContainText('esce dalla stanza');
+  }
+  // Edited plan: same places after smaller and back, whatever field comes first.
+  await size('350', '400');
+  await plan.locator('.qm-plan__item--wardrobe').focus();
+  await page.keyboard.press('ArrowLeft');
+  const before = await code();
+  await size('250', '300');
+  expect(await code()).not.toBe(before);
+  await page.fill('#qm-plan-d', '400');
+  await page.press('#qm-plan-d', 'Tab');
+  await page.fill('#qm-plan-w', '350');
+  await page.press('#qm-plan-w', 'Tab');
+  expect(await code()).toBe(before);
+});
+
+test('planner: undo and redo, also after "Ricomincia" and the living room example (PL-7)', async ({ page }) => {
+  await page.goto('/progettare-camera-da-letto/');
+  const plan = page.locator('#pianta');
+  const code = () => page.evaluate(() => localStorage.getItem('qm-plan'));
+  const undo = plan.locator('.qm-plan__undo');
+  const redo = plan.locator('.qm-plan__redo');
+  await expect(undo).toHaveAttribute('aria-disabled', 'true');
+  await plan.locator('.qm-plan__item--wardrobe').focus();
+  for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowLeft');
+  const mine = await code();
+  await plan.locator('.qm-plan__living').click();
+  await expect(plan.locator('.qm-plan__status')).toContainText('«Annulla»');
+  await undo.click();
+  expect(await code()).toBe(mine);
+  await expect(page.locator('#qm-plan-d')).toHaveValue('400');
+  await plan.locator('.qm-plan__reset').click();
+  expect(await code()).not.toBe(mine);
+  await undo.click();
+  expect(await code()).toBe(mine);
+  // Steps with the arrow keys on one piece are one step back.
+  await undo.click();
+  await expect(undo).toHaveAttribute('aria-disabled', 'true');
+  await expect(plan.locator('.qm-result')).toContainText('Armadio, passaggio davanti: 131 cm');
+  await redo.click();
+  expect(await code()).toBe(mine);
+  // A new change ends "Ripeti"; undo in a shared plan leaves the own plan alone.
+  await undo.click();
+  await plan.locator('.qm-plan__item--bed').focus();
+  await page.keyboard.press('r');
+  await expect(redo).toHaveAttribute('aria-disabled', 'true');
+  const own = await code();
+  await page.goto('about:blank');
+  await page.goto('/progettare-camera-da-letto/#p=400x400_b,100,0,172,199,0,matrimoniale');
+  await expect(plan.locator('.qm-plan__item--bed')).toHaveAttribute('aria-label', /172 × 199 cm/);
+  await plan.locator('.qm-plan__item--bed').focus();
+  await page.keyboard.press('Delete');
+  await undo.click();
+  await expect(plan.locator('.qm-plan__item--bed')).toHaveCount(1);
+  expect(await code()).toBe(own);
+});
+
+test('planner: every piece can be resized with the keyboard only (PL-8)', async ({ page }) => {
+  await page.goto('/progettare-camera-da-letto/');
+  const plan = page.locator('#pianta');
+  const wardrobe = plan.locator('.qm-plan__item--wardrobe');
+  await plan.locator('.qm-plan__item--bed').focus();
+  for (const kind of ['bed', 'wardrobe', 'door']) {
+    const item = plan.locator(`.qm-plan__item--${kind}`);
+    await item.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#qm-plan-f0')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(item).toBeFocused();
+  }
+  await wardrobe.focus();
+  await page.keyboard.press('Enter');
+  await page.fill('#qm-plan-f0', '150');
+  await page.keyboard.press('Escape');
+  await expect(wardrobe).toHaveAttribute('aria-label', /150 × 60 cm/);
+  // The panel button keeps the focus; Escape on the piece closes the panel; delete moves on.
+  const turn = plan.locator('.qm-plan__sel button', { hasText: 'Ruota 90°' });
+  await turn.focus();
+  await page.keyboard.press('Enter');
+  await expect(turn).toBeFocused();
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await expect(plan.locator('.qm-plan__sel')).toBeHidden();
+  await page.keyboard.press('Delete');
+  await expect(wardrobe).toHaveCount(0);
+  await expect(plan.locator('.qm-plan__item--door')).toBeFocused();
+  await expect(plan.locator('.qm-plan__sel')).toBeHidden();
+});
+
+test('planner: narrow door, separate area note, numbered pieces and visible messages (PL-5, PL-6, PL-11, C-1)', async ({ page }) => {
+  const plan = page.locator('#pianta');
+  const result = plan.locator('.qm-result');
+  const area = plan.locator('.qm-plan__area');
+  const open = async (/** @type {string} */ code) => {
+    await page.goto('about:blank');
+    await page.goto(`/progettare-camera-da-letto/#p=${code}`);
+    await expect(result).toBeVisible();
+  };
+  const bed = '350x400_b,0,0,176,209,0,matrimoniale';
+  await open(`${bed}_p,s,250,40,s`);
+  await expect(result).toHaveAttribute('data-qm-level', 'warn');
+  await expect(result).toContainText('Porta: passaggio di 40 cm, meno dei 50 cm');
+  await open(`${bed}_p,s,250,80,s`);
+  await expect(result).toHaveAttribute('data-qm-level', 'ok');
+  await plan.locator('.qm-plan__item--door').focus();
+  await page.fill('#qm-plan-f1', '81');
+  await page.press('#qm-plan-f1', 'Tab');
+  await expect(page.locator('#qm-plan-f1-err')).toContainText('non può superare');
+  await page.fill('#qm-plan-f1', '49');
+  await page.press('#qm-plan-f1', 'Tab');
+  await expect(result).toHaveAttribute('data-qm-level', 'warn');
+  await expect(page).toHaveURL(/p,s,250,80,s,49$/);
+  await page.fill('#qm-plan-f1', '');
+  await page.press('#qm-plan-f1', 'Tab');
+  await expect(result).toHaveAttribute('data-qm-level', 'ok');
+  await expect(page).toHaveURL(/p,s,250,80,s$/);
+
+  // Under 9 m² with comfortable passages: the area is a note outside a green result.
+  await open('300x279_b,0,0,176,209,0,matrimoniale');
+  await expect(result).toHaveAttribute('data-qm-level', 'ok');
+  await expect(result).not.toContainText('m²');
+  await expect(area).toContainText('almeno 9 m²');
+  await open('236x400_b,0,0,176,209,0,matrimoniale');
+  await expect(area).toContainText('se in camera dormono due persone');
+  // Too tight is not the same as does not fit.
+  await open('225x400_b,0,0,176,209,0,matrimoniale');
+  await expect(result.locator('.qm-result__head')).toHaveText('I mobili ci stanno, ma lo spazio per muoversi è troppo poco.');
+  await open('350x400_n,0,0,45,40,0_n,20,0,45,40,0');
+  await expect(result.locator('.qm-result__head')).toContainText('Così non ci sta');
+  await expect(result).toContainText('Comodino 1 e il comodino 2: si sovrappongono.');
+
+  await page.evaluate(() => localStorage.clear());
+  await open('rotto');
+  await expect(plan.locator('.qm-plan__status')).toContainText('Il link della pianta non è valido');
+  await expect(plan.locator('.qm-plan__item')).toHaveCount(5);
+  for (let i = 0; i < 7; i++) {
+    await page.selectOption('#qm-plan-add', 'nightstand');
+    await plan.locator('.qm-plan__add').click();
+    await expect(plan.locator('.qm-plan__item')).toHaveCount(6 + i);
+  }
+  await plan.locator('.qm-plan__add').click();
+  await expect(plan.locator('.qm-plan__status')).toBeVisible();
+  await expect(plan.locator('.qm-plan__status')).toContainText('al massimo 12 elementi');
 });
