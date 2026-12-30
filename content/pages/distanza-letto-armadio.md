@@ -34,6 +34,8 @@ Il conto è una sottrazione: **profondità della stanza − lunghezza totale del
 
 Esempio: in una stanza profonda 330 cm, un matrimoniale 160 × 190 con contenitore è lungo circa 209 cm (la mediana dei letti di questa misura nel nostro [studio sull'ingombro dei letti](/ingombro-letto/)) e un armadio standard è profondo 60 cm. Restano 330 − 209 − 60 = **61 cm**: si passa, ma stretti: per un passaggio comodo di 70 cm mancano 9 cm, e con ante a battente (80 cm) ne mancano 19. Un letto imbottito della stessa misura è lungo in mediana 210 cm: ne restano 60.
 
+Per vedere letto, armadio, comodini e porta insieme, disegna la tua stanza nella [pianta della camera](/progettare-camera-da-letto/): controlla anche i lati del letto e l'apertura della porta.
+
 ## Ante a battente o scorrevoli?
 
 Le **ante a battente** si aprono verso il letto: per aprirle del tutto il passaggio deve essere almeno largo quanto un'anta, che di solito misura **45–60 cm**. Per aprire e passare comodamente si calcolano **80–100 cm** davanti all'armadio.

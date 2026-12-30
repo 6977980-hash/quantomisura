@@ -246,7 +246,7 @@ function qm_assemble_misura( $html, $tool, $ad_tool, $ad_mid ) {
  * Size-chart figure of a misura page (front matter image + image_alt): replaces the
  * <!-- qm:chart --> marker, else goes right after the first table. Width/height attributes
  * reserve the space (no layout shift). On desktop the chart is the LCP element, so it loads
- * eagerly with high priority; srcset offers the 600/900 px variants made by tooling/scripts/charts.js.
+ * eagerly with high priority (lazily when the page puts it below the tool); srcset offers the 600/900 px variants made by tooling/scripts/charts.js.
  *
  * @param string $html    Page content HTML.
  * @param int    $post_id Page ID.
@@ -272,13 +272,18 @@ function qm_insert_chart( $html, $post_id ) {
 		$srcset[]   = esc_url( qm_asset_url( $path ) ) . ' ' . (int) $size[0] . 'w';
 		$responsive = sprintf( ' srcset="%s" sizes="(min-width: 47em) 704px, calc(100vw - 2rem)"', implode( ', ', $srcset ) );
 	}
-	$figure = sprintf(
-		'<figure class="qm-chart"><img src="%1$s"%2$s width="%3$d" height="%4$d" alt="%5$s" fetchpriority="high" decoding="async"></figure>',
+	// Below the tool the chart is far down the page: it must not compete with the first screen.
+	$chart_at = preg_match( qm_marker_pattern( 'chart' ), $html, $m, PREG_OFFSET_CAPTURE ) ? $m[0][1] : 0;
+	$tool_at  = preg_match( qm_marker_pattern( 'tool' ), $html, $m, PREG_OFFSET_CAPTURE ) ? $m[0][1] : PHP_INT_MAX;
+	$loading  = $chart_at > $tool_at ? 'loading="lazy"' : 'fetchpriority="high"';
+	$figure   = sprintf(
+		'<figure class="qm-chart"><img src="%1$s"%2$s width="%3$d" height="%4$d" alt="%5$s" %6$s decoding="async"></figure>',
 		esc_url( qm_asset_url( $path ) ),
 		$responsive,
 		(int) $size[0],
 		(int) $size[1],
-		esc_attr( $alt )
+		esc_attr( $alt ),
+		$loading
 	);
 	if ( preg_match( qm_marker_pattern( 'chart' ), $html ) ) {
 		return (string) preg_replace( qm_marker_pattern( 'chart' ), qm_preg_literal( $figure ), $html, 1 );

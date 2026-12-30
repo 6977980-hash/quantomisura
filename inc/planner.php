@@ -13,6 +13,8 @@
 defined( 'ABSPATH' ) || exit;
 
 const QM_PLANNER_ITEM = 'planner';
+/** Slug of the planner page (menu entry). */
+const QM_PLANNER_SLUG = 'progettare-camera-da-letto';
 
 /**
  * Is the current request the planner page?
@@ -182,14 +184,15 @@ function qm_planner() {
 		. '<h2 class="qm-tool__title" id="pianta-titolo">Pianta della stanza</h2>'
 		. '<p class="qm-tool__lead">Scrivi le misure della stanza, poi trascina i mobili. I passaggi si colorano: verde comodo, giallo stretto, rosso troppo stretto.</p>'
 		. '<div class="qm-tool__row">%1$s%2$s</div>'
+		. '<p class="qm-plan__verdict"></p>'
 		. '<div class="qm-plan__stage"><svg class="qm-plan__svg" viewBox="-24 -24 398 448" role="group" aria-label="Pianta in scala della stanza: seleziona un mobile con il tasto Tab, spostalo con le frecce"></svg></div>'
+		. '<div class="qm-plan__sel" hidden></div>'
 		. '<p class="qm-plan__help">Trascina un mobile per spostarlo, toccalo per ruotarlo o cambiarne le misure. Le misure dei letti includono la struttura con contenitore.</p>'
 		. '<p class="qm-plan__autoline"><button class="qm-btn qm-plan__autobtn" type="button">Proponi disposizioni</button>'
 		. '<button class="qm-btn qm-btn--ghost qm-plan__undo" type="button" aria-disabled="true">Annulla</button>'
 		. '<button class="qm-btn qm-btn--ghost qm-plan__redo" type="button" aria-disabled="true">Ripeti</button></p>'
 		. '<p class="qm-plan__status" aria-live="polite"></p>'
 		. '<div class="qm-plan__auto" aria-live="polite" hidden></div>'
-		. '<div class="qm-plan__sel" hidden></div>'
 		. '<div class="qm-plan__addrow"><div class="qm-field"><label for="qm-plan-add">Aggiungi alla pianta</label><select class="qm-input" id="qm-plan-add">%3$s</select></div>'
 		. '<button class="qm-btn qm-plan__add" type="button">Aggiungi</button><button class="qm-btn qm-btn--ghost qm-plan__reset" type="button">Ricomincia</button>'
 		. '<button class="qm-btn qm-btn--ghost qm-plan__living" type="button" data-plan="%5$s">Esempio soggiorno</button></div>'

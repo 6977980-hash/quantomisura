@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * Room planner UI (/progettare-camera-da-letto/): to-scale SVG plan, drag (mouse and touch) and keyboard
- * moves, rotate, add and remove furniture, save in the browser, share link (#p=…), PNG (planner-png.js)
+ * moves, rotate, add and remove furniture, save in the browser, share link (#p=…), PNG (planner-png.js),
  * size panel (planner-panel.js), route from the door (planner-route.js) and ready layouts (planner-layouts.js). Geometry in plan.js, passage rules from calc.js (same as "Ci sta?").
  * Reads the item data inlined by inc/planner.php. No innerHTML with user data.
  * Loaded as an ES module (WordPress import map: "qm-calc" -> calc.js, "qm-plan" -> plan.js).
@@ -100,9 +100,9 @@ class Planner {
       door: this.data.door,
     };
     this.rules = { levelFor, checkWardrobe, bedroomArea };
-    /** @type {Map<string, { g: SVGElement, hit: SVGElement }>} */
+    /** `pad` = larger touch area of a small piece, under all pieces so it never covers one. @type {Map<string, { g: SVGElement, hit: SVGElement, pad: SVGElement }>} */
     this.nodes = new Map();
-    /** @type {{ back: SVGElement, items: SVGElement, front: SVGElement } | null} */
+    /** @type {Record<'back' | 'pads' | 'items' | 'front', SVGElement> | null} */
     this.layers = null;
     /** Save the user's changes (off while a plan is being opened). */
     this.live = false;
@@ -533,6 +533,8 @@ class Planner {
     this.drag = null;
     if (this.svg.hasPointerCapture(e.pointerId)) this.svg.releasePointerCapture(e.pointerId);
     if (moved) this.update(true);
+    // A tap (not a drag) shows the sizes, also on a small screen.
+    else this.loadPanel().then(() => this.panel.scrollIntoView({ block: 'nearest' }));
   }
 
   /** @param {KeyboardEvent} e */
@@ -610,7 +612,7 @@ class Planner {
 
   /** @param {string} id */
   focusItem(id) {
-    const node = this.svg.querySelector(`[data-id="${id}"]`);
+    const node = this.svg.querySelector(`g[data-id="${id}"]`);
     if (node instanceof SVGElement) node.focus({ preventScroll: true });
   }
 
@@ -667,13 +669,13 @@ class Planner {
     const s = this.svg;
     s.setAttribute('viewBox', `${-pad} ${-pad} ${room.w + 2 * pad} ${room.d + 2 * pad}`);
     s.style.setProperty('--fs', `${fs}px`);
-    // Three layers. Item nodes stay in the DOM while they exist: replacing the node under a finger
+    // Four layers. Item nodes stay in the DOM while they exist: replacing the node under a finger
     // makes the browser cancel the touch drag.
     if (!this.layers) {
       s.replaceChildren();
-      this.layers = { back: svg('g', {}, s), items: svg('g', {}, s), front: svg('g', {}, s) };
+      this.layers = { back: svg('g', {}, s), pads: svg('g', {}, s), items: svg('g', {}, s), front: svg('g', {}, s) };
     }
-    const { back, items, front } = this.layers;
+    const { back, pads, items, front } = this.layers;
     back.replaceChildren();
     svg('rect', { class: 'qm-plan__floor', x: 0, y: 0, width: room.w, height: room.d }, back);
     for (const c of res.checks) {
@@ -686,6 +688,7 @@ class Planner {
     for (const [id, node] of this.nodes) {
       if (!ids.has(id)) {
         node.g.remove();
+        node.pad.remove();
         this.nodes.delete(id);
       }
     }
@@ -693,10 +696,10 @@ class Planner {
       let node = this.nodes.get(item.id);
       if (!node) {
         const g = svg('g', { 'data-id': item.id, tabindex: 0, role: 'button' }, items);
-        node = { g, hit: svg('rect', {}, g) };
+        node = { g, hit: svg('rect', {}, g), pad: svg('rect', { 'data-id': item.id, class: 'qm-plan__pad' }, pads) };
         this.nodes.set(item.id, node);
       }
-      const { g, hit } = node;
+      const { g, hit, pad } = node;
       while (g.lastChild && g.lastChild !== hit) g.lastChild.remove();
       g.setAttribute('aria-pressed', String(item.id === this.selected));
       g.setAttribute('class', `qm-plan__item qm-plan__item--${item.kind}${bad.has(item.id) ? ' qm-plan__item--bad' : ''}`);
@@ -712,6 +715,7 @@ class Planner {
         continue;
       }
       const r = footprint(item, room);
+      if (Math.min(r.w, r.h) < 60) for (const [k, v] of Object.entries({ x: r.x, y: r.y, width: r.w, height: r.h })) pad.setAttribute(k, String(v));
       const n = this.numberOf(item);
       const name = this.data[item.kind].label + n;
       const size = `${num(item.w)} × ${num(item.d)}`;
@@ -875,6 +879,11 @@ class Planner {
       warn: 'Ci sta, ma controlla i punti in giallo.',
       bad: clash ? 'Così non ci sta: guarda i punti in rosso.' : 'I mobili ci stanno, ma lo spazio per muoversi è troppo poco.',
     }[res.level];
+    const top = this.root.querySelector('.qm-plan__verdict');
+    if (top) {
+      top.className = `qm-plan__verdict qm-dot qm-dot--${res.level}`;
+      top.textContent = this.items.length ? head : '';
+    }
     const box = el('div', `qm-result qm-result--${res.level}`);
     box.setAttribute('data-qm-level', res.level);
     box.append(el('p', 'qm-result__head', this.items.length ? head : 'Aggiungi un mobile per iniziare.'));
