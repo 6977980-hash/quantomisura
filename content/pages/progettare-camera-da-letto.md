@@ -51,7 +51,7 @@ Per avere proposte adatte alla tua stanza, metti prima **porta, finestra e termo
 
 - la porta si apre verso l'interno senza urtare i mobili (puoi invertire il verso di apertura);
 - nessun passaggio è «troppo stretto» secondo la tabella qui sopra;
-- dalla porta si arriva al letto e davanti a ogni mobile con almeno 50 cm di passaggio;
+- dalla porta si arriva al letto e davanti a ogni mobile con almeno 50 cm di passaggio dentro la stanza; se la porta stessa lascia passare meno di 50 cm, la pianta ti avvisa;
 - i comodini stanno accanto alla testata.
 
 Tra le disposizioni possibili vengono prima quelle senza punti stretti e, con un letto da 120 cm in su, quelle con tutti e due i lati liberi. Se con tutti i mobili non c'è una soluzione, la pianta prova con ante scorrevoli o con un mobile in meno e te lo dice. Sono proposte basate solo sulle misure: prese elettriche, luce e gusti restano una scelta tua.
