@@ -595,6 +595,38 @@
       "checked": "2026-12-21",
       "status": "ok",
       "quote": "Nelle abitazioni italiane si trovano molto spesso finestre da 120 per 140 o 120 per 150 cm."
+    },
+    "elettro-domestici-lavatrice-incasso": {
+      "title": "Misure lavatrice da incasso e del mobile da incasso",
+      "publisher": "elettro-domestici.com",
+      "url": "https://www.elettro-domestici.com/misure-lavatrice-da-incasso.asp",
+      "checked": "2026-12-31",
+      "status": "ok",
+      "quote": "Lo scasso del mobile può avere una luce variabile dai 57 cm ai 58 cm per la profondità, 82 cm per l'altezza e di un minimo di 60 cm per la larghezza. / In caso la lavatrice sia più bassa, si può alzare agendo sui piedini. / Candy: il vano luce è di 82,5 cm di altezza, 60 cm di larghezza e di 57 cm di profondità. / Electrolux: altezza 82 cm, profondità 56 cm. / Questa intercapedine corrisponde allo spazio nel quale passa lo zoccolo della cucina."
+    },
+    "materassimemory-altezza-letto": {
+      "title": "Altezza letto matrimoniale: quanto deve essere?",
+      "publisher": "Materassimemory.eu",
+      "url": "https://www.materassimemory.eu/altezza-letto-matrimoniale-quanto-deve-essere/",
+      "checked": "2026-12-31",
+      "status": "ok",
+      "quote": "L'altezza standard di un letto matrimoniale si attesta intorno ai 50-60 cm totali (letto + materasso). / Telaio + somiere: 20 cm minima, 30 cm media, 40 cm massima. Materasso: 20, 25, 35 cm. Totale: 40, 55, 75 cm."
+    },
+    "materassiedoghe-altezza-letto": {
+      "title": "Altezza del letto: qual è la misura ideale per alzarsi comodamente?",
+      "publisher": "Materassi e Doghe",
+      "url": "https://www.materassiedoghe.eu/altezza-del-letto-qual-e-la-misura-ideale-per-alzarsi-comodamente/",
+      "checked": "2026-12-31",
+      "status": "ok",
+      "quote": "un'altezza confortevole del letto completo, considerando struttura, rete e materasso, si trova intorno ai 50-60 cm da terra. Questa misura permette alla maggior parte delle persone di sedersi sul bordo del letto con i piedi appoggiati comodamente sul pavimento. / non esiste un'altezza universale valida per tutti"
+    },
+    "perdormire-altezza-letto": {
+      "title": "Altezza ideale del letto: come scegliere quella giusta",
+      "publisher": "PerDormire",
+      "url": "https://blog.perdormire.com/altezza-giusta-letto/",
+      "checked": "2026-12-31",
+      "status": "ok",
+      "quote": "lo standard per un comfort ottimale si attesta tra i 50 e i 65 centimetri totali da terra. / per una persona anziana o con mobilità ridotta dovrebbe tendere verso la parte alta dello spettro (circa 60-65 cm)"
     }
   }
 }
