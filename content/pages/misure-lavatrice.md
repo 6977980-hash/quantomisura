@@ -70,6 +70,20 @@ Il **90% delle lavatrici a carica frontale è alto 85 cm** e quasi tutte (il 99,
 
 Una lavatrice a carica dall'alto non va sotto un piano: il coperchio si apre verso l'alto e serve spazio libero sopra. Lo strumento «Ci sta?» la esclude se inserisci l'altezza fino al piano.
 
+## Quanto misura una lavatrice da incasso?
+
+Una lavatrice da incasso misura di solito **60 cm di larghezza, 54 cm di profondità e 82 cm di altezza**: è la mediana dei 320 modelli da incasso nei nostri dati. La capacità cambia poco le misure: da 7 a 9 kg la profondità mediana resta di circa 54 cm, e il 96% dei modelli non supera i 57 cm.
+
+Il vano nel mobile deve essere un po' più grande della macchina, soprattutto in profondità:
+
+| Misura | Lavatrice da incasso | Vano nel mobile |
+|---|---|---|
+| Larghezza | 60 cm | almeno 60 cm |
+| Altezza | 82 cm (82–83) | 82–82,5 cm |
+| Profondità | 54 cm (53–56) | 56–58 cm |
+
+In basso la lavatrice da incasso ha una rientranza per lo zoccolo della cucina, e davanti si monta l'anta del mobile. Se la macchina è più bassa del vano, si alza con i piedini. Le misure del vano cambiano da una marca all'altra: prima di comprare controlla il disegno tecnico del modello.
+
 <!-- qm:ad -->
 
 ## Lavatrice slim o standard: quale scegliere?
@@ -126,4 +140,5 @@ Sì, quasi tutte le lavatrici a carica frontale sono larghe 60 cm, ma senza spaz
 - [What size washing machine do I need?](https://www.samsung.com/ca/home-appliances/buying-guide/what-size-washing-machine-do-i-need/) (Samsung Canada): almeno 25 mm per lato e 50 mm dietro sotto un piano; almeno 550 mm davanti per aprire l'oblò.
 - [Lavatrici slim](https://www.altroconsumo.it/elettrodomestici/lavatrici/news/lavatrici-slim) (Altroconsumo): slim profonde 40–50 cm contro i 60 cm delle standard; carica dall'alto larga 40 cm; giudizi delle slim nei test.
 - [Guida alle migliori lavatrici slim](https://www.mediaworld.it/it/content/speciali/guide-acquisto/guida-migliori-lavatrici-slim) (MediaWorld): slim alte 85 cm e larghe 60 cm.
+- [Misure lavatrice da incasso e del mobile da incasso](https://www.elettro-domestici.com/misure-lavatrice-da-incasso.asp) (elettro-domestici.com): vano largo almeno 60 cm, alto 82–82,5 cm e profondo 56–58 cm; rientranza per lo zoccolo.
 - [Mobili per la lavanderia](https://www.cosedicasa.com/bagno/mobili-per-la-lavanderia-27299) (Cose di Casa): in un mobile con ante servono circa 6 cm in più della lavatrice.
