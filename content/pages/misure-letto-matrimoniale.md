@@ -55,6 +55,18 @@ Sì. Le misure della tabella sono quelle del materasso. Struttura, giroletto e t
 
 Prima di comprare, cerca nella scheda prodotto la voce **«ingombro»** o **«dimensioni esterne»** e inserisci quei numeri nello strumento qui sopra; se non li conosci, scegli almeno il tipo di letto.
 
+## Quanto è alto un letto matrimoniale da terra?
+
+Di solito **50–60 cm** dal pavimento alla superficie del materasso. Non esiste una misura standard: l'altezza è la somma di struttura, rete e materasso, quindi cambia da un letto all'altro.
+
+| Parte del letto | Altezza tipica | Valore medio |
+|---|---|---|
+| Struttura e rete | 20–40 cm | 30 cm |
+| Materasso | 20–35 cm | 25 cm |
+| Totale da terra | 40–75 cm | 55 cm |
+
+L'altezza è giusta se, seduto sul bordo, appoggi bene i piedi a terra e ti alzi senza fatica. Per una persona anziana o che si muove con difficoltà è più comodo un letto di circa **60–65 cm**. Se cambi solo il materasso, ricorda che uno più spesso alza anche il letto.
+
 <!-- qm:ad -->
 
 ## Matrimoniale, alla francese o king size?
@@ -97,6 +109,9 @@ Circa 70 cm con ante scorrevoli, 80–100 cm con ante a battente, perché l'anta
 - [Misure letto matrimoniale](https://www.arredamento.it/misure-letto-matrimoniale.asp) (arredamento.it): larghezze da 160 a 180 cm.
 - [D.M. 5 luglio 1975](https://www.bosettiegatti.eu/info/norme/statali/1975_dm_05_07.htm): superficie minima delle camere da letto e altezza dei locali, con la riduzione a 2,55 m nei comuni sopra i 1.000 m.
 - [Requisiti minimi per l'abitabilità e decreto Salva casa](https://www.edilizia.com/guide/requisiti-minimi-per-labitabilita-le-modifiche-del-decreto-salva-casa) (edilizia.com): deroga asseverata fino a 2,40 m (art. 24 del D.P.R. 380/2001, modificato dalla L. 105/2024); i 9 e 14 m² delle camere non cambiano automaticamente.
+- [Altezza letto matrimoniale: quanto deve essere?](https://www.materassimemory.eu/altezza-letto-matrimoniale-quanto-deve-essere/) (Materassimemory.eu): 50–60 cm in totale; struttura e rete 20–40 cm, materasso 20–35 cm.
+- [Altezza del letto: la misura ideale per alzarsi comodamente](https://www.materassiedoghe.eu/altezza-del-letto-qual-e-la-misura-ideale-per-alzarsi-comodamente/) (Materassi e Doghe): 50–60 cm da terra con struttura, rete e materasso; piedi ben appoggiati a terra.
+- [Altezza ideale del letto](https://blog.perdormire.com/altezza-giusta-letto/) (PerDormire): 50–65 cm in totale; circa 60–65 cm per anziani o persone con mobilità ridotta.
 - [VALEVÅG materasso, misure disponibili](https://www.ikea.com/it/it/p/valevag-materasso-a-molle-insacchettate-rigido-azzurro-40450680/) (IKEA Italia, scheda prodotto): materassi venduti in 80 × 200, 90 × 200, 120 × 200, 140 × 200, 160 × 190, 160 × 200 e 180 × 200 cm.
 - [Che cos'è il letto queen?](https://in3giorni.com/faq/che-cose-il-letto-queen) (in3giorni): queen size di norma 150 × 190 o 150 × 200 cm, a volte 160 × 200 cm.
 - [D.P.R. 380/2001, art. 24](https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:2001-06-06;380~art24) (Normattiva, testo ufficiale): comma 5-bis, deroga asseverata per locali alti fino a 2,40 m.

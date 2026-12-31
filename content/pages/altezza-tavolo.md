@@ -1,7 +1,7 @@
 ---
 title: Altezza tavolo
 slug: altezza-tavolo
-seo_title: Altezza tavolo standard: pranzo e scrivania
+seo_title: Altezza tavolo standard: pranzo e cucina
 description: L'altezza standard di un tavolo da pranzo è 75–80 cm, con sedia da circa 45 cm. Scrivania 70–80 cm, piano cucina 85–95 cm, bancone 110 cm.
 template: templates/page-misura.php
 parent: soggiorno

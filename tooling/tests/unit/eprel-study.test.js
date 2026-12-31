@@ -94,6 +94,11 @@ test('the page and the source show the computed numbers', () => {
   const front = models.filter((m) => ['standard', 'slim', 'maxi'].includes(m.cat));
   assert.ok(page.includes(`**${Math.round(share(front, (m) => m.h === 85) * 100)}% delle lavatrici a carica frontale è alto 85 cm**`));
   assert.ok(page.includes(`(il ${String(Math.round(share(front, (m) => m.h <= 85) * 1000) / 10).replace('.', ',')}%)`));
+  // Built-in section: count, medians per capacity, share up to 57 cm deep.
+  const builtIn = models.filter((m) => m.cat === 'incasso');
+  assert.ok(page.includes(`mediana dei ${builtIn.length} modelli da incasso`));
+  for (const kg of [7, 8, 9]) assert.equal(Math.round(median(builtIn.filter((m) => m.kg === kg).map((m) => m.d))), 54);
+  assert.ok(page.includes(`il ${Math.round(share(builtIn, (m) => m.d <= 57) * 100)}% dei modelli non supera i 57 cm`));
   const slim = models.filter((m) => m.cat === 'slim');
   assert.ok(page.includes(`fino a 40 cm, sono solo il ${Math.round(share(slim, (m) => m.d <= 40) * 100)}%`));
 });
